@@ -185,6 +185,20 @@ export const declaredBrowserSkips = [
     "mobile forms expose native validation, review and errors without a provider request",
     "iPhone WebKit form interaction coverage",
   ],
+  [
+    "vbs-fixture",
+    ["iphone"],
+    "edition.spec.ts",
+    "dark appearance uses the white VBS logo on the dark surface",
+    "The header signature is hidden on narrow screens.",
+  ],
+  [
+    "vbs-fixture",
+    ["iphone"],
+    "edition.spec.ts",
+    "public navigation keeps working through the page transition",
+    "The mobile menu has its own navigation suite.",
+  ],
 ].map(([suite, projects, file, title, reason]) => ({
   suite,
   projects,
@@ -234,7 +248,7 @@ function plannedSkip(plan, entry) {
   return declaredBrowserSkips.find(
     (skip) =>
       skip.suite === plan.suite &&
-      skip.projects.includes(plan.project) &&
+      skip.projects.includes(entry.project) &&
       skip.file === entry.file &&
       skip.title === entry.title,
   );
@@ -254,13 +268,14 @@ function requireExecutedReport(report, plan) {
           Object.keys(shard).length === 2,
     "Browser report belongs to a different shard.",
   );
+  const projects = plan.projects ?? [plan.project];
   const entries = reportEntries(report);
   requireCondition(entries.length > 0, "Browser shard executed no tests.");
   let passed = 0,
     skipped = 0;
   for (const entry of entries) {
     requireCondition(
-      entry.project === plan.project,
+      projects.includes(entry.project),
       "Browser report contains an unexpected project.",
     );
     const test = entry.test;
@@ -309,6 +324,48 @@ function requireExecutedReport(report, plan) {
     "Browser report totals disagree with its results.",
   );
   return { entries, passed, skipped };
+}
+
+function requireInventory(inventory, actual, plan) {
+  requireCondition(
+    inventory.errors?.length === 0 && inventory.config?.shard == null,
+    "Expected browser inventory must be an independent unsharded list.",
+  );
+  const projects = plan.projects ?? [plan.project];
+  const expected = reportEntries(inventory);
+  requireCondition(
+    expected.every((entry) => projects.includes(entry.project)) &&
+      projects.every((project) =>
+        expected.some((entry) => entry.project === project),
+      ),
+    "Independent browser inventory has an unexpected or missing project.",
+  );
+  for (const project of projects) {
+    const entries = expected.filter((entry) => entry.project === project);
+    for (const file of plan.files ?? [])
+      requireCondition(
+        entries.some((entry) => entry.file === file),
+        `Browser inventory is missing ${project}/${file}.`,
+      );
+    for (const skip of declaredBrowserSkips.filter(
+      (skip) => skip.suite === plan.suite && skip.projects.includes(project),
+    ))
+      requireCondition(
+        entries.some(
+          (entry) => entry.file === skip.file && entry.title === skip.title,
+        ),
+        "A declared browser skip no longer matches the discovered test inventory.",
+      );
+  }
+  const wanted = expected.map(entryKey).sort(),
+    found = actual.map(entryKey).sort();
+  requireCondition(
+    new Set(wanted).size === wanted.length &&
+      new Set(found).size === found.length &&
+      JSON.stringify(wanted) === JSON.stringify(found),
+    "Browser shards have missing, duplicated or unexpected test IDs.",
+  );
+  return expected.length;
 }
 
 export function requireBrowserResults(inventories, rows, identity) {
@@ -360,37 +417,11 @@ export function requireBrowserResults(inventories, rows, identity) {
   );
   let discovered = 0;
   for (const plan of plans) {
-    const inventory = inventories[suiteKey(plan)];
-    requireCondition(
-      inventory.errors?.length === 0 && inventory.config?.shard == null,
-      "Expected browser inventory must be an independent unsharded list.",
+    discovered += requireInventory(
+      inventories[suiteKey(plan)],
+      actualBySuite.get(suiteKey(plan)) ?? [],
+      plan,
     );
-    const expected = reportEntries(inventory);
-    requireCondition(
-      expected.length > 0 &&
-        expected.every((entry) => entry.project === plan.project),
-      "Independent browser inventory has an unexpected project.",
-    );
-    const actual = actualBySuite.get(suiteKey(plan)) ?? [];
-    const wanted = expected.map(entryKey).sort(),
-      found = actual.map(entryKey).sort();
-    requireCondition(
-      new Set(wanted).size === wanted.length &&
-        new Set(found).size === found.length &&
-        JSON.stringify(wanted) === JSON.stringify(found),
-      "Browser shards have missing, duplicated or unexpected test IDs.",
-    );
-    for (const skip of declaredBrowserSkips.filter(
-      (skip) =>
-        skip.suite === plan.suite && skip.projects.includes(plan.project),
-    ))
-      requireCondition(
-        expected.some(
-          (entry) => entry.file === skip.file && entry.title === skip.title,
-        ),
-        "A declared browser skip no longer matches the discovered test inventory.",
-      );
-    discovered += expected.length;
   }
   return {
     rows: rows.length,
@@ -447,6 +478,75 @@ async function recordRow(root, project, shardIndex) {
   );
 }
 
+async function listInventory(root, plan, output) {
+  execFileSync(
+    process.execPath,
+    [
+      join(root, "node_modules/@playwright/test/cli.js"),
+      "test",
+      "--config",
+      plan.config,
+      ...(plan.project ? ["--project", plan.project] : []),
+      "--list",
+      "--reporter=json",
+    ],
+    {
+      cwd: root,
+      timeout: 60000,
+      stdio: ["ignore", "ignore", "pipe"],
+      env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_NAME: output },
+    },
+  );
+  return JSON.parse(await readFile(output, "utf8"));
+}
+
+// The VBS suites run unsharded in checks. Verify their actual reports against
+// a fresh discovery of both configurations and keep the proof with the inputs.
+async function verifyVbsBrowserEvidence(root, directory) {
+  const plans = [
+    {
+      suite: "vbs-fixture",
+      config: "playwright.vbs.config.ts",
+      projects: ["desktop", "iphone"],
+      files: ["edition.spec.ts"],
+      report: "fixture",
+    },
+    {
+      suite: "vbs-live",
+      config: "playwright.vbs-live.config.ts",
+      projects: ["desktop", "webkit"],
+      files: ["bundle.spec.ts", "local.spec.ts"],
+      report: "application",
+    },
+  ];
+  const proof = {};
+  for (const plan of plans) {
+    const inventory = await listInventory(
+      root,
+      plan,
+      join(directory, plan.report + "-inventory.json"),
+    );
+    const bytes = await readFile(join(directory, plan.report + ".json"));
+    const { entries, passed, skipped } = requireExecutedReport(
+      JSON.parse(bytes),
+      { ...plan, shard: null },
+    );
+    const discovered = requireInventory(inventory, entries, plan);
+    proof[plan.suite] = {
+      projects: plan.projects,
+      discovered,
+      passed,
+      declaredSkipped: skipped,
+      sha256: digest(bytes),
+    };
+  }
+  await writeFile(
+    join(directory, "verified.json"),
+    JSON.stringify(proof, null, 2) + "\n",
+  );
+  console.log(JSON.stringify(proof));
+}
+
 export async function verifyBrowserEvidence(root, evidenceDirectory) {
   const identity = ciIdentity();
   const inventories = {},
@@ -458,26 +558,7 @@ export async function verifyBrowserEvidence(root, evidenceDirectory) {
       inventoryDirectory,
       `${plan.suite}-${plan.project}.json`,
     );
-    execFileSync(
-      process.execPath,
-      [
-        join(root, "node_modules/@playwright/test/cli.js"),
-        "test",
-        "--config",
-        plan.config,
-        "--project",
-        plan.project,
-        "--list",
-        "--reporter=json",
-      ],
-      {
-        cwd: root,
-        timeout: 60000,
-        stdio: ["ignore", "ignore", "pipe"],
-        env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_NAME: output },
-      },
-    );
-    inventories[suiteKey(plan)] = JSON.parse(await readFile(output, "utf8"));
+    inventories[suiteKey(plan)] = await listInventory(root, plan, output);
   }
   async function visit(directory) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -524,5 +605,10 @@ if (
     console.log(`matrix=${JSON.stringify(browserMatrix())}`);
   else if (command === "record")
     await recordRow(process.cwd(), project, Number(shard));
-  else throw new Error("Expected browser matrix or record command.");
+  else if (command === "vbs")
+    await verifyVbsBrowserEvidence(
+      process.cwd(),
+      resolve(project ?? "test-results/ci/vbs"),
+    );
+  else throw new Error("Expected browser matrix, record or vbs command.");
 }

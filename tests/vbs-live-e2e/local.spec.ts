@@ -151,3 +151,57 @@ test("a local browser session reads all four spaces, creates and removes a priva
   ).toBe(false);
   expect(outside).toEqual([]);
 });
+
+test("a direct Studio link returns through the canonical bridge to the requested template view", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  const outside: string[] = [];
+  await context.route(
+    (url) =>
+      /^https?:$/.test(url.protocol) &&
+      ![edition, service].includes(url.origin),
+    (route) => {
+      outside.push(new URL(route.request().url()).origin);
+      return route.abort();
+    },
+  );
+  let authReturn: string | undefined;
+  // Replace only the external identity ceremony with the local simulator.
+  // The browser follows the actual canonical bridge, session and Studio API.
+  await page.route(service + "/auth/login?**", async (route) => {
+    const login = new URL(route.request().url());
+    expect(login.searchParams.get("locale")).toBe("de");
+    expect(login.href).not.toContain("private-fixture");
+    authReturn = login.searchParams.get("returnTo") ?? undefined;
+    const bridge = new URL(authReturn!, service);
+    expect(bridge.origin).toBe(service);
+    expect(bridge.pathname).toBe("/auth/vbs");
+    expect(bridge.searchParams.get("path")).toBe(
+      "/#/app/studio/templates?new=blank",
+    );
+    const session = await context.request.post(service + "/api/dev/login", {
+      headers: { Origin: service },
+      data: { organization: browserName === "webkit" ? "studio" : "atelier" },
+    });
+    expect(session.ok()).toBe(true);
+    return route.fulfill({
+      contentType: "text/html",
+      body:
+        '<title>Local sign-in</title><a href="' +
+        bridge.href +
+        '">Complete local sign-in</a>',
+    });
+  });
+  await page.goto(
+    edition + "/app/studio/templates/?new=blank&lang=de&memo=private-fixture",
+  );
+  await canonicalResponse(page, "GET", "/api/templates", () =>
+    page.getByRole("link", { name: "Complete local sign-in" }).click(),
+  );
+  expect(authReturn).toBeDefined();
+  await expect(page).toHaveURL(edition + "/#/app/studio/templates?new=blank");
+  await expect(page.locator("#blank-template-form")).toBeVisible();
+  expect(outside).toEqual([]);
+});

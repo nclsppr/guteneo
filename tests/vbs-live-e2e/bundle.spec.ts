@@ -233,9 +233,7 @@ test("anonymous public entry and protected login use the canonical service and r
     .getAttribute("href");
   expect(authReturn(direct!)).toBe("/#/app/prepare?entry=direct");
   expect(net.reads).toEqual([]);
-  await page.goto(
-    edition + "/#/app/dispatches?group=done&memo=private-fixture",
-  );
+  await page.goto(edition + "/app/dispatches/?group=done&memo=private-fixture");
   await expect(page).toHaveTitle("Synthetic sign-in");
   expect(authReturn(page.url())).toBe("/#/app/dispatches?group=done");
   expect(page.url()).not.toContain("private-fixture");

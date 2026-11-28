@@ -23,13 +23,15 @@ for (const [slug, drawing] of issues) {
     expect(
       (await page.request.get(source + ".webp")).headers()["content-type"],
     ).toContain("image/webp");
+    const signature = page.locator(".public-header .brand-wordmark");
+    await expect(signature).toHaveCSS("color", "rgb(24, 27, 34)");
     const light = await picture.screenshot();
     await page.locator(".public-header [data-theme-toggle]").first().click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect
       .poll(async () => (await picture.screenshot()).equals(light))
       .toBe(false);
-    const signature = page.locator(".public-header .brand-wordmark");
+    await expect(signature).toHaveCSS("color", "rgb(246, 245, 239)");
     await expect(signature).toHaveText("guteneo");
     await expect(signature).toHaveCSS("font-family", /EB Garamond/);
     await expect(page.locator(".public-header img.brand-mark")).toHaveAttribute(

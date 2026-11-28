@@ -111,6 +111,7 @@
 
 /* The guteneo wordmark keeps EB Garamond and its ink/ivory rule. */
 :root[data-edition="vbs"] :is(.brand, .brand-wordmark) {
+  color: var(--brand-ink);
   font-family: var(--font-brand);
 }
 :root[data-edition="vbs"] :is(h1, h2) {
