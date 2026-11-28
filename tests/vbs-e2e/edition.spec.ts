@@ -10,7 +10,8 @@ function watchRequests(page: Page) {
   const backend: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.hostname.endsWith("victorbuckservices.com")) external.push(url.href);
+    if (url.hostname.endsWith("victorbuckservices.com"))
+      external.push(url.href);
     if (/^\/(api|auth|oauth|mcp)(\/|$)/.test(url.pathname))
       backend.push(url.pathname);
   });
@@ -74,7 +75,9 @@ test("the splash keeps the full post office legible in the first viewport", asyn
         { width: 3840, height: 2160 },
       ];
   await page.goto("/");
-  await page.locator('.public-header[data-render-state="interactive"]').waitFor();
+  await page
+    .locator('.public-header[data-render-state="interactive"]')
+    .waitFor();
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     const splash = await page.evaluate(async () => {
@@ -179,11 +182,14 @@ test("dark appearance uses the white VBS logo on the dark surface", async ({
 test("reduced motion shows every sketch still", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/pricing/");
-  const animation = await page
-    .locator(".vbs-intro-sketch .bs-line")
-    .first()
-    .evaluate((path) => getComputedStyle(path).animationName);
-  expect(animation).toBe("none");
+  await expect(page.locator(".public-header")).toHaveAttribute(
+    "data-render-state",
+    "interactive",
+  );
+  await expect(page.locator(".vbs-intro-sketch .bs-line").first()).toHaveCSS(
+    "animation-name",
+    "none",
+  );
 });
 
 test("public navigation keeps working through the page transition", async ({
@@ -192,9 +198,7 @@ test("public navigation keeps working through the page transition", async ({
 }) => {
   test.skip(isMobile, "The mobile menu has its own navigation suite.");
   await page.goto("/");
-  await page
-    .locator(".public-desktop-navigation a[href='/pricing/']")
-    .click();
+  await page.locator(".public-desktop-navigation a[href='/pricing/']").click();
   await expect(page).toHaveURL(/\/pricing\/$/);
   await expect(page.locator(".public-detail-heading h1")).toBeVisible();
   await expect(page.locator(".vbs-intro-sketch")).toHaveCount(1);
