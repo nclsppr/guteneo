@@ -83,7 +83,7 @@ links are owned by `apps/web/src/legal-links.tsx`; page titles/actions use the
 shared `PageHeading`. Extend these sources rather than adding a second shell.
 Use the established paper/ink/cobalt palette, EB Garamond display type and IBM
 Plex body type through shared style tokens (`--font-body`, `--font-display`,
-`--font-code`, `--content-measure`, `--control-height`). Preserve approved assets
+`--font-code`, `--content-measure`, `--control-height`). The separately built [VBS edition](VBS_EDITION.md) redefines these tokens and adds Montserrat only through its edition stylesheet, gated by the `__VBS_EDITION__` build constant. Preserve approved assets
 and the lowercase wordmark. The [brand contract](BRAND_IDENTITY.md) owns
 visual identity, including ivory lettering on transparent engineering headers in
 dark mode; public shell code owns its implementation.

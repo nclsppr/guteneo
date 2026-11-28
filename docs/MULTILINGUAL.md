@@ -410,3 +410,12 @@ revisions. The message resolver retains stable English and legacy keys, preserve
 explicit context precedence and applies revisions before interpolation. It never
 rewrites customer names, PDF/source content or historical printing prose.
 [Local acceptance](STUDIO_SPACE_REPRISE.md) owns executed language checks.
+
+## Brand edition copy
+
+The [VBS edition](VBS_EDITION.md) adds its strings in
+`apps/web/src/locales/messages-vbs-edition.json` (French key, then English,
+German and Luxembourgish). `scripts/build-locale-catalogs.mjs` projects them to
+`locales/runtime/edition-vbs-{fr,en,de,lb}.json`, loaded only by the edition
+bundle and its SSR, and fails if an edition string redefines ordinary copy.
+French high punctuation in these strings uses a narrow no-break space.

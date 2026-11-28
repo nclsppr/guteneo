@@ -113,7 +113,7 @@ The [10 November clarity execution](CLAUDE_PLAN_EXECUTION.md) reconciles both Cl
 | Fax reference continuity and maintenance               | [Continuous reviewer contract](REVIEW_FAX_PREPARATION.md), [private reviewer setup](REVIEW_FAX_OPERATOR.md), [automatic commercial-reference maintenance](FAX_TARIFF_MAINTENANCE.md)                                                                                                                                                                      |
 | Scanner maintenance                                    | [Scanner](SCANNER.md), [CI maintenance](SCANNER_CI.md), [rescan](SCANNER_RESCAN.md)                                                                                                                                                                                                                                                                       |
 | Public service status                                  | [Status service](STATUS_SERVICE.md), [production dry run](PRODUCTION_DRY_RUN.md)                                                                                                                                                                                                                                                                          |
-| Public design preview                                  | [Preview contract](PUBLIC_PREVIEW.md)                                                                                                                                                                                                                                                                                                                     |
+| Public design preview                                  | [Preview contract](PUBLIC_PREVIEW.md), [guteneo by victor buck services edition](VBS_EDITION.md)                                                                                                                                                                                                                                                          |
 | Platform oversight                                     | [Belvédère](BELVEDERE.md), [Cloudflare reads](BELVEDERE_CLOUDFLARE.md)                                                                                                                                                                                                                                                                                    |
 
 Topic documents own their detailed contracts. Dated proof records what was observed
@@ -136,3 +136,10 @@ the separate bounded fourteen-route renewal candidate and its preserved exclusio
 [Gare](EXPERIENCE.md) describes the independently built station interface,
 canonical Auth0/API origin bridge, authority and privacy boundaries, role matrix,
 customer journeys, specialist continuations and qualification ledger.
+
+## Brand edition
+
+[guteneo by victor buck services](VBS_EDITION.md) owns the separately built
+presentation edition for `vbs.guteneo.com`: its build constant, design system,
+co-branding and attributed facts, publication conditions, motion and
+qualification ledger.

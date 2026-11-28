@@ -125,6 +125,13 @@ the shared composer; a working fixture is not publication or inbox evidence.
 
 ## Build, verify and release
 
+The same fictional model also ships as the **guteneo by victor buck services**
+presentation edition: `npm run build:vbs` builds `dist/vbs` with
+`VITE_EDITION=vbs`, `npm run test:vbs` qualifies it and the separate
+`guteneo-vbs` Worker would serve it on `vbs.guteneo.com`. Its Worker,
+refusals and fixtures are this preview's; [VBS_EDITION.md](VBS_EDITION.md) owns
+its presentation, facts and publication conditions.
+
 ```sh
 npm run build:preview
 npm run test:preview
