@@ -8,6 +8,7 @@ import {
   type PublicFilm,
 } from "../../../packages/contracts/src/public-videos";
 import { rolesFilmCopy } from "./roles-film-copy";
+import { FilmPoster } from "./blueprint-sketches";
 import "./homepage-film.css";
 
 const phoneQuery =
@@ -243,7 +244,8 @@ function LocalizedFilm({
             />
           )}
         </video>
-        {!format && (
+        {!format && __VBS_EDITION__ && <FilmPoster film={film} />}
+        {!format && !__VBS_EDITION__ && (
           <picture className="homepage-film-poster">
             {film !== "roles" && (
               <source media={phoneQuery} srcSet={poster("vertical")} />

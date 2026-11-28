@@ -2,15 +2,20 @@ import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { isPublicPreview } from "./api";
 import { workspaceEntryHref } from "./auth-navigation";
 import {
-  DispatchSketch,
   HouseSketch,
   OfficeSketch,
   RackSketch,
+  SplashScene,
 } from "./blueprint-sketches";
 import { Glyph, type GlyphName } from "./guteneo-icons";
 import { t } from "./locale";
 import { msg } from "./messages";
-import { PublicFooter, PublicHeader, PublicHomeClosing } from "./public-chrome";
+import {
+  PublicFooter,
+  PublicHeader,
+  PublicHomeClosing,
+  scrollToPublicSection,
+} from "./public-chrome";
 import {
   HomepageControl,
   HomepageJournal,
@@ -90,16 +95,23 @@ export function VbsHomepage() {
       <PublicHeader home />
       <main id="landing-main" tabIndex={-1}>
         <section
-          className="vbs-hero"
+          className="vbs-splash"
           id="installation"
           tabIndex={-1}
           aria-labelledby="home-title"
         >
-          <div className="vbs-hero-copy">
-            <p className="vbs-eyebrow">
-              <span className="vbs-eyebrow-brand">guteneo</span> by victor buck
-              services
-            </p>
+          <div className="vbs-splash-copy">
+            <a
+              className="vbs-splash-badge"
+              href="#victor-buck-services"
+              onClick={(event) =>
+                scrollToPublicSection(event, "victor-buck-services")
+              }
+            >
+              <span className="vbs-splash-badge-tag">VBS</span>
+              {msg("A 100% subsidiary of the POST Luxembourg group")}
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
             <h1 id="home-title">
               <span className="vbs-hero-statement">
                 <Emphasis
@@ -108,12 +120,15 @@ export function VbsHomepage() {
               </span>
               <em>{msg("Choose how they travel.")}</em>
             </h1>
-            <p className="vbs-hero-lead">
+            <p className="vbs-splash-lead">
               {msg(
-                "The document dispatch SaaS for businesses and individuals. Email, fax and post: prepare in Guteneo or with your assistant, check every detail, then approve the dispatch yourself.",
+                "The document dispatch SaaS for businesses and individuals: email, fax and post, approved by you.",
               )}
             </p>
-            <div className="vbs-hero-actions">
+            <div className="vbs-splash-actions">
+              <a className="button vbs-button-ghost" href="/how-it-works/">
+                {msg("See how it works")}
+              </a>
               <a
                 className="button primary"
                 href={workspaceEntryHref("/app/prepare?entry=direct")}
@@ -121,35 +136,28 @@ export function VbsHomepage() {
                 {msg("Send from Guteneo")}
                 <ArrowRight size={19} aria-hidden="true" />
               </a>
-              <a className="button vbs-button-ghost" href="/how-it-works/">
-                {msg("See how it works")}
-                <ArrowRight size={18} aria-hidden="true" />
-              </a>
             </div>
-            <ul className="vbs-hero-audiences">
-              <li>
-                <Glyph name="business" size={22} />
-                {msg("Businesses")}
-                <abbr title={msg("Business to business")}>B2B</abbr>
-              </li>
-              <li>
-                <Glyph name="person" size={22} />
-                {msg("Individuals")}
-                <abbr title={msg("Business to consumer")}>B2C</abbr>
-              </li>
-            </ul>
           </div>
-          <div className="vbs-hero-visual">
-            <DispatchSketch draw="load" />
-            <ul className="vbs-hero-channels">
-              {channels.map((channel) => (
-                <li key={channel.glyph}>
-                  <Glyph name={channel.glyph} size={20} />
-                  {channel.label}
-                </li>
-              ))}
-            </ul>
+          <div className="vbs-splash-stage" aria-hidden="true">
+            <SplashScene className="vbs-splash-scene" draw="load" />
           </div>
+          <ul
+            className="vbs-splash-proof"
+            aria-label={msg("Credentials of Victor Buck Services")}
+          >
+            <li className="vbs-splash-proof-brand">
+              <VbsLogo tone="white" />
+            </li>
+            <li>{msg("Support PSF")} · CSSF</li>
+            <li>ISO/IEC 27001:2022</li>
+            <li>ISO 22301:2019</li>
+            <li>Tier IV</li>
+            <li>
+              <abbr title={msg("Business to business")}>B2B</abbr>
+              <span aria-hidden="true"> · </span>
+              <abbr title={msg("Business to consumer")}>B2C</abbr>
+            </li>
+          </ul>
         </section>
 
         <section
@@ -204,7 +212,9 @@ export function VbsHomepage() {
           tabIndex={-1}
           aria-labelledby="vbs-route-title"
         >
-          <h2 id="vbs-route-title">{msg("From the draft to the letterbox.")}</h2>
+          <h2 id="vbs-route-title">
+            {msg("From the draft to the letterbox.")}
+          </h2>
           <ol className="vbs-steps">
             {steps.map((step, index) => (
               <li key={step.glyph}>

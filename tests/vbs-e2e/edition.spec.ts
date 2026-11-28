@@ -41,11 +41,17 @@ test("the homepage carries the edition, the VBS endorsement and the workshop sce
   await expect(page.locator(".vbs-endorsement")).toContainText(
     "groupe POST Luxembourg",
   );
-  // The closing keeps its invitation and swallows; the city view is replaced.
+  // The closing keeps its invitation; the edition keeps only the guteneo
+  // logo from the canonical motifs: no city view, swallows or printed stamp.
   await expect(page.locator("#home-closing-title")).toBeVisible();
   await expect(page.locator("svg.vbs-workshop-scene")).toHaveCount(1);
   await expect(page.locator(".public-footer-panorama picture")).toHaveCount(0);
-  await expect(page.locator(".luxembourg-birds .footer-bird")).toHaveCount(3);
+  await expect(
+    page.locator(".footer-bird, .public-margin-swallow, .founding-stamp"),
+  ).toHaveCount(0);
+  await expect(
+    page.locator("svg.vbs-closing-postmark, svg.vbs-footer-postmark"),
+  ).toHaveCount(2);
   const logo = await page.request.get(
     "/brand/vbs/victor-buck-services-logo-blue.svg",
   );
@@ -54,6 +60,61 @@ test("the homepage carries the edition, the VBS endorsement and the workshop sce
   await expectNoHorizontalOverflow(page);
   expect(requests.external).toEqual([]);
   expect(requests.backend).toEqual([]);
+});
+
+test("the homepage opens on a full-bleed splash with large readable actions", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const splash = await page.evaluate(() => {
+    const box = document.querySelector(".vbs-splash")!.getBoundingClientRect();
+    const scene = document
+      .querySelector(".vbs-splash-scene")!
+      .getBoundingClientRect();
+    return {
+      left: box.left,
+      width: box.width,
+      bottom: box.bottom,
+      sceneWidth: scene.width,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      actions: [...document.querySelectorAll(".vbs-splash-actions .button")].map(
+        (button) => ({
+          height: button.getBoundingClientRect().height,
+          fontSize: parseFloat(getComputedStyle(button).fontSize),
+        }),
+      ),
+    };
+  });
+  // Edge to edge, at least the whole first screen, drawing at full width.
+  expect(splash.left).toBe(0);
+  expect(splash.width).toBe(splash.viewport.width);
+  expect(splash.bottom).toBeGreaterThanOrEqual(splash.viewport.height - 1);
+  expect(splash.sceneWidth).toBe(splash.viewport.width);
+  expect(splash.actions).toHaveLength(2);
+  for (const action of splash.actions) {
+    expect(action.height).toBeGreaterThanOrEqual(48);
+    expect(action.fontSize).toBeGreaterThanOrEqual(16);
+  }
+});
+
+test("films open on VBS posters without loading the canonical artwork", async ({
+  page,
+}) => {
+  const posters: string[] = [];
+  page.on("request", (request) => {
+    if (/poster/i.test(new URL(request.url()).pathname))
+      posters.push(request.url());
+  });
+  await page.goto("/how-it-works/");
+  // Act once React has taken over the prerendered page.
+  await page
+    .locator('.public-header[data-render-state="interactive"]')
+    .waitFor();
+  const poster = page.locator(".homepage-film-frame .vbs-film-poster");
+  await poster.scrollIntoViewIfNeeded();
+  await expect(poster).toBeVisible();
+  await expect(page.locator(".homepage-film-play")).toBeVisible();
+  expect(posters).toEqual([]);
 });
 
 for (const path of site.paths.filter((path) => path !== "/"))

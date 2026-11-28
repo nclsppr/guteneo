@@ -150,7 +150,7 @@
   /* Display sizes print the tone slightly off register, like letterpress. */
   transform: translate(var(--glyph-offset), var(--glyph-offset));
 }
-:root[data-edition="vbs"] :is(.vbs-steps, .vbs-channels, .vbs-hero-channels) .glyph {
+:root[data-edition="vbs"] :is(.vbs-steps, .vbs-channels) .glyph {
   --glyph-offset: 0.75px;
 }
 .glyph-line {
@@ -326,6 +326,93 @@
   font-weight: 500;
 }
 
+
+/* Readable header action, and a header that grows with the 4K splash. */
+:root[data-edition="vbs"] .public-header .public-workspace-link {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 14px;
+}
+@media (min-width: 2400px) {
+  /* Declared before the base rule: the doubled class keeps it winning. */
+  :root[data-edition="vbs"] .public-site.vbs-home.vbs-home {
+    --vbs-header: 132px;
+  }
+  :root[data-edition="vbs"] .vbs-home > .public-header {
+    width: calc(100% - 2 * var(--vbs-gutter));
+    max-width: none;
+    min-height: 132px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .brand {
+    --brand-mark-size: 64px;
+    font-size: 48px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .edition-signature .vbs-logo {
+    height: 72px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .edition-signature-by {
+    font-size: 18px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .public-desktop-navigation {
+    gap: 44px;
+    font-size: 20px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .public-workspace-link {
+    min-height: 60px;
+    padding-inline: 28px;
+    font-size: 20px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .theme-toggle {
+    width: 60px;
+    min-height: 60px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .theme-toggle svg {
+    width: 28px;
+    height: 28px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .language-menu > summary {
+    min-height: 60px;
+    font-size: 20px;
+  }
+}
+@media (min-width: 3200px) {
+  /* Declared before the base rule: the doubled class keeps it winning. */
+  :root[data-edition="vbs"] .public-site.vbs-home.vbs-home {
+    --vbs-header: 168px;
+  }
+  :root[data-edition="vbs"] .vbs-home > .public-header {
+    min-height: 168px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .brand {
+    --brand-mark-size: 84px;
+    font-size: 62px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .edition-signature .vbs-logo {
+    height: 92px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .public-desktop-navigation {
+    gap: 56px;
+    font-size: 26px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .public-workspace-link {
+    min-height: 76px;
+    padding-inline: 36px;
+    font-size: 26px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .theme-toggle {
+    width: 76px;
+    min-height: 76px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .theme-toggle svg {
+    width: 34px;
+    height: 34px;
+  }
+  :root[data-edition="vbs"] .vbs-home .public-header .language-menu > summary {
+    min-height: 76px;
+    font-size: 26px;
+  }
+}
+
 /* ---------- Navy introduction bands ---------- */
 
 :root[data-edition="vbs"]
@@ -472,166 +559,220 @@
 
 /* ---------- Homepage ---------- */
 
-:root[data-edition="vbs"] .vbs-home {
-  max-width: 1440px;
+/* The page spans the screen; its sections keep the shared 1440 px frame and
+   gutters, and only the splash bleeds to the edges (user decision,
+   28 November 2026). */
+:root[data-edition="vbs"] .public-site.vbs-home {
+  --vbs-gutter: clamp(22px, 5.7vw, 82px);
+  --vbs-header: 98px;
+  max-width: none;
+  padding-inline: 0;
 }
-.vbs-hero {
+:root[data-edition="vbs"] .vbs-home > :is(.public-header, .public-site-footer),
+:root[data-edition="vbs"] .vbs-home > main > :not(.vbs-splash) {
+  width: calc(100% - 2 * var(--vbs-gutter));
+  max-width: calc(1440px - 2 * var(--vbs-gutter));
+  margin-inline: auto;
+}
+
+/* A full-screen splash at every size, up to 4K: type, controls and the
+   drawing all scale with the viewport. */
+.vbs-splash {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-  align-items: center;
-  gap: clamp(28px, 4vw, 64px);
-  margin-top: 10px;
-  padding: clamp(40px, 5.5vw, 84px) clamp(24px, 5vw, 76px);
-  border-radius: var(--radius-panel);
-  background: var(--vbs-band);
-  color: var(--vbs-band-ink);
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100svh - var(--vbs-header));
   overflow: hidden;
-  scroll-margin-top: 24px;
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 50% 0%,
+      #2e6fd84d 0%,
+      transparent 70%
+    ),
+    var(--vbs-band);
+  color: var(--vbs-band-ink);
+  scroll-margin-top: 0;
   --sketch-accent: var(--vbs-cyan);
-  --sketch-tone: #06e1ff26;
-  --glyph-line: #ffffff;
-  --glyph-tone: #5aa6ff70;
-  --glyph-offset: 0.75px;
+  --sketch-tone: #06e1ff1f;
   --ink: var(--vbs-band-ink);
   --muted: var(--vbs-band-muted);
   --line: var(--vbs-band-line);
   --focus: #ffffff;
 }
-.vbs-hero::before {
+.vbs-splash::before {
   content: "";
   position: absolute;
-  inset: 0 0 0 48%;
+  inset: 0;
   z-index: -1;
-  background-image: linear-gradient(var(--vbs-band-line) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--vbs-band-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--vbs-band-line) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(
-    ellipse at 70% 50%,
-    #000 0%,
-    #0009 45%,
-    transparent 75%
-  );
-  opacity: 0.55;
+  background-size: clamp(28px, 2.4vw, 96px) clamp(28px, 2.4vw, 96px);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 85%);
+  opacity: 0.35;
 }
-.vbs-hero:focus {
-  outline-offset: 6px;
+.vbs-splash:focus {
+  outline-offset: -6px;
 }
-.vbs-eyebrow {
+.vbs-splash-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  width: min(100% - 2 * var(--vbs-gutter, 22px), 78vw);
+  margin-inline: auto;
+  padding-top: clamp(24px, 5vh, 200px);
+  text-align: center;
+}
+.vbs-splash-badge {
   display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 22px;
-  padding: 7px 14px 8px;
+  align-items: center;
+  gap: clamp(8px, 0.6vw, 18px);
+  min-height: 44px;
+  margin-bottom: clamp(18px, 2.6vh, 64px);
+  padding: clamp(5px, 0.35vw, 12px) clamp(14px, 0.9vw, 28px)
+    clamp(5px, 0.35vw, 12px) clamp(5px, 0.35vw, 12px);
   border: 1px solid var(--vbs-band-line);
   border-radius: 999px;
-  color: var(--vbs-band-muted);
-  font: 400 14px/1 var(--font-display);
-  letter-spacing: 0.02em;
-}
-.vbs-eyebrow-brand {
+  background: #ffffff14;
   color: var(--vbs-band-ink);
-  font: 500 19px/1 var(--font-brand);
-  letter-spacing: -0.01em;
+  font: 500 clamp(13px, min(0.78vw, 1.4vh), 26px) / 1.25 var(--font-display);
+  text-decoration: none;
+  backdrop-filter: blur(6px);
 }
-:root[data-edition="vbs"] .vbs-hero h1 {
-  margin: 0 0 24px;
+.vbs-splash-badge-tag {
+  padding: 0.3em 0.75em;
+  border-radius: 999px;
+  background: var(--vbs-cyan);
+  color: var(--vbs-navy-deep);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vbs-splash-badge {
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+  .vbs-splash-badge:hover {
+    background: #ffffff24;
+    border-color: #ffffff59;
+  }
+  .vbs-splash-badge svg {
+    transition: transform 200ms var(--motion-ease-out);
+  }
+  .vbs-splash-badge:hover svg {
+    transform: translateX(3px);
+  }
+}
+:root[data-edition="vbs"] .vbs-splash h1 {
+  max-width: 19ch;
+  margin: 0 0 clamp(16px, 2.2vh, 56px);
   color: var(--vbs-band-ink);
-  font: 250 clamp(38px, 4.3vw, 64px)/1.05 var(--font-display);
-  letter-spacing: -0.035em;
+  font: 250 clamp(38px, min(4.8vw, 8.4vh), 200px) / 1.02 var(--font-display);
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
-.vbs-hero h1 > span,
-.vbs-hero h1 > em {
+.vbs-splash h1 > span,
+.vbs-splash h1 > em {
   display: block;
 }
-:root[data-edition="vbs"] .vbs-hero h1 strong {
+:root[data-edition="vbs"] .vbs-splash h1 strong {
   font-weight: 650;
 }
-:root[data-edition="vbs"] .vbs-hero h1 em {
-  margin-top: 0.12em;
+:root[data-edition="vbs"] .vbs-splash h1 em {
+  margin-top: 0.1em;
   color: var(--vbs-cyan);
-  font-size: 0.86em;
+  font-size: 0.82em;
 }
-.vbs-hero-lead {
-  max-width: 54ch;
-  margin: 0 0 30px;
+.vbs-splash-lead {
+  max-width: 62ch;
+  margin: 0 0 clamp(22px, 3.2vh, 80px);
   color: var(--vbs-band-muted);
-  font-size: 18px;
+  font-size: clamp(16px, min(1.1vw, 2vh), 36px);
   line-height: 1.6;
 }
-.vbs-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-.vbs-hero-actions .button {
-  min-height: 52px;
-  padding-inline: 24px;
-  font-size: 15px;
-}
-:root[data-edition="vbs"] .vbs-button-ghost {
-  border-color: var(--vbs-cyan);
-  color: var(--vbs-band-ink);
-}
-:root[data-edition="vbs"] .vbs-button-ghost:hover {
-  background: #06e1ff1f;
-}
-.vbs-hero-audiences {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  margin: 30px 0 0;
-  padding: 22px 0 0;
-  border-top: 1px solid var(--vbs-band-line);
-  list-style: none;
-}
-.vbs-hero-audiences li {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--vbs-band-ink);
-  font-size: 15px;
-}
-.vbs-hero-audiences abbr {
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #ffffff1f;
-  color: var(--vbs-cyan);
-  font: 600 12px/1.2 var(--font-display);
-  letter-spacing: 0.06em;
-  text-decoration: none;
-}
-.vbs-hero-visual {
-  position: relative;
-  color: #ffffff;
-}
-.vbs-hero-visual .blueprint-sketch {
-  width: 100%;
-  max-width: 560px;
-  margin-inline: auto;
-}
-.vbs-hero-channels {
+.vbs-splash-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
+  gap: clamp(12px, 0.8vw, 28px);
 }
-.vbs-hero-channels li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 1px solid var(--vbs-band-line);
+/* Large, high-contrast controls: white on pink 4.85:1, white on navy 10:1. */
+.vbs-splash-actions .button {
+  min-height: clamp(52px, min(3.2vw, 5.8vh), 116px);
+  padding-inline: clamp(24px, 1.7vw, 64px);
+  border-width: clamp(1px, 0.08vw, 3px);
   border-radius: 999px;
-  background: #ffffff12;
-  color: var(--vbs-band-ink);
-  font-size: 14px;
+  font-size: clamp(16px, min(0.95vw, 1.75vh), 32px);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+}
+.vbs-splash-actions .button svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+:root[data-edition="vbs"] .vbs-splash .vbs-button-ghost {
+  border-color: #ffffffcc;
+  color: #ffffff;
+  /* Opaque enough that the drawing never shows through the label. */
+  background: #0a3590e6;
+}
+:root[data-edition="vbs"] .vbs-splash .vbs-button-ghost:hover {
+  border-color: #ffffff;
+  background: #1d4fb8;
+}
+/* The drawing always keeps its full width and 3:1 proportion, so no screen
+   shrinks it; its open sky slides under the copy, as on a poster. The splash
+   fills at least the screen and may run a little below the fold. */
+.vbs-splash-stage {
+  --vbs-sky-overlap: 11vw;
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  margin-top: calc(-1 * var(--vbs-sky-overlap));
+  pointer-events: none;
+}
+.vbs-splash-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  color: #ffffff;
+}
+.vbs-splash-scene .bs-line {
+  stroke-width: 1.6;
+}
+.vbs-splash .bs-postmark {
+  fill: var(--vbs-cyan);
+  font: 600 13px/1 var(--font-display);
+  letter-spacing: 0.16em;
+}
+.vbs-splash .bs-postmark-center {
+  font: 500 19px/1 var(--font-brand);
+  letter-spacing: 0;
+}
+.vbs-splash-proof {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1vw, 36px) clamp(18px, 2.6vw, 96px);
+  margin: 0;
+  padding: clamp(16px, 1.6vw, 52px) var(--vbs-gutter, 22px);
+  border-top: 1px solid var(--vbs-band-line);
+  background: #00123f80;
+  list-style: none;
+  color: var(--vbs-band-muted);
+  font: 500 clamp(12px, min(0.74vw, 1.3vh), 24px) / 1.3 var(--font-display);
+  letter-spacing: 0.06em;
+}
+.vbs-splash-proof abbr {
+  text-decoration: none;
+}
+.vbs-splash-proof-brand .vbs-logo {
+  height: clamp(36px, min(2.5vw, 4.4vh), 90px);
 }
 
 .vbs-section {
@@ -931,6 +1072,104 @@
 .vbs-workshop-scene .bs-postmark-center {
   font: 500 12px/1 var(--font-brand);
   letter-spacing: 0;
+}
+
+
+/* Line-art postmarks replace the printed stamp in this edition. */
+:is(.vbs-closing-postmark, .vbs-footer-postmark) {
+  display: block;
+  height: auto;
+  color: var(--vbs-ink-strong);
+  --sketch-accent: var(--vbs-sky);
+}
+.vbs-closing-postmark {
+  width: clamp(240px, 26vw, 380px);
+}
+.vbs-footer-postmark {
+  width: 190px;
+}
+:is(.vbs-closing-postmark, .vbs-footer-postmark, .vbs-film-poster) .bs-postmark {
+  fill: var(--vbs-sky);
+  font: 600 9px/1 var(--font-display);
+  letter-spacing: 0.16em;
+  opacity: 1;
+}
+:is(.vbs-closing-postmark, .vbs-footer-postmark) .bs-postmark-center {
+  font: 500 15px/1 var(--font-brand);
+  letter-spacing: 0;
+}
+
+/* Film posters: a postage stamp on navy, its perforation on the frame. */
+.vbs-film-poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--vbs-band);
+  color: #ffffff;
+  --vbs-sky: var(--vbs-cyan);
+  --sketch-accent: var(--vbs-cyan);
+  --sketch-tone: #06e1ff1f;
+}
+.vbs-film-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--vbs-band-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--vbs-band-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.4;
+}
+.vbs-film-poster-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vbs-film-perforation {
+  fill: none;
+  stroke: #ffffffb3;
+  stroke-width: 7px;
+  stroke-dasharray: 0 15px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.vbs-film-rule {
+  fill: none;
+  stroke: #ffffff59;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.vbs-film-poster-art {
+  position: absolute;
+  inset: 9% 6%;
+  width: 88%;
+  height: 82%;
+}
+.vbs-film-poster .bs-postmark {
+  fill: var(--vbs-cyan);
+  font-size: 15px;
+}
+.vbs-film-poster .bs-postmark-center {
+  font: 500 26px/1 var(--font-brand);
+  letter-spacing: 0;
+}
+:root[data-edition="vbs"] .homepage-film-play-icon {
+  background: var(--vbs-pink-action);
+}
+:root[data-edition="vbs"] .homepage-film-play:hover .homepage-film-play-icon {
+  background: var(--vbs-pink-hover);
+}
+:root[data-edition="vbs"] .homepage-film-play {
+  color: #ffffff;
+}
+:root[data-edition="vbs"] .homepage-film-play-copy {
+  border-color: #ffffff66;
+  background: #0a3590e6;
+  color: #ffffff;
+}
+:root[data-edition="vbs"] .homepage-film-play-copy small {
+  color: var(--vbs-band-muted);
 }
 
 /* ---------- Footer endorsement ---------- */
@@ -1252,20 +1491,22 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :root[data-edition="vbs"]
-    :is(.vbs-hero-lead, .vbs-hero-actions, .vbs-hero-audiences) {
+    :is(
+      .vbs-splash-badge,
+      .vbs-splash-lead,
+      .vbs-splash-actions,
+      .vbs-splash-proof
+    ) {
     animation: vbs-rise var(--motion-enter) var(--motion-ease-out) both;
   }
-  :root[data-edition="vbs"] .vbs-hero-lead {
+  :root[data-edition="vbs"] .vbs-splash-lead {
     animation-delay: 60ms;
   }
-  :root[data-edition="vbs"] .vbs-hero-actions {
+  :root[data-edition="vbs"] .vbs-splash-actions {
     animation-delay: 110ms;
   }
-  :root[data-edition="vbs"] .vbs-hero-audiences {
-    animation-delay: 150ms;
-  }
-  :root[data-edition="vbs"] .vbs-hero-channels {
-    animation: vbs-rise var(--motion-enter) var(--motion-ease-out) 1.1s both;
+  :root[data-edition="vbs"] .vbs-splash-proof {
+    animation-delay: 1s;
   }
   /* Sections below the fold rise once, children 0/50/90/120/150 ms apart. */
   [data-reveal="pending"] > * {
@@ -1337,16 +1578,26 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (max-width: 1180px) {
+  :root[data-edition="vbs"] .public-site.vbs-home {
+    --vbs-header: 86px;
+  }
+}
 @media (max-width: 900px) {
-  .vbs-hero,
   .vbs-backing {
     grid-template-columns: minmax(0, 1fr);
   }
-  .vbs-hero-visual {
-    order: 2;
+  .vbs-splash-copy {
+    width: calc(100% - 2 * var(--vbs-gutter, 22px));
   }
-  .vbs-hero-visual .blueprint-sketch {
-    max-width: 420px;
+  /* Phones show the portico large, cropping the drawing's sides. */
+  .vbs-splash-stage {
+    --vbs-sky-overlap: 0px;
+    margin-top: clamp(12px, 3vh, 32px);
+  }
+  .vbs-splash-scene {
+    aspect-ratio: auto;
+    height: max(220px, 58vw);
   }
   .vbs-backing-sketch {
     display: none;
@@ -1399,8 +1650,14 @@
   .vbs-credentials {
     grid-template-columns: minmax(0, 1fr);
   }
-  .vbs-hero-actions .button {
+  .vbs-splash-actions {
     width: 100%;
+  }
+  .vbs-splash-actions .button {
+    width: 100%;
+  }
+  .vbs-splash-proof li:not(.vbs-splash-proof-brand) {
+    font-size: 12px;
   }
   .vbs-group-figures {
     gap: 12px 32px;
@@ -1408,7 +1665,7 @@
 }
 
 @media (forced-colors: active) {
-  .vbs-hero,
+  .vbs-splash,
   .vbs-backing,
   .vbs-endorsement,
   :root[data-edition="vbs"]

@@ -4,10 +4,10 @@
     "Ihre *Dokumente*: *vorbereitet*, *geprüft*, *versendet*.",
     "Är *Dokumenter*: *virbereet*, *kontrolléiert*, *verschéckt*."
   ],
-  "Le SaaS d’envoi de documents pour les entreprises et les particuliers. E-mail, fax et courrier : préparez dans Guteneo ou avec votre assistant, vérifiez chaque détail, puis validez vous-même l’envoi.": [
-    "The document dispatch SaaS for businesses and individuals. Email, fax and post: prepare in Guteneo or with your assistant, check every detail, then approve the dispatch yourself.",
-    "Das SaaS für den Dokumentenversand für Unternehmen und Privatpersonen. E-Mail, Fax und Briefpost: in Guteneo oder mit Ihrem Assistenten vorbereiten, jedes Detail prüfen und den Versand selbst freigeben.",
-    "De SaaS fir den Dokumentenversand fir Betriber a Privatpersounen. E-Mail, Fax a Bréifpost: a Guteneo oder mat Ärem Assistent virbereeden, all Detail kontrolléieren an de Versand selwer fräiginn."
+  "Le SaaS d’envoi de documents pour les entreprises et les particuliers : e-mail, fax et courrier, validés par vous.": [
+    "The document dispatch SaaS for businesses and individuals: email, fax and post, approved by you.",
+    "Das SaaS für den Dokumentenversand für Unternehmen und Privatpersonen: E-Mail, Fax und Briefpost, von Ihnen freigegeben.",
+    "De SaaS fir den Dokumentenversand fir Betriber a Privatpersounen: E-Mail, Fax a Bréifpost, vun Iech fräiginn."
   ],
   "Entreprises": [
     "Businesses",
@@ -143,5 +143,15 @@
     "Document dispatch for businesses and individuals",
     "Dokumentenversand für Unternehmen und Privatpersonen",
     "Dokumentenversand fir Betriber a Privatpersounen"
+  ],
+  "Filiale à 100 % du groupe POST Luxembourg": [
+    "A 100% subsidiary of the POST Luxembourg group",
+    "100-prozentige Tochter der POST Luxembourg Gruppe",
+    "100-prozenteg Duechter vum POST Luxembourg Grupp"
+  ],
+  "Références de Victor Buck Services": [
+    "Credentials of Victor Buck Services",
+    "Nachweise von Victor Buck Services",
+    "Referenze vu Victor Buck Services"
   ]
 }

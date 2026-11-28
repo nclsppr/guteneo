@@ -1,6 +1,6 @@
 {
   "Your *documents*: *prepared*, *checked*, *sent*.": "Vos *documents* : *préparés*, *vérifiés*, *envoyés*.",
-  "The document dispatch SaaS for businesses and individuals. Email, fax and post: prepare in Guteneo or with your assistant, check every detail, then approve the dispatch yourself.": "Le SaaS d’envoi de documents pour les entreprises et les particuliers. E-mail, fax et courrier : préparez dans Guteneo ou avec votre assistant, vérifiez chaque détail, puis validez vous-même l’envoi.",
+  "The document dispatch SaaS for businesses and individuals: email, fax and post, approved by you.": "Le SaaS d’envoi de documents pour les entreprises et les particuliers : e-mail, fax et courrier, validés par vous.",
   "Businesses": "Entreprises",
   "Individuals": "Particuliers",
   "Business to business": "Entre entreprises",
@@ -27,5 +27,7 @@
   "4,500+": "4 500+",
   "Licences, certifications and figures of Victor Buck Services and the POST Luxembourg group, as published by Victor Buck Services.": "Agréments, certifications et chiffres de Victor Buck Services et du groupe POST Luxembourg, tels que publiés par Victor Buck Services.",
   "A Guteneo edition from Victor Buck Services, a 100% subsidiary of the POST Luxembourg group.": "Une édition de Guteneo par Victor Buck Services, filiale à 100 % du groupe POST Luxembourg.",
-  "Document dispatch for businesses and individuals": "L’envoi de documents pour les entreprises et les particuliers"
+  "Document dispatch for businesses and individuals": "L’envoi de documents pour les entreprises et les particuliers",
+  "A 100% subsidiary of the POST Luxembourg group": "Filiale à 100 % du groupe POST Luxembourg",
+  "Credentials of Victor Buck Services": "Références de Victor Buck Services"
 }

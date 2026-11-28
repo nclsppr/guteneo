@@ -18,7 +18,7 @@ import { publicSiteLabel } from "./public-site-metadata";
 import { useDarkImageMedia } from "./theme-media";
 import { EditionSignature } from "./vbs-brand";
 import { VbsEndorsement } from "./vbs-public";
-import { WorkshopScene } from "./blueprint-sketches";
+import { PostmarkSketch, WorkshopScene } from "./blueprint-sketches";
 import "./public-chrome.css";
 
 type PublicPage =
@@ -345,7 +345,11 @@ export function PublicHomeClosing() {
             <ArrowRight size={18} aria-hidden="true" />
           </a>
         </div>
-        <PublicFooterStamp />
+        {__VBS_EDITION__ ? (
+          <PostmarkSketch className="vbs-closing-postmark" />
+        ) : (
+          <PublicFooterStamp />
+        )}
       </div>
       <div className="public-footer-panorama">
         {__VBS_EDITION__ ? (
@@ -369,17 +373,21 @@ export function PublicHomeClosing() {
             />
           </picture>
         )}
-        <div className="luxembourg-birds" aria-hidden="true">
-          <span className="footer-bird bird-one">
-            <span className="swallow-wingbeat" />
-          </span>
-          <span className="footer-bird bird-two">
-            <span className="swallow-wingbeat" />
-          </span>
-          <span className="footer-bird bird-three">
-            <span className="swallow-wingbeat" />
-          </span>
-        </div>
+        {/* The VBS edition keeps only the guteneo logo from the bird and
+            stamp motifs (user decision, 28 November 2026). */}
+        {!__VBS_EDITION__ && (
+          <div className="luxembourg-birds" aria-hidden="true">
+            <span className="footer-bird bird-one">
+              <span className="swallow-wingbeat" />
+            </span>
+            <span className="footer-bird bird-two">
+              <span className="swallow-wingbeat" />
+            </span>
+            <span className="footer-bird bird-three">
+              <span className="swallow-wingbeat" />
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -390,14 +398,16 @@ export function PublicFooter() {
   return (
     <footer className="public-site-footer">
       {__VBS_EDITION__ && <VbsEndorsement />}
-      <div className="public-page-swallows" aria-hidden="true">
-        <span className="public-margin-swallow">
-          <span className="swallow-wingbeat" />
-        </span>
-        <span className="public-margin-swallow">
-          <span className="swallow-wingbeat" />
-        </span>
-      </div>
+      {!__VBS_EDITION__ && (
+        <div className="public-page-swallows" aria-hidden="true">
+          <span className="public-margin-swallow">
+            <span className="swallow-wingbeat" />
+          </span>
+          <span className="public-margin-swallow">
+            <span className="swallow-wingbeat" />
+          </span>
+        </div>
+      )}
       <nav
         className="public-site-footer-navigation"
         aria-label={publicFooter.navigationLabel[locale]}
@@ -424,7 +434,11 @@ export function PublicFooter() {
         ))}
       </nav>
       <div className="public-site-footer-colophon">
-        <PublicFooterStamp />
+        {__VBS_EDITION__ ? (
+          <PostmarkSketch className="vbs-footer-postmark" />
+        ) : (
+          <PublicFooterStamp />
+        )}
         <p>
           {t.homepage.footer.made}
           <span aria-hidden="true"> · </span>
