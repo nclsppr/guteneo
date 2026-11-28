@@ -20,7 +20,8 @@ import { getPublicPageMetadata } from "../public-page-metadata";
 function renderPublicContent(pathname: string) {
   if (isPublicSitePage(pathname)) return <PublicSitePage path={pathname} />;
   const information = getInformationPages()[pathname];
-  if (information) return <InformationPage content={information} />;
+  if (information)
+    return <InformationPage content={information} path={pathname} />;
   if (pathname.startsWith("/assistants/"))
     return <AssistantsPage assistantId={pathname.split("/")[2] || undefined} />;
   if (pathname === "/") return <Landing />;

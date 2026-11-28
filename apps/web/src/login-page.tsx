@@ -6,6 +6,7 @@ import { LegalLinks } from "./legal-links";
 import { ErrorNotice, Loading, useAction } from "./components";
 import { getLocale, t, useLocale } from "./locale";
 import { msg } from "./messages";
+import { VbsPageSketch } from "./vbs-public";
 
 export function Login({
   onLogin,
@@ -125,6 +126,7 @@ export function Login({
       <PublicHeader showWorkspaceLink={false} />
       <main className="access-main" id="main-content" tabIndex={-1}>
         <div className="access-panel">
+          {__VBS_EDITION__ && <VbsPageSketch path="/sign-in" />}
           <h1>
             {local
               ? msg("Explore the demonstration")

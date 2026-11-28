@@ -38,6 +38,8 @@ import "./protected-document.css";
 import "./dashboard-v2.css";
 import "./landing-example.css";
 import "./public-site-pages.css";
+// Empty for guteneo.com; the separately built edition's tokens and type.
+import "virtual:guteneo-edition.css";
 
 initializeTheme();
 installInputModality();

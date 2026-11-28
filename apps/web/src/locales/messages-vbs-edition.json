@@ -1,0 +1,147 @@
+{
+  "Vos *documents* : *préparés*, *vérifiés*, *envoyés*.": [
+    "Your *documents*: *prepared*, *checked*, *sent*.",
+    "Ihre *Dokumente*: *vorbereitet*, *geprüft*, *versendet*.",
+    "Är *Dokumenter*: *virbereet*, *kontrolléiert*, *verschéckt*."
+  ],
+  "Le SaaS d’envoi de documents pour les entreprises et les particuliers. E-mail, fax et courrier : préparez dans Guteneo ou avec votre assistant, vérifiez chaque détail, puis validez vous-même l’envoi.": [
+    "The document dispatch SaaS for businesses and individuals. Email, fax and post: prepare in Guteneo or with your assistant, check every detail, then approve the dispatch yourself.",
+    "Das SaaS für den Dokumentenversand für Unternehmen und Privatpersonen. E-Mail, Fax und Briefpost: in Guteneo oder mit Ihrem Assistenten vorbereiten, jedes Detail prüfen und den Versand selbst freigeben.",
+    "De SaaS fir den Dokumentenversand fir Betriber a Privatpersounen. E-Mail, Fax a Bréifpost: a Guteneo oder mat Ärem Assistent virbereeden, all Detail kontrolléieren an de Versand selwer fräiginn."
+  ],
+  "Entreprises": [
+    "Businesses",
+    "Unternehmen",
+    "Betriber"
+  ],
+  "Particuliers": [
+    "Individuals",
+    "Privatpersonen",
+    "Privatpersounen"
+  ],
+  "Entre entreprises": [
+    "Business to business",
+    "Zwischen Unternehmen",
+    "Tëscht Betriber"
+  ],
+  "Des entreprises vers les particuliers": [
+    "Business to consumer",
+    "Von Unternehmen an Privatpersonen",
+    "Vu Betriber u Privatpersounen"
+  ],
+  "Un service, deux publics.": [
+    "One service, two audiences.",
+    "Ein Service, zwei Zielgruppen.",
+    "E Service, zwou Zilgruppen."
+  ],
+  "Des espaces de travail partagés avec quatre rôles, des modèles et des données dans Studio, des campagnes, des validations, l’administration et les exports. Connectez vos assistants ou l’API.": [
+    "Shared workspaces with four roles, templates and data in Studio, campaigns, approvals, administration and exports. Connect your assistants or the API.",
+    "Gemeinsame Arbeitsbereiche mit vier Rollen, Vorlagen und Daten im Studio, Kampagnen, Freigaben, Administration und Exporte. Verbinden Sie Ihre Assistenten oder die API.",
+    "Gedeelt Aarbechtsberäicher mat véier Rollen, Virlagen an Donnéeën am Studio, Campagnen, Fräigaben, Administratioun an Exporter. Verbannt Är Assistenten oder d’API."
+  ],
+  "Envoyez une lettre, un fax ou un e-mail depuis un PDF, vérifiez le prix avant de valider et retrouvez les documents reçus dans Mes documents.": [
+    "Send a letter, fax or email from a PDF, check the price before approving, and find the documents you receive in My documents.",
+    "Senden Sie einen Brief, ein Fax oder eine E-Mail aus einem PDF, prüfen Sie den Preis vor der Freigabe und finden Sie empfangene Dokumente unter Meine Dokumente.",
+    "Schéckt e Bréif, e Fax oder eng E-Mail aus engem PDF, kontrolléiert de Präis virun der Fräigab a fannt déi empfaangen Dokumenter ënner Meng Dokumenter."
+  ],
+  "Du brouillon à la boîte aux lettres.": [
+    "From the draft to the letterbox.",
+    "Vom Entwurf bis in den Briefkasten.",
+    "Vum Entworf bis an d’Bréifkëscht."
+  ],
+  "Importez un PDF ou générez-le dans Studio.": [
+    "Import a PDF or generate it in Studio.",
+    "Importieren Sie ein PDF oder erzeugen Sie es im Studio.",
+    "Importéiert e PDF oder generéiert et am Studio."
+  ],
+  "Vérifier": [
+    "Check",
+    "Prüfen",
+    "Kontrolléieren"
+  ],
+  "Valider": [
+    "Approve",
+    "Freigeben",
+    "Fräiginn"
+  ],
+  "Votre validation, dans Guteneo.": [
+    "Your approval, in Guteneo.",
+    "Ihre Freigabe, in Guteneo.",
+    "Är Fräigab, a Guteneo."
+  ],
+  "Suivez chaque événement jusqu’à la remise.": [
+    "Follow each event until delivery.",
+    "Verfolgen Sie jedes Ereignis bis zur Zustellung.",
+    "Verfollegt all Evenement bis zur Zoustellung."
+  ],
+  "Porté par Victor Buck Services.": [
+    "Backed by Victor Buck Services.",
+    "Getragen von Victor Buck Services.",
+    "Gedroe vu Victor Buck Services."
+  ],
+  "Depuis 2000, Victor Buck Services crée, produit et distribue depuis le Luxembourg les documents d’entreprise de secteurs exigeants comme les fonds, la banque et l’assurance. VBS est une filiale à 100 % du groupe POST Luxembourg.": [
+    "Since 2000, Victor Buck Services has created, produced and distributed business documents from Luxembourg for demanding sectors such as funds, banking and insurance. VBS is a 100% subsidiary of the POST Luxembourg group.",
+    "Seit 2000 erstellt, produziert und versendet Victor Buck Services von Luxemburg aus Geschäftsdokumente für anspruchsvolle Branchen wie Fonds, Banken und Versicherungen. VBS ist eine 100-prozentige Tochtergesellschaft der POST Luxembourg Gruppe.",
+    "Zënter 2000 erstellt, produzéiert a verdeelt Victor Buck Services vu Lëtzebuerg aus Geschäftsdokumenter fir usprochsvoll Secteuren wéi Fongen, Banken an Assurancen. VBS ass eng 100-prozenteg Duechtergesellschaft vum POST Luxembourg Grupp."
+  ],
+  "PSF de support": [
+    "Support PSF",
+    "Support-PSF",
+    "Support-PSF"
+  ],
+  "Agréé par la CSSF": [
+    "Licensed by the CSSF",
+    "Von der CSSF zugelassen",
+    "Vun der CSSF zougelooss"
+  ],
+  "Sécurité de l’information": [
+    "Information security",
+    "Informationssicherheit",
+    "Informatiounssécherheet"
+  ],
+  "Continuité d’activité": [
+    "Business continuity",
+    "Betriebskontinuität",
+    "Betribskontinuitéit"
+  ],
+  "Salle privée dans un datacenter certifié": [
+    "Private room in a certified data centre",
+    "Eigener Raum in einem zertifizierten Rechenzentrum",
+    "Eegene Raum an engem zertifizéierte Rechenzentrum"
+  ],
+  "Chiffre d’affaires du groupe POST Luxembourg, 2025": [
+    "POST Luxembourg group turnover, 2025",
+    "Umsatz der POST Luxembourg Gruppe, 2025",
+    "Ëmsaz vum POST Luxembourg Grupp, 2025"
+  ],
+  "985 millions d’euros": [
+    "€985 million",
+    "985 Mio. €",
+    "985 Milliounen €"
+  ],
+  "Collaborateurs du groupe POST Luxembourg, 2025": [
+    "POST Luxembourg group employees, 2025",
+    "Mitarbeitende der POST Luxembourg Gruppe, 2025",
+    "Mataarbechter vum POST Luxembourg Grupp, 2025"
+  ],
+  "4 500+": [
+    "4,500+",
+    "4.500+",
+    "4.500+"
+  ],
+  "Agréments, certifications et chiffres de Victor Buck Services et du groupe POST Luxembourg, tels que publiés par Victor Buck Services.": [
+    "Licences, certifications and figures of Victor Buck Services and the POST Luxembourg group, as published by Victor Buck Services.",
+    "Zulassungen, Zertifizierungen und Kennzahlen von Victor Buck Services und der POST Luxembourg Gruppe, wie von Victor Buck Services veröffentlicht.",
+    "Zouloossungen, Zertifizéierungen an Zuele vu Victor Buck Services a vum POST Luxembourg Grupp, esou wéi vu Victor Buck Services publizéiert."
+  ],
+  "Une édition de Guteneo par Victor Buck Services, filiale à 100 % du groupe POST Luxembourg.": [
+    "A Guteneo edition from Victor Buck Services, a 100% subsidiary of the POST Luxembourg group.",
+    "Eine Guteneo-Edition von Victor Buck Services, einer 100-prozentigen Tochtergesellschaft der POST Luxembourg Gruppe.",
+    "Eng Guteneo-Editioun vu Victor Buck Services, enger 100-prozenteger Duechtergesellschaft vum POST Luxembourg Grupp."
+  ],
+  "L’envoi de documents pour les entreprises et les particuliers": [
+    "Document dispatch for businesses and individuals",
+    "Dokumentenversand für Unternehmen und Privatpersonen",
+    "Dokumentenversand fir Betriber a Privatpersounen"
+  ]
+}

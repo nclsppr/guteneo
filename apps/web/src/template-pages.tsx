@@ -209,6 +209,7 @@ export function TemplateLibrary({
     <>
       <PageHeading
         title={msg("Templates")}
+        sketch="studio"
         action={
           canPrepare && (
             <button

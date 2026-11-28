@@ -391,7 +391,7 @@ export function PersonalDocumentList({
   const filtered = Boolean(query.search || query.status || query.sender);
   return (
     <div className="secure-document-layout" hidden={!active}>
-      <PageHeading title={msg("My documents")} />
+      <PageHeading title={msg("My documents")} sketch="house" />
       <nav
         className="secure-document-tabs"
         aria-label={msg("Document categories")}

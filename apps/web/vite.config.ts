@@ -5,10 +5,17 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { buildMcpUiProbeResource } from "../../scripts/build-mcp-ui-probe.mjs";
 import { buildMcpDocumentUploadResource } from "../../scripts/build-mcp-document-upload.mjs";
+import { editionPlugin, resolveEdition } from "./edition-plugin.mjs";
+
+// Presentation-only brand edition; see docs/VBS_EDITION.md.
+const edition = resolveEdition(process.env.VITE_EDITION);
 
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
+  // A literal in every module, so each bundle drops the other edition's code.
+  define: { __VBS_EDITION__: JSON.stringify(edition === "vbs") },
   plugins: [
+    editionPlugin(edition),
     {
       name: "guteneo-locale-projections",
       async buildStart() {
@@ -70,6 +77,7 @@ export default defineConfig({
             "ibm-plex-sans-latin-400-normal.woff2",
             "eb-garamond-latin-400-normal.woff2",
             "eb-garamond-latin-500-normal.woff2",
+            ...(edition === "vbs" ? ["montserrat-latin-wght-normal.woff2"] : []),
           ];
           return fonts.map((font) => {
             const asset = Object.values(context.bundle ?? {}).find(

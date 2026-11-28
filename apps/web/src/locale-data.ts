@@ -36,12 +36,20 @@ export function loadLocaleData(locale: SupportedLocale): Promise<void> {
       import.meta.env.DEV
         ? import(`./locales/runtime/development-${locale}.json`)
         : undefined,
+      // Only the separately built brand edition carries its own copy.
+      __VBS_EDITION__
+        ? import(`./locales/runtime/edition-vbs-${locale}.json`)
+        : undefined,
     ])
-      .then(([module, development]) => {
+      .then(([module, development, edition]) => {
         const data = module.default as LocaleData;
         loaded.set(locale, {
           ...data,
-          messages: { ...data.messages, ...(development?.default ?? {}) },
+          messages: {
+            ...data.messages,
+            ...(development?.default ?? {}),
+            ...(edition?.default ?? {}),
+          },
         });
       })
       .finally(() => pending.delete(locale));

@@ -73,6 +73,7 @@ export const releaseProfiles = Object.freeze({
     config: "wrangler.live.jsonc",
     build: "scripts/build-live.mjs",
     mode: "production",
+    edition: "guteneo",
     publicPreview: false,
     scope: Object.freeze([
       "apps/api",
@@ -90,6 +91,7 @@ export const releaseProfiles = Object.freeze({
     config: "wrangler.preview.jsonc",
     build: "scripts/build-preview.mjs",
     mode: "public-design-preview",
+    edition: "guteneo",
     publicPreview: true,
     scope: Object.freeze([
       // The downloadable plugin is fingerprinted against MCP implementation sources.
@@ -100,6 +102,27 @@ export const releaseProfiles = Object.freeze({
       "integrations",
       "scripts/build-preview.mjs",
       "wrangler.preview.jsonc",
+      ...common,
+    ]),
+  }),
+  // guteneo by victor buck services: the same fictional design preview with
+  // the VBS presentation edition, on its own Worker (docs/VBS_EDITION.md).
+  vbs: Object.freeze({
+    output: "dist/vbs",
+    config: "wrangler.vbs.jsonc",
+    build: "scripts/build-vbs.mjs",
+    mode: "vbs-design-preview",
+    edition: "vbs",
+    publicPreview: true,
+    scope: Object.freeze([
+      "apps/api",
+      "apps/web",
+      "apps/preview",
+      "packages",
+      "integrations",
+      "scripts/build-preview.mjs",
+      "scripts/build-vbs.mjs",
+      "wrangler.vbs.jsonc",
       ...common,
     ]),
   }),

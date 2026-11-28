@@ -1,6 +1,7 @@
 import { msg } from "./messages";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { PublicFooter, PublicHeader } from "./public-chrome";
+import { VbsPageSketch } from "./vbs-public";
 import "./legal-page.css";
 
 export function LegalPage() {
@@ -12,6 +13,7 @@ export function LegalPage() {
       <PublicHeader />
       <main id="legal-content" className="legal-document" tabIndex={-1}>
         <div className="legal-intro">
+          {__VBS_EDITION__ && <VbsPageSketch path="/legal/" />}
           <h1>
             {msg("Legal ")}
             <em>{msg("notice.")}</em>

@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // guteneo by victor buck services: the fictional, browser-only design
+  // edition. Same assets-only Worker as the public design preview; no
+  // business binding, authentication, upload, payment or sending path.
+  // Deploy only after explicit authorization: see docs/VBS_EDITION.md.
+  "name": "guteneo-vbs",
+  "account_id": "39ac9fada6cba44d9ecf09d467609e69",
+  "main": "apps/preview/src/index.ts",
+  "compatibility_date": "2026-09-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "vbs.guteneo.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist/vbs",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": true,
+  },
+  "observability": { "enabled": false },
+}

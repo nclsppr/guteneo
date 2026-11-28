@@ -53,6 +53,9 @@ import {
 } from "./client-session-bootstrap";
 import { canonicalPublicLocation } from "../../../packages/contracts/src/public-routes";
 import { PublicHomepage } from "./public-homepage";
+import { VbsHomepage } from "./vbs-homepage";
+import { EditionSignature } from "./vbs-brand";
+import { Glyph, type GlyphName } from "./guteneo-icons";
 import { PublicSitePage } from "./public-site-pages";
 import {
   isPublicSitePage,
@@ -256,7 +259,7 @@ const personalPage = (page: string) =>
   );
 
 export function Landing() {
-  return <PublicHomepage />;
+  return __VBS_EDITION__ ? <VbsHomepage /> : <PublicHomepage />;
 }
 
 function SessionExpiredNotice({ onReconnect }: { onReconnect: () => void }) {
@@ -403,6 +406,42 @@ const studioNavigation: readonly NavigationItem<StudioEntry>[] = [
   { id: "datasets", path: studioRoutes.datasets, Icon: Table },
   { id: "generations", path: studioRoutes.generations, Icon: Printer },
 ];
+type NavigationEntry = WorkshopEntry | AdministrationEntry | StudioEntry;
+// Duotone glyphs of the guteneo by victor buck services edition; the
+// canonical edition keeps its Phosphor icons. See docs/VBS_EDITION.md.
+const navigationGlyphs: Record<NavigationEntry, GlyphName> = {
+  overview: "overview",
+  connection: "plug",
+  documents: "document",
+  "secure-distributions": "shield",
+  dispatches: "dispatch",
+  campaigns: "campaign",
+  senders: "signature",
+  recipients: "contacts",
+  schedules: "calendar",
+  pdfChecks: "documentCheck",
+  administrationOverview: "overview",
+  administrationActivity: "dispatch",
+  administrationConsumption: "chart",
+  administrationReports: "download",
+  administrationMembers: "team",
+  administrationConnections: "plug",
+  administrationAudit: "audit",
+  administrationWebhooks: "signal",
+  administrationBilling: "quote",
+  administrationOperations: "operations",
+  administrationSettings: "settings",
+  templates: "template",
+  datasets: "data",
+  generations: "generation",
+};
+function NavigationIcon({ id, Icon }: { id: NavigationEntry; Icon: Icon }) {
+  return __VBS_EDITION__ ? (
+    <Glyph name={navigationGlyphs[id]} size={21} />
+  ) : (
+    <Icon size={21} aria-hidden="true" />
+  );
+}
 
 export function App() {
   const [scenarioRevision, setScenarioRevision] = useState(0);
@@ -616,7 +655,13 @@ function Application() {
     return <InvitationPage />;
   const information = getInformationPages()[publicPath];
   if (information)
-    return <InformationPage key={publicPath} content={information} />;
+    return (
+      <InformationPage
+        key={publicPath}
+        content={information}
+        path={publicPath}
+      />
+    );
   if (publicPath === "/assistants" || publicPath.startsWith("/assistants/"))
     return (
       <AssistantsPage
@@ -1116,6 +1161,7 @@ function WorkspaceApplication({
       <aside className="sidebar">
         <div className="sidebar-brand">
           <Brand app />
+          {__VBS_EDITION__ && <EditionSignature compact />}
         </div>
         <div className="sidebar-context">
           <ApplicationSwitcher
@@ -1194,7 +1240,7 @@ function WorkspaceApplication({
                     navigationEntryFor(route) === id ? "page" : undefined
                   }
                 >
-                  <Icon size={21} aria-hidden="true" />
+                  <NavigationIcon id={id} Icon={Icon} />
                   <span>{navigationLabel(id)}</span>
                 </a>
               ))}

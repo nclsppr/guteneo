@@ -27,6 +27,8 @@ const sourceDirty = Boolean(
   git("status", "--porcelain", "--", ...scope).trim(),
 );
 process.env.VITE_PUBLIC_PREVIEW = "false";
+// guteneo.com is always the canonical edition, whatever the shell exports.
+process.env.VITE_EDITION = "guteneo";
 await build({
   configFile: join(root, "apps/web/vite.config.ts"),
   build: { outDir: output, emptyOutDir: true },

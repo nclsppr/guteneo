@@ -16,6 +16,9 @@ import { ThemeToggle } from "./theme-toggle";
 import publicFooter from "../../../packages/contracts/src/public-footer.json";
 import { publicSiteLabel } from "./public-site-metadata";
 import { useDarkImageMedia } from "./theme-media";
+import { EditionSignature } from "./vbs-brand";
+import { VbsEndorsement } from "./vbs-public";
+import { WorkshopScene } from "./blueprint-sketches";
 import "./public-chrome.css";
 
 type PublicPage =
@@ -140,6 +143,7 @@ export function PublicHeader({
   return (
     <header className="site-header public-header" ref={header}>
       <Brand />
+      {__VBS_EDITION__ && <EditionSignature />}
       <nav
         className="public-desktop-navigation"
         aria-label={msg("Main navigation")}
@@ -344,21 +348,27 @@ export function PublicHomeClosing() {
         <PublicFooterStamp />
       </div>
       <div className="public-footer-panorama">
-        <picture>
-          <source
-            data-theme-source="dark"
-            srcSet="/luxembourg-dark-panorama.webp"
-            media={darkMedia}
-          />
-          <img
-            src="/luxembourg-blue-panorama.webp"
-            alt={t.homepage.footer.imageAlt}
-            width="2172"
-            height="724"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
+        {__VBS_EDITION__ ? (
+          // The VBS edition replaces the city view with the drafting room and
+          // post office scene (user decision, 28 November 2026).
+          <WorkshopScene className="vbs-workshop-scene" />
+        ) : (
+          <picture>
+            <source
+              data-theme-source="dark"
+              srcSet="/luxembourg-dark-panorama.webp"
+              media={darkMedia}
+            />
+            <img
+              src="/luxembourg-blue-panorama.webp"
+              alt={t.homepage.footer.imageAlt}
+              width="2172"
+              height="724"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        )}
         <div className="luxembourg-birds" aria-hidden="true">
           <span className="footer-bird bird-one">
             <span className="swallow-wingbeat" />
@@ -379,6 +389,7 @@ export function PublicFooter() {
   const locale = useLocale();
   return (
     <footer className="public-site-footer">
+      {__VBS_EDITION__ && <VbsEndorsement />}
       <div className="public-page-swallows" aria-hidden="true">
         <span className="public-margin-swallow">
           <span className="swallow-wingbeat" />

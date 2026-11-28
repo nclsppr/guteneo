@@ -4,6 +4,7 @@ import { PublicHeader, PublicFooter } from "./public-chrome";
 import { workspaceEntryHref } from "./auth-navigation";
 import { AssistantGuide, AssistantPicker } from "./assistant-guides";
 import { getAssistant } from "./assistant-catalog";
+import { VbsPageSketch } from "./vbs-public";
 import "./assistant-workspace.css";
 
 export function AssistantsPage({ assistantId }: { assistantId?: string }) {
@@ -37,6 +38,7 @@ export function AssistantsPage({ assistantId }: { assistantId?: string }) {
         ) : (
           <>
             <section className="assistants-intro">
+              {__VBS_EDITION__ && <VbsPageSketch path="/assistants/" />}
               <h1>{msg("Assistants")}</h1>
               <p>
                 {msg(

@@ -5,6 +5,7 @@ import {
 import { msg } from "./messages";
 import { DataTable, tableTimestamp } from "./data-table";
 import { canonicalApplicationRoute } from "./app-routes";
+import { BlueprintSketch, type SketchName } from "./blueprint-sketches";
 import {
   useCallback,
   useEffect,
@@ -787,18 +788,27 @@ export function PageHeading({
   title,
   intro,
   action,
+  sketch,
 }: {
   title: string;
   intro?: string;
   action?: ReactNode;
+  /** An application home's drawing, shown only by the VBS brand edition. */
+  sketch?: SketchName;
 }) {
+  const band = __VBS_EDITION__ && sketch;
   return (
-    <header className="page-heading">
+    <header className={band ? "page-heading page-heading-band" : "page-heading"}>
       <div>
         <h1>{title}</h1>
         {intro && <p>{intro}</p>}
       </div>
       {action && <div className="page-heading-actions">{action}</div>}
+      {band && (
+        <div className="page-heading-sketch">
+          <BlueprintSketch name={sketch} draw="load" />
+        </div>
+      )}
     </header>
   );
 }

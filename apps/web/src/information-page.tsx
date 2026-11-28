@@ -5,6 +5,7 @@ import { PublicSupportFaq } from "./public-support-faq";
 import "./legal-page.css";
 import { getRoleGuide } from "./role-guide";
 import { isPublicNavigationManaged } from "./public-navigation";
+import { VbsPageSketch } from "./vbs-public";
 
 type InformationPageContent = {
   label: string;
@@ -664,8 +665,11 @@ export function getInformationPages(): Record<string, InformationPageContent> {
 
 export function InformationPage({
   content,
+  path,
 }: {
   content: InformationPageContent;
+  /** Canonical public path, used by the brand edition's page sketch. */
+  path?: string;
 }) {
   useEffect(() => {
     if (isPublicNavigationManaged()) return;
@@ -690,6 +694,7 @@ export function InformationPage({
         tabIndex={-1}
       >
         <div className="legal-intro">
+          {__VBS_EDITION__ && path && <VbsPageSketch path={path} />}
           <h1>{content.title}</h1>
           <p>{content.description}</p>
           {content.updated !== null && (

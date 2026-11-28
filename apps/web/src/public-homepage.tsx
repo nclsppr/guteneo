@@ -18,7 +18,8 @@ import { ArticlePicture } from "./editorial/article-picture";
 import "./public-homepage.css";
 import { isPublicNavigationManaged } from "./public-navigation";
 
-function usePublicFragment() {
+/** Focus a requested section once, after canonicalizing older fragments. */
+export function usePublicFragment() {
   useEffect(() => {
     if (isPublicNavigationManaged()) return;
     const fragment = canonicalPublicFragment(window.location.hash);
@@ -127,114 +128,9 @@ export function PublicHomepage() {
           </ul>
         </section>
 
-        <section
-          className="public-home-pricing public-home-section"
-          id="pricing"
-          tabIndex={-1}
-          aria-labelledby="home-pricing-title"
-        >
-          <div>
-            <h2 id="home-pricing-title">
-              {msg("A price before you approve.")}
-            </h2>
-            <p>{t.homepage.pricing.intro}</p>
-            <a className="text-link" href="/pricing/">
-              {msg("View prices and terms")}
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-          </div>
-          <div className="public-home-price-links">
-            <a href="/pricing/">
-              <strong>{msg("Email, fax and post")}</strong>
-              <span>{msg("Rates, examples and welcome credit")}</span>
-              <ArrowRight size={20} aria-hidden="true" />
-            </a>
-            <a href="/pdf-checks/" id="pdf-checks">
-              <strong>{msg("PDF accessibility checks")}</strong>
-              <span>{msg("PDF/UA and PDF/A, per document and profile")}</span>
-              <ArrowRight size={20} aria-hidden="true" />
-            </a>
-          </div>
-        </section>
-
-        <section
-          className="public-home-control public-home-section"
-          id="faq"
-          tabIndex={-1}
-          aria-labelledby="home-control-title"
-        >
-          <div>
-            <h2 id="home-control-title">{msg("Your approval stays yours.")}</h2>
-            <p>
-              {msg(
-                "An agreement in a conversation does not replace approval in Guteneo. Optional expert delegation is off by default; only a browser administrator can grant a limited, revocable mandate with an expiry date.",
-              )}
-            </p>
-            <div className="public-home-control-links">
-              <a className="text-link" href="/roles/">
-                {msg("Roles and permissions")}
-                <ArrowRight size={18} aria-hidden="true" />
-              </a>
-              <a className="text-link" href="/support/#faq">
-                {msg("Questions and answers")}
-                <ArrowRight size={18} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-          <div className="public-home-beta">
-            <h3>{msg("The service and its beta")}</h3>
-            <p>
-              {msg(
-                "Guteneo is currently offered in beta. The business is not yet registered and no sales are open on the website.",
-              )}
-            </p>
-            <a className="text-link" href="/about/">
-              {msg("About Guteneo")}
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            <a id="postal-cutoff-faq" href="/support/#postal-cutoff-faq">
-              {msg("Postal processing times")}
-            </a>
-          </div>
-        </section>
-
-        <section
-          className="public-home-journal public-home-section"
-          aria-labelledby="home-journal-title"
-        >
-          <div className="public-home-section-heading">
-            <h2 id="home-journal-title">{msg("The journal")}</h2>
-            <a className="text-link" href="/journal/">
-              {msg("Read the journal")}
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-          </div>
-          <div className="public-home-stories">
-            {getArticles()
-              .slice(0, 2)
-              .map((article) => (
-                <article key={article.slug}>
-                  <a
-                    href={articlePath(article.slug)}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    <ArticlePicture
-                      article={article}
-                      decorative
-                      sizes="150px"
-                    />
-                  </a>
-                  <h3>
-                    <a href={articlePath(article.slug)}>
-                      {article.title}
-                      <ArrowRight size={20} aria-hidden="true" />
-                    </a>
-                  </h3>
-                </article>
-              ))}
-          </div>
-        </section>
+        <HomepagePricing />
+        <HomepageControl />
+        <HomepageJournal />
         {isPublicPreview && (
           <p className="public-home-preview">
             {msg("Interactive preview · No sign-up · No real sends")}
@@ -244,5 +140,123 @@ export function PublicHomepage() {
       </main>
       <PublicFooter />
     </div>
+  );
+}
+
+/** Prices before approval; shared by every homepage edition. */
+export function HomepagePricing() {
+  return (
+    <section
+      className="public-home-pricing public-home-section"
+      id="pricing"
+      tabIndex={-1}
+      aria-labelledby="home-pricing-title"
+    >
+      <div>
+        <h2 id="home-pricing-title">{msg("A price before you approve.")}</h2>
+        <p>{t.homepage.pricing.intro}</p>
+        <a className="text-link" href="/pricing/">
+          {msg("View prices and terms")}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="public-home-price-links">
+        <a href="/pricing/">
+          <strong>{msg("Email, fax and post")}</strong>
+          <span>{msg("Rates, examples and welcome credit")}</span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </a>
+        <a href="/pdf-checks/" id="pdf-checks">
+          <strong>{msg("PDF accessibility checks")}</strong>
+          <span>{msg("PDF/UA and PDF/A, per document and profile")}</span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/** Human approval, delegation and the beta notice. */
+export function HomepageControl() {
+  return (
+    <section
+      className="public-home-control public-home-section"
+      id="faq"
+      tabIndex={-1}
+      aria-labelledby="home-control-title"
+    >
+      <div>
+        <h2 id="home-control-title">{msg("Your approval stays yours.")}</h2>
+        <p>
+          {msg(
+            "An agreement in a conversation does not replace approval in Guteneo. Optional expert delegation is off by default; only a browser administrator can grant a limited, revocable mandate with an expiry date.",
+          )}
+        </p>
+        <div className="public-home-control-links">
+          <a className="text-link" href="/roles/">
+            {msg("Roles and permissions")}
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+          <a className="text-link" href="/support/#faq">
+            {msg("Questions and answers")}
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <div className="public-home-beta">
+        <h3>{msg("The service and its beta")}</h3>
+        <p>
+          {msg(
+            "Guteneo is currently offered in beta. The business is not yet registered and no sales are open on the website.",
+          )}
+        </p>
+        <a className="text-link" href="/about/">
+          {msg("About Guteneo")}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+        <a id="postal-cutoff-faq" href="/support/#postal-cutoff-faq">
+          {msg("Postal processing times")}
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/** The two latest journal articles. */
+export function HomepageJournal() {
+  return (
+    <section
+      className="public-home-journal public-home-section"
+      aria-labelledby="home-journal-title"
+    >
+      <div className="public-home-section-heading">
+        <h2 id="home-journal-title">{msg("The journal")}</h2>
+        <a className="text-link" href="/journal/">
+          {msg("Read the journal")}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="public-home-stories">
+        {getArticles()
+          .slice(0, 2)
+          .map((article) => (
+            <article key={article.slug}>
+              <a
+                href={articlePath(article.slug)}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <ArticlePicture article={article} decorative sizes="150px" />
+              </a>
+              <h3>
+                <a href={articlePath(article.slug)}>
+                  {article.title}
+                  <ArrowRight size={20} aria-hidden="true" />
+                </a>
+              </h3>
+            </article>
+          ))}
+      </div>
+    </section>
   );
 }

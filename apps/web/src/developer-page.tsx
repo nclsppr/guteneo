@@ -2,6 +2,7 @@ import { msg } from "./messages";
 import { useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, Code, FilePdf } from "@phosphor-icons/react";
 import { PublicHeader, PublicFooter } from "./public-chrome";
+import { VbsPageSketch } from "./vbs-public";
 import "./developer.css";
 
 const uploadExample = `curl 'https://guteneo.com/api/documents' \\\n  --header "Authorization: Bearer $GUTENEO_ACCESS_TOKEN" \\\n  --form 'file=@./document.pdf;type=application/pdf'`;
@@ -61,6 +62,7 @@ export function DeveloperPage() {
       <PublicHeader activePage="developers" />
       <main id="developer-main" tabIndex={-1}>
         <div className="developer-intro">
+          {__VBS_EDITION__ && <VbsPageSketch path="/developers/" />}
           <h1>{msg("Developers")}</h1>
           <p className="developer-dek">
             {msg(
