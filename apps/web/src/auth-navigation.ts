@@ -25,7 +25,11 @@ export function authenticationHref(
     switchAccount?: boolean;
   } = {},
 ) {
-  const destination = workspaceReturnTo(path);
+  // The canonical Belvédère account menu returns to its pathname.
+  const destination =
+    options.switchAccount && path === "/belvedere"
+      ? path
+      : workspaceReturnTo(path);
   const returnTo = usesVbsService
     ? `/auth/vbs?${new URLSearchParams({ path: "/" + applicationRecoveryHash(destination) })}`
     : destination;

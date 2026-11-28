@@ -85,23 +85,44 @@ test("a local browser session reads all four spaces, creates and removes a priva
     .click();
   const form = page.locator("#blank-template-form");
   await form.getByRole("textbox").fill(title);
+  // Return before React commits the editor, as a fast fragment navigation can.
+  // The still-mounted library must reflect the successful creation.
+  await page.evaluate(() => {
+    const returnImmediately = (event: HashChangeEvent) => {
+      if (!new URL(event.newURL).hash.startsWith("#/app/studio/template/"))
+        return;
+      window.removeEventListener("hashchange", returnImmediately, true);
+      window.location.hash = "/app/studio/templates";
+    };
+    window.addEventListener("hashchange", returnImmediately, true);
+  });
   const creation = await canonicalResponse(page, "POST", "/api/templates", () =>
     form.getByRole("button").click(),
   );
   const model = await creation.json();
   try {
-    expect(model.state).toBe("draft");
-    expect(model.visibility).toBe("private");
+    expect(model).toMatchObject({
+      name: title,
+      state: "draft",
+      visibility: "private",
+    });
     expect(
       (await creation.request().headerValue("x-csrf-token")) ===
         session.csrfToken,
     ).toBe(true);
+    const row = page.locator(".studio-template-row").filter({ hasText: title });
+    const templateLink = row.getByRole("link", { name: title, exact: true });
+    await expect(templateLink).toBeVisible();
+    await templateLink.click();
     await expect(page).toHaveURL(
       new RegExp("#/app/studio/template/" + model.id + "$"),
     );
-    await page.goto(edition + "/#/app/studio/templates");
-    const row = page.locator(".studio-template-row").filter({ hasText: title });
-    await expect(row.getByRole("link", { name: title })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    await page.locator('a.back-link[href="#/app/studio/templates"]').click();
+    await expect(page).toHaveURL(edition + "/#/app/studio/templates");
+    await expect(templateLink).toBeVisible();
     await row
       .getByRole("button", { name: `Supprimer le modèle ${title}` })
       .click();

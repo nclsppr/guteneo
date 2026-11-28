@@ -146,6 +146,8 @@ export function TemplateLibrary({
         }),
       );
       if (!isCurrent()) return;
+      // A quick return can keep this library mounted through the editor transition.
+      templates.refresh();
       go(studioRoutes.template(result.id));
     });
   }
@@ -201,8 +203,9 @@ export function TemplateLibrary({
       if (!isCurrent()) return;
       setImportWarnings(result.warnings);
       setImportedTemplateId(result.template.id);
-      if (result.warnings.length) templates.refresh();
-      else go(studioRoutes.template(result.template.id));
+      templates.refresh();
+      if (!result.warnings.length)
+        go(studioRoutes.template(result.template.id));
     });
   }
   return (
