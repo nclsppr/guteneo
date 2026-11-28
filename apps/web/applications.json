@@ -86,6 +86,7 @@
         "workspace-route-boundary.tsx",
         "workspace-entry.ts",
         "auth-navigation.ts",
+        "service-origin.ts",
         "language-select.tsx",
         "language-select.css",
         "legal-links.tsx",

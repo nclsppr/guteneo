@@ -1,3 +1,4 @@
+import { serviceHref } from "./service-origin";
 import { isAdvancedLocalPreview, useLocalBelvedereHref } from "./local-preview";
 import {
   CaretDown,
@@ -241,7 +242,7 @@ export function ApplicationSwitcher({
                     item.id === "belvedere"
                       ? isAdvancedLocalPreview
                         ? localBelvedereHref
-                        : "/belvedere"
+                        : serviceHref("/belvedere")
                       : `${application === "belvedere" ? "/" : ""}#${item.needsWorkspace && !hasWorkspace ? workspaceBridgeRoute(spaceHome[item.id]) : spaceHome[item.id]}`
                   }
                   target={

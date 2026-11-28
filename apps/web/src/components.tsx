@@ -1,3 +1,4 @@
+import { serviceHref } from "./service-origin";
 import {
   APPLICATION_TIME_ZONE,
   useApplicationTimeDeclared,
@@ -1082,7 +1083,9 @@ export function PdfPreview({
           </button>
         ) : (
           <a
-            href={`/api/documents/${encodeURIComponent(id)}/content${dispatchId ? `?dispatchId=${encodeURIComponent(dispatchId)}` : ""}`}
+            href={serviceHref(
+              `/api/documents/${encodeURIComponent(id)}/content${dispatchId ? `?dispatchId=${encodeURIComponent(dispatchId)}` : ""}`,
+            )}
             target="_blank"
             rel="noreferrer"
           >

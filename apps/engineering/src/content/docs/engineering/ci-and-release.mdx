@@ -812,3 +812,27 @@ qualification, publication started and served verification, with synthetic
 browser traces and the static manifest. Inspect a failed or uncertain result
 before another explicit publication; never treat an uploaded failure artifact
 as proof of deployment.
+
+## VBS web edition
+
+Build the isolated visual fixture with `npm run build:vbs:fixture` and run
+`npm run test:vbs`. Build the connected edition with `npm run build:vbs` and
+run `npm run test:vbs:live` for its browser coverage. Local test identities
+exercise session, membership and CSRF checks. Provider fixtures exercise the
+billing return without opening a real Stripe session.
+
+The canonical API and the edition frontend have separate Worker deployments.
+Publish the canonical account-origin grant first. Check that an anonymous
+session request from the exact edition origin receives an authentication error
+with the correct credentialed CORS header, and that a preflight permits ordinary
+browser headers. VBS has its own exact origin in addition to Gare. The login
+callback and host-only session remain on the canonical service.
+
+The edition publisher verifies the clean remote-synchronized main commit, the
+matching published version tag, release notes, source digest and asset hashes
+before uploading the static Worker. The post-deployment verifier compares the
+served manifest and public bytes on the edition domain and checks security and
+indexing headers. Inspect the current deployment and host when verification
+fails. A successful backend release alone cannot establish which frontend
+version reached customers. See the
+[VBS release contract](https://github.com/nclsppr/guteneo/blob/main/docs/VBS_EDITION.md).

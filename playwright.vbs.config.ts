@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// guteneo by victor buck services: the built design edition (npm run build:vbs).
-// Set GUTENEO_VBS_URL to check a deployed host instead of the local Worker.
+// guteneo by victor buck services: the local edition fixture (npm run build:vbs:fixture).
+// Local fixture checks expect zero API traffic.
 export default defineConfig({
   testDir: "tests/vbs-e2e",
   outputDir: "test-results/vbs",
@@ -22,7 +22,7 @@ export default defineConfig({
   ],
   use: {
     locale: "fr-FR",
-    baseURL: process.env.GUTENEO_VBS_URL || "http://127.0.0.1:8794",
+    baseURL: "http://127.0.0.1:8795",
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
@@ -30,15 +30,11 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "iphone", use: { ...devices["iPhone 13"] } },
   ],
-  ...(process.env.GUTENEO_VBS_URL
-    ? {}
-    : {
-        webServer: {
-          command:
-            "npx wrangler dev --config wrangler.vbs.jsonc --port 8794 --ip 127.0.0.1",
-          url: "http://127.0.0.1:8794",
-          reuseExistingServer: !process.env.CI,
-          timeout: 60000,
-        },
-      }),
+  webServer: {
+    command:
+      "npx wrangler dev --local --config wrangler.preview.jsonc --assets dist/vbs-fixture --port 8795 --ip 127.0.0.1",
+    url: "http://127.0.0.1:8795",
+    reuseExistingServer: false,
+    timeout: 60000,
+  },
 });

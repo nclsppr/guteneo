@@ -1,3 +1,4 @@
+import { editorialImage } from "./illustrations";
 import { msg } from "../messages";
 import type { EditorialArticle } from "./types";
 
@@ -14,7 +15,7 @@ export function getGutenbergArticle(): EditorialArticle {
     published: "2026-09-17",
     readingMinutes: 6,
     hero: {
-      src: "/editorial/gutenberg-to-digital.webp",
+      src: editorialImage("gutenberg-to-digital"),
       width: 1536,
       height: 1024,
       alt: msg(

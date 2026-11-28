@@ -65,7 +65,7 @@ export function publicPageDocument(
   const root = /<div\s+id=["']root["']\s*>\s*<\/div>/;
   if (!root.test(template)) throw new Error("Built HTML has no empty root.");
   const imageDetails =
-    locale && page.image
+    (locale || page.editionSocialImage) && page.image
       ? {
           src: page.image,
           width: page.imageWidth,

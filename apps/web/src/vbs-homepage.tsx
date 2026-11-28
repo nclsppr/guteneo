@@ -100,7 +100,7 @@ export function VbsHomepage() {
           tabIndex={-1}
           aria-labelledby="home-title"
         >
-          <div className="vbs-splash-copy">
+          <div className="vbs-splash-heading">
             <a
               className="vbs-splash-badge"
               href="#victor-buck-services"
@@ -120,15 +120,17 @@ export function VbsHomepage() {
               </span>
               <em>{msg("Choose how they travel.")}</em>
             </h1>
+          </div>
+          <div className="vbs-splash-stage" aria-hidden="true">
+            <SplashScene className="vbs-splash-scene" draw="load" />
+          </div>
+          <div className="vbs-splash-details">
             <p className="vbs-splash-lead">
               {msg(
                 "The document dispatch SaaS for businesses and individuals: email, fax and post, approved by you.",
               )}
             </p>
             <div className="vbs-splash-actions">
-              <a className="button vbs-button-ghost" href="/how-it-works/">
-                {msg("See how it works")}
-              </a>
               <a
                 className="button primary"
                 href={workspaceEntryHref("/app/prepare?entry=direct")}
@@ -136,10 +138,10 @@ export function VbsHomepage() {
                 {msg("Send from Guteneo")}
                 <ArrowRight size={19} aria-hidden="true" />
               </a>
+              <a className="button vbs-button-ghost" href="/how-it-works/">
+                {msg("See how it works")}
+              </a>
             </div>
-          </div>
-          <div className="vbs-splash-stage" aria-hidden="true">
-            <SplashScene className="vbs-splash-scene" draw="load" />
           </div>
           <ul
             className="vbs-splash-proof"

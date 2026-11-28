@@ -105,15 +105,14 @@ export const releaseProfiles = Object.freeze({
       ...common,
     ]),
   }),
-  // guteneo by victor buck services: the same fictional design preview with
-  // the VBS presentation edition, on its own Worker (docs/VBS_EDITION.md).
+  // The VBS asset host uses the canonical application for authenticated operations.
   vbs: Object.freeze({
     output: "dist/vbs",
     config: "wrangler.vbs.jsonc",
     build: "scripts/build-vbs.mjs",
-    mode: "vbs-design-preview",
+    mode: "vbs-production",
     edition: "vbs",
-    publicPreview: true,
+    publicPreview: false,
     scope: Object.freeze([
       "apps/api",
       "apps/web",
@@ -122,6 +121,7 @@ export const releaseProfiles = Object.freeze({
       "integrations",
       "scripts/build-preview.mjs",
       "scripts/build-vbs.mjs",
+      "wrangler.live.jsonc",
       "wrangler.vbs.jsonc",
       ...common,
     ]),

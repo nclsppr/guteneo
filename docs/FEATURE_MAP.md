@@ -1,7 +1,7 @@
 <!-- Generated from feature-map.json by node docs/build-feature-map.mjs -->
 # Guteneo feature tree and developer atlas
 
-**30 domains · 529 features · 59 journeys · 97 documented REST operations · 92 MCP tools**
+**30 domains · 528 features · 59 journeys · 97 documented REST operations · 92 MCP tools**
 Updated 2026-11-28.
 
 Repository implementation inventory. Availability depends on current capabilities and authority; implementation, activation and deployed proof are distinct.
@@ -49,7 +49,7 @@ mindmap
       Consumed provider freshness and preventive deadline actions (17)
     Web
       Gare browser experience (9)
-      guteneo by victor buck services design edition (10)
+      guteneo by victor buck services web edition (9)
 ```
 
 ### Access
@@ -101,7 +101,7 @@ mindmap
 ### Web
 
 - [Gare browser experience](#experience) — 9 features; browser-session.
-- [guteneo by victor buck services design edition](#vbs-edition) — 10 features; local-candidate.
+- [guteneo by victor buck services web edition](#vbs-edition) — 9 features; browser-session.
 
 ## Availability and evidence
 
@@ -186,7 +186,7 @@ Four human workshop roles are defined by packages/contracts/src/roles.ts. The as
 | Ask approvers to review a dispatch awaiting approval | Yes | Yes | Yes | No | Cannot raise a request for human consent; human browser session only |
 | Read workspace PDF check metadata history | Current visible documents only | Current visible documents only | Current visible documents only | Current visible documents only | Browser only, with current membership/document visibility and live credential rechecking; existing document-scoped REST/MCP report reads keep their original authorization. No purchase or sending authority. |
 | Browse ordinary public Studio fixtures | Public read-only tab fixture; no account privilege | Public read-only tab fixture; no account privilege | Public read-only tab fixture; no account privilege | Public read-only tab fixture; no account privilege | No new REST/MCP/native tool or business authority; public synthetic metadata only, with no authenticated backend fallback |
-| Browse the guteneo by victor buck services design edition | Public fictional preview; no account privilege | Public fictional preview; no account privilege | Public fictional preview; no account privilege | Public fictional preview; no account privilege | No REST/MCP/native tool or authority; presentation edition only |
+| Use the VBS customer web edition | Manage this workspace, billing and members. Prepare and approve within current limits. | Prepare. Approval and reports each require their own permission. | Read and prepare within workspace rights. | Read permitted records. | No VBS browser authority. Existing OAuth scopes and mandates govern the connected assistant. |
 | Dispatch a reviewed manual application release | No authority from workspace role | No authority from workspace role | No authority from workspace role | No authority from workspace role | No business REST/MCP/native tool or expert mandate; distinct explicitly authorized repository/platform operator, exact complete CI/main/tag and separately authorized existing application/D1 credentials, or the local path with its existing encrypted exact-scope Wrangler OAuth profile and authenticated GitHub CLI. No workspace role grants release authority. |
 | Use Gare to read and prepare within existing permissions | Read and prepare; canonical browser approval | Read and prepare; approval/reporting options remain independent | Read and prepare; no approval | Read permitted resources only | No Gare browser authority; existing scoped APIs unchanged |
 
@@ -1365,26 +1365,25 @@ Supervisor approval/reporting options are independent and off by default. Resour
 
 
 <a id="vbs-edition"></a>
-### guteneo by victor buck services design edition
+### guteneo by victor buck services web edition
 
-**Availability model:** local-candidate. 28 November 2026 local candidate on branch claude/vbs-edition-20261128; not deployed. Victor Buck Services' approval of the co-branding and figures is pending. Local Chromium/WebKit, unit and release checks are recorded in the edition contract.
+**Availability model:** browser-session. Version 1.4.0 includes the connected edition and its separate fixture. Availability of a customer operation depends on current account rights, channel gates and the deployed canonical origin grant.
 
-**Surfaces:** Browser-only fictional preview build. No new REST operation, MCP tool, native surface, bearer scope, provider, mandate or human-approval authority.
+**Surfaces:** Public reading and authenticated customer web applications using the canonical REST browser session. MCP, recipient links, native clients, Auth0 and Belvédère retain their respective origins and authority.
 
-- Separately built presentation edition (VITE_EDITION=vbs) of every public page and of Studio, Correspondence, My documents and Administration, for vbs.guteneo.com; routes, authority, prices, channels, approval, REST and MCP are unchanged
-- __VBS_EDITION__ build constant and virtual edition stylesheet: the canonical guteneo.com bundle drops every edition component, style, font, logo and string (measured 0.4 KiB gzip first-load difference from main)
-- Victor Buck Services palette (navy, pink calls to action, cyan) in light and dark themes through light-dark() tokens, Montserrat headings with a metric-matched fallback, the guteneo portrait and lowercase Garamond wordmark kept
-- Official VBS logos copied byte for byte with provenance and served only by the edition build; co-branded header, sidebar and footer endorsement naming VBS a 100% subsidiary of the POST Luxembourg group
-- Full-screen homepage splash from phones to 4K with large high-contrast actions, an architect's post office elevation at full width and the VBS credentials strip; B2B/B2C offer and attributed VBS licences, certifications and POST group figures
-- Architect sketches on every public page band and application home, a drafting-room and post office scene in place of the city panorama, line-art postmarks and VBS film posters; swallows and the printed stamp are absent from this edition
-- 41 dark and light blue duotone glyphs for the workspace navigation and application switcher; graph-paper workspace, title dimension lines, crop marks and wireframe loading states
-- Motion after Emil Kowalski's guidance: strong ease-out, sub-300 ms interface transitions, press feedback, pointer-only hover, menus from their trigger, one-time reveals, drawing sketches and public view transitions, with reduced-motion and frequent-action exclusions
-- Edition copy in four languages loaded only by the edition bundle and its SSR; the catalog generator refuses any string that redefines ordinary copy
-- Own design-preview release profile (dist/vbs, vbs-design-preview), assets-only preview Worker guteneo-vbs on the vbs.guteneo.com custom domain, non-indexable, deployable only from a clean synchronized main after explicit authorization
+- Separately built French, English, German and Luxembourgish public pages, Correspondence, Studio, My documents and Administration for the VBS edition
+- Exact VBS origin grant for credentialed browser API reads and writes using the canonical host-only session, tenant membership and CSRF protections
+- Canonical Auth0 login and signup return to a bounded VBS workspace route with filtered navigation parameters, including personal document entries
+- Stripe portal return to the initiating edition’s billing screen with separate retry keys for distinct return destinations
+- Full-screen homepage for businesses and individuals with the architectural elevation on its own row, space around the drawing and an adapted portrait composition
+- Self-hosted official Victor Buck Services logos, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark
+- Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, responsive article illustrations, drafting-room footer and postage-stamp film posters
+- Prerendered public copy, keyboard navigation and reduced-motion support across decorative sketches and transitions
+- Production assets-only frontend with a noindex policy, a separately built local fictional workspace and independent release-manifest verification
 
 **Contract:** [VBS_EDITION.md](VBS_EDITION.md) · **Implementation:** [apps/web/edition-plugin.mjs](../apps/web/edition-plugin.mjs)
 
-**Tests:** [tests/unit/vbs-edition.test.ts](../tests/unit/vbs-edition.test.ts), [tests/vbs-e2e/edition.spec.ts](../tests/vbs-e2e/edition.spec.ts), [tests/security/main-only-release.test.mjs](../tests/security/main-only-release.test.mjs), [tests/security/public-pages.test.mjs](../tests/security/public-pages.test.mjs)
+**Tests:** [tests/unit/vbs-edition.test.ts](../tests/unit/vbs-edition.test.ts), [tests/vbs-e2e/edition.spec.ts](../tests/vbs-e2e/edition.spec.ts), [tests/security/main-only-release.test.mjs](../tests/security/main-only-release.test.mjs), [tests/security/public-pages.test.mjs](../tests/security/public-pages.test.mjs), [tests/unit/experience-origin.test.ts](../tests/unit/experience-origin.test.ts), [tests/unit/auth.test.ts](../tests/unit/auth.test.ts), [tests/unit/billing.test.ts](../tests/unit/billing.test.ts), [tests/vbs-live-e2e/bundle.spec.ts](../tests/vbs-live-e2e/bundle.spec.ts)
 
 
 
@@ -1970,13 +1969,13 @@ Open the static experience → sign in through the canonical application → ret
 
 [Detailed contract](EXPERIENCE.md).
 
-### J59 · Discover guteneo by victor buck services and explore the fictional workspace
+### J59 · Open the VBS edition and work in an existing Guteneo account
 
-**Actor:** Public visitor; no account, membership or session. **Branch:** Presentation edition of the public design preview; the canonical guteneo.com site and application are unchanged.
+**Actor:** Visitor, personal account owner or current workspace member. **Branch:** Production browser edition of the shared customer web applications. The independent local design fixture exercises fictional workspaces..
 
-Open vbs.guteneo.com → read the full-screen splash, the B2B/B2C offer and the attributed Victor Buck Services credentials → follow a public page (pricing, roles, support) on its drafting band → watch a film from its VBS poster → explore the fictional workspace in the same tab with the edition's glyphs and drafting-room frame → return to the public site. Language and appearance stay local presentation choices.
+Open the VBS homepage or a localized public page → choose an application → sign in at canonical Guteneo with Auth0 → return to the filtered VBS workspace route → use Correspondence, Studio, My documents or authorized Administration views → sign out of the canonical session.
 
-**Failure/recovery:** Every backend path and write returns 403 PREVIEW_ONLY; no account, upload, payment or send exists. Reduced motion shows still drawings; without JavaScript the prerendered pages stay complete. A failed language pack keeps the canonical recovery. The edition claims no VBS certification for the Guteneo service.
+**Failure/recovery:** An absent origin grant, expired session, missing CSRF token, revoked membership or unavailable service prevents the protected operation. Sign in again or choose a permitted workspace. A page return never replays a write. The portal, account, pricing and provider sessions retain their own checks.
 
 [Detailed contract](VBS_EDITION.md).
 

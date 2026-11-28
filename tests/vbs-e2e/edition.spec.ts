@@ -62,38 +62,56 @@ test("the homepage carries the edition, the VBS endorsement and the workshop sce
   expect(requests.backend).toEqual([]);
 });
 
-test("the homepage opens on a full-bleed splash with large readable actions", async ({
+test("the splash keeps the full post office legible in the first viewport", async ({
   page,
+  isMobile,
 }) => {
+  const viewports = isMobile
+    ? [page.viewportSize()!]
+    : [
+        { width: 1280, height: 700 },
+        { width: 1470, height: 830 },
+        { width: 3840, height: 2160 },
+      ];
   await page.goto("/");
-  const splash = await page.evaluate(() => {
-    const box = document.querySelector(".vbs-splash")!.getBoundingClientRect();
-    const scene = document
-      .querySelector(".vbs-splash-scene")!
-      .getBoundingClientRect();
-    return {
-      left: box.left,
-      width: box.width,
-      bottom: box.bottom,
-      sceneWidth: scene.width,
-      viewport: { width: window.innerWidth, height: window.innerHeight },
-      actions: [...document.querySelectorAll(".vbs-splash-actions .button")].map(
-        (button) => ({
+  await page.locator('.public-header[data-render-state="interactive"]').waitFor();
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    const splash = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const bounds = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect().toJSON();
+      return {
+        box: bounds(".vbs-splash"),
+        scene: bounds(".vbs-splash-scene"),
+        portico: bounds(".vbs-splash-portico"),
+        heading: bounds(".vbs-splash-heading"),
+        actions: [
+          ...document.querySelectorAll(".vbs-splash-actions .button"),
+        ].map((button) => ({
           height: button.getBoundingClientRect().height,
           fontSize: parseFloat(getComputedStyle(button).fontSize),
-        }),
-      ),
-    };
-  });
-  // Edge to edge, at least the whole first screen, drawing at full width.
-  expect(splash.left).toBe(0);
-  expect(splash.width).toBe(splash.viewport.width);
-  expect(splash.bottom).toBeGreaterThanOrEqual(splash.viewport.height - 1);
-  expect(splash.sceneWidth).toBe(splash.viewport.width);
-  expect(splash.actions).toHaveLength(2);
-  for (const action of splash.actions) {
-    expect(action.height).toBeGreaterThanOrEqual(48);
-    expect(action.fontSize).toBeGreaterThanOrEqual(16);
+        })),
+      };
+    });
+    expect(splash.box.left).toBe(0);
+    expect(splash.box.width).toBeCloseTo(viewport.width, 0);
+    expect(splash.box.bottom).toBeGreaterThanOrEqual(viewport.height - 1);
+    expect(splash.scene.width).toBeCloseTo(viewport.width, 0);
+    // Measure the actual building from the roof to its last step. A wide
+    // SVG with its drawing compressed or clipped must also fail this check.
+    expect(splash.portico.width / viewport.width).toBeGreaterThan(
+      isMobile ? 0.8 : 0.5,
+    );
+    expect(splash.portico.left).toBeGreaterThan(12);
+    expect(splash.portico.right).toBeLessThan(viewport.width - 12);
+    expect(splash.portico.top).toBeGreaterThan(splash.heading.bottom + 12);
+    expect(splash.portico.bottom).toBeLessThan(viewport.height);
+    expect(splash.actions).toHaveLength(2);
+    for (const action of splash.actions) {
+      expect(action.height).toBeGreaterThanOrEqual(48);
+      expect(action.fontSize).toBeGreaterThanOrEqual(16);
+    }
   }
 });
 

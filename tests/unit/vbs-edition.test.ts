@@ -37,9 +37,9 @@ describe("brand edition build", () => {
   it("serves the official VBS logos byte for byte, and nothing for guteneo.com", () => {
     expect(editionPublicFiles("guteneo").size).toBe(0);
     const files = editionPublicFiles("vbs");
-    expect([...files.keys()].sort()).toEqual(
-      provenance.files.map((file) => file.servedAt).sort(),
-    );
+    expect(
+      [...files.keys()].filter((path) => path.startsWith("/brand/")).sort(),
+    ).toEqual(provenance.files.map((file) => file.servedAt).sort());
     for (const file of provenance.files) {
       const bytes = readFileSync(files.get(file.servedAt)!);
       expect(bytes.length).toBe(file.bytes);

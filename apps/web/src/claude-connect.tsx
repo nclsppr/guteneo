@@ -1,3 +1,4 @@
+import { usesVbsService } from "./service-origin";
 import { useId, useState } from "react";
 import { ArrowUpRight, Check, Copy } from "@phosphor-icons/react";
 import { isPublicPreview } from "./api";
@@ -21,7 +22,10 @@ export function ClaudeConnect({
   const disabled =
     isPublicPreview ||
     (typeof window !== "undefined" &&
-      window.location.hostname !== "guteneo.com");
+      window.location.hostname !== "guteneo.com" &&
+      !(
+        usesVbsService && window.location.origin === "https://vbs.guteneo.com"
+      ));
 
   async function copyClientId() {
     try {

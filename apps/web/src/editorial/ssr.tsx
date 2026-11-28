@@ -53,6 +53,7 @@ export function renderPublicPage(
     const canonical = page.canonical + (locale ? `?lang=${locale}` : "");
     return {
       ...page,
+      editionSocialImage: __VBS_EDITION__ && pathname.startsWith("/journal/"),
       html: renderToString(content),
       ...copy,
       canonical,

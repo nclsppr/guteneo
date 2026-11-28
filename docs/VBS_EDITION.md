@@ -1,177 +1,70 @@
-# guteneo by victor buck services — design edition
+# guteneo by victor buck services
 
-This document owns the **VBS edition**: a separately built presentation of the
-Guteneo web application for Victor Buck Services, intended first for
-`vbs.guteneo.com`. The repository owner requested it on 28 November 2026 and
-approved its direction during the same session, including replacing the city
-panorama with a drafting-room and post-office scene. It is a local candidate:
-nothing has been deployed, and Victor Buck Services has not yet approved the
-co-branding.
+The edition at `vbs.guteneo.com` presents Guteneo's public site, Correspondence, Studio, My documents and Administration in the Victor Buck Services visual identity. Customers use their existing Guteneo account, workspace data, prices and approval flows. Guteneo operates both web origins. The edition has no dependency on a Victor Buck Services account, server or credential.
 
-## What it is
+On 28 November 2026 the repository owner confirmed VBS approval of the co-branding in the release conversation and authorized publication. That confirmation concerns use of the brand. Consent to approve a customer dispatch or purchase comes from the person or bounded mandate authorized for that operation.
 
-- **Presentation only.** The edition reuses every page, route, component,
-  fixture and authority of the web application. It changes no API, permission,
-  role, price, channel, provider, consent, approval, MCP or native behavior.
-- **A design preview first.** `npm run build:vbs` builds the browser-only
-  fictional preview model described in [PUBLIC_PREVIEW.md](PUBLIC_PREVIEW.md)
-  with the VBS presentation. Its Worker is the same assets-only preview Worker:
-  every backend path and write method returns `403 PREVIEW_ONLY`, and it has no
-  business binding, authentication, upload, payment or sending path.
-- **Independent of VBS systems.** Guteneo remains an independent SaaS (see
-  [AGENTS.md](../AGENTS.md)). The edition uses no VBS account, secret, API or
-  server; the two official logo files are copied into this repository and
-  served by the edition's own build, never hotlinked.
-- **guteneo.com is unchanged.** The canonical build drops the edition's code,
-  styles, fonts, logos and copy (measurements below).
+## Customer journey and access
 
-## Positioning and facts
+1. A visitor opens a localized public page and can change language or appearance. The first-dispatch action opens canonical Guteneo sign-in with the requested workspace destination.
+2. Auth0 completes the existing transaction on `guteneo.com/auth/callback`. The session cookie stays on that host. The canonical `/auth/vbs` bridge then returns the browser to the edition with a bounded workspace route. Both ends filter the route before carrying it across sign-in. A valid personal-document entry returns to that personal space.
+3. The edition requests the customer's current personal or workspace session before showing private data. An administrator manages their workspace, billing and members. A supervisor's approval and reporting permissions are independent. An operator prepares communications. An observer reads permitted records. Personal document access requires the corresponding personal session.
+4. Browser reads and writes use the shared production API. The server rechecks membership, CSRF on writes, immutable approval, cost and provider availability. Changing accounts or workspaces revalidates the session and permissions. A Stripe billing portal opened from this edition returns to its billing page.
+5. A failed or expired login returns through the existing recovery flow. The user signs in again before resuming private work. Restoring the route does not submit an action. Signing out ends the session on the canonical service.
 
-The edition presents Guteneo as a document dispatch SaaS for businesses (B2B)
-and individuals (B2C), offered as "guteneo by victor buck services". Facts about
-Victor Buck Services are attributed to VBS on the page and are never presented
-as certifications of the Guteneo service:
-
-| Fact shown | Source, as read on 28 November 2026 |
-| --- | --- |
-| Founded in Luxembourg in 2000; roots in funds and banking | victorbuckservices.com, "Who we are" |
-| Licensed support PSF by the CSSF | victorbuckservices.com |
-| ISO/IEC 27001:2022, ISO 22301:2019, private room in a certified Tier IV data centre | victorbuckservices.com, "Secure and resilient organization" |
-| 100% subsidiary of the POST Luxembourg group | POST Group announcement of April 2025 (appointment of the VBS CEO); VBS site: "subsidiary of the POST group" |
-| POST group turnover 2025: €985 million; employees 2025: 4,500+ | victorbuckservices.com, "In the POST Group" |
-
-Refresh these figures from their sources before any publication and record the
-date here. The page footnote states that they are published by Victor Buck
-Services.
-
-## Publication conditions
-
-1. Written approval from Victor Buck Services for the co-branding, the logo
-   use and the facts above.
-2. Explicit authorization from the repository owner to deploy, as for every
-   production change. `npm run deploy:vbs` publishes only a clean `main`
-   synchronized with `origin/main` ([MAIN_RELEASE.md](MAIN_RELEASE.md)).
-3. The edition stays non-indexable: the preview Worker answers
-   `Disallow: /` and `X-Robots-Tag: noindex, nofollow` on any host other than
-   `guteneo.com`, and canonical links point to guteneo.com.
+Belvédère uses its dedicated platform host and authority. Team invitations, recipient links, Auth0, REST clients, MCP, native clients and provider callbacks keep their established origins. The [role matrix](WORKSPACE_ROLES.md) and [web application contract](WEB_APPLICATIONS.md) own each operation's authority.
 
 ## Architecture
 
-| Piece | Source | Role |
-| --- | --- | --- |
-| Build constant | `__VBS_EDITION__` in `apps/web/vite.config.ts`, declared in `apps/web/src/vite-env.d.ts` | A literal in every module. Gate edition code with it directly: Rolldown does not propagate an imported constant across modules, so an imported flag would leave the edition's code in guteneo.com. |
-| Edition resolution | `apps/web/edition-plugin.mjs` | `VITE_EDITION` accepts `guteneo` (default) or `vbs`; anything else fails the build. |
-| Edition stylesheet | `virtual:guteneo-edition.css` → `apps/web/src/edition-vbs.css` or the empty `edition-guteneo.css` | Tokens (both themes through `light-dark()`), typography, bands, sketches, glyphs, workspace and motion. Imported last by `main.tsx`, so it is in the first stylesheet of every prerendered page. |
-| Edition public files | `apps/web/editions/vbs/public/` | Served at the site root by the dev server and emitted by the VBS build only (the two VBS logos). |
-| HTML shell | `transformEditionHtml` | Adds `data-edition="vbs"` and the navy `theme-color` `#003595`; `scripts/build-public-pages.mjs` keeps the marker on every prerendered page and locale. |
-| Edition copy | `apps/web/src/locales/messages-vbs-edition.json` → `locales/runtime/edition-vbs-{fr,en,de,lb}.json` | Loaded only by the VBS bundle and its SSR. The generator refuses a string that already exists in the ordinary catalogs. |
-| Release profile | `releaseProfiles.vbs` in `scripts/release-source.mjs`; `scripts/build-vbs.mjs`; `wrangler.vbs.jsonc` | `dist/vbs`, mode `vbs-design-preview`, Worker `guteneo-vbs` on the custom domain `vbs.guteneo.com`. `build-preview.mjs` and `build-live.mjs` set the edition explicitly, so a shell variable cannot rebrand them. |
+| Component | Responsibility |
+| --- | --- |
+| `apps/web/edition-plugin.mjs`, Vite and `__VBS_EDITION__` | Choose the edition at build time, emit its own stylesheet, local fonts and two unchanged official logo assets, and mark prerendered HTML with `data-edition="vbs"`. Keep canonical branding in the regular build. |
+| `apps/web/src/locales/messages-vbs-edition.json` | The French keys and English, German and Luxembourgish translations belong to edition-specific catalogs used in both browser and server rendering. The generator checks against ordinary copy. |
+| `apps/web/src/service-origin.ts` | Use the canonical HTTPS API in the production edition. Credentialed API calls reject redirects. The dev server may address a configured port on the same loopback hostname for local qualification. |
+| `apps/api/src/experience-origin.ts`, `auth.ts` and `packages/contracts/src/browser-return.ts` | Validate the exact configured `VBS_ORIGIN`, origin-bound API access, canonical sign-in and bounded return. The VBS grant is independent of Gare. It covers browser API calls, excluding the upload capability and developer-token endpoint. No bearer header is permitted by the browser preflight. |
+| `apps/preview/src/vbs.ts` and `wrangler.vbs.jsonc` | Serve the edition from the `guteneo-vbs` Worker with one asset binding. Production backend paths and writes sent to this host return 404. The Worker serves the private app shell and sends an invitation entry to the canonical host. Its robots policy excludes indexing. |
+| `scripts/build-vbs.mjs` and `scripts/release-source.mjs` | Produce `dist/vbs` in `vbs-production` mode. A separate fixture output goes to `dist/vbs-fixture` in `vbs-design-preview` mode. The canonical build explicitly sets its own edition. |
 
-The [application contract](WEB_APPLICATIONS.md) owns file ownership: the two
-edition stylesheets are design-system files; the brand pieces (`vbs-brand.tsx`,
-`guteneo-icons.tsx`, `blueprint-sketches.tsx`) are shared; the homepage and
-public pieces (`vbs-homepage.tsx`, `vbs-public.tsx`) belong to the public site.
+The VBS frontend has no database, queue, session secret or provider binding. Its CSP permits the canonical service for API reads and authenticated images. The canonical API grants credentialed requests to the configured edition origin alone in addition to its existing Gare contract. The browser never shares a parent-domain cookie.
 
 ## Visual system
 
-- **Palette.** VBS navy `#003595`, electric pink `#e31c79` (buttons:
-  `#d81b72` for 4.85:1 with white text), cyan `#06e1ff` and a sky blue. Pink is
-  reserved for calls to action, the active header link and section rules; the
-  glyphs and sketches use only dark and light blue.
-- **Typography.** Montserrat (variable, OFL, `@fontsource-variable/montserrat`)
-  for headings, with a metric-matched Arial fallback so the swap barely moves a
-  line. The lowercase EB Garamond `guteneo` wordmark, Garamond italics in
-  headings and IBM Plex for the interface keep Guteneo's voice.
-- **Brand.** The guteneo portrait and wordmark keep their ink/ivory rules
-  ([BRAND_IDENTITY.md](BRAND_IDENTITY.md)). The official VBS logo (blue on light
-  surfaces, white on navy and in dark mode) appears in the public header, the
-  homepage, the shared footer band and the workspace sidebar.
-- **Navy bands.** Every public page opens on a navy band with a drafting grid
-  and its architect sketch; each application home (Correspondence overview,
-  Studio templates, Administration overview, My documents) opens on a compact
-  band through `PageHeading`'s `sketch` property, ignored by guteneo.com.
-- **Architect sketches.** `blueprint-sketches.tsx`: edges that overshoot their
-  corners, dashed construction lines, dimension lines with neutral numbers
-  (A4 210 × 297, A1 841 × 594), registration marks. They are decorative
-  (`aria-hidden`); every fact stays in HTML.
-- **Workshop scene.** The homepage closing keeps its invitation, first-dispatch
-  action, large stamp, postmark and swallows; the city panorama is replaced by
-  a sorting cabinet, drawing board, framed stamps, a Luxembourg postmark with
-  cancellation waves and a rubber stamp. guteneo.com keeps the panorama.
-- **Duotone glyphs.** `guteneo-icons.tsx`: 41 glyphs on a 24-unit grid, dark
-  blue line and light blue tone, with the tone printed slightly off register at
-  display sizes. They replace Phosphor icons in the workspace navigation and
-  application switcher of the edition only.
-- **Drafting room.** Workspace pages sit on graph paper; page titles carry a
-  dimension line, figures carry printer's crop marks, loading skeletons are
-  dashed wireframes, the active navigation entry is solid navy and the frame's
-  creation action is pink.
+The full-screen splash gives the post office drawing its own row between the headline and the proof strip. Its architectural elevation has clear space around the roof, columns and baseline. Portrait layouts focus on one complete elevation. Large screens retain the broader scene. The heading and actions remain readable when the drawing is still.
 
-## Motion
+Navy, pink and cyan follow the VBS palette. Montserrat headings sit alongside the existing lowercase Guteneo wordmark, portrait and IBM Plex interface type. The official VBS logo uses its blue or white version according to the background. Duotone glyphs identify applications and workspace navigation. Public pages and application entry points use drawings with construction lines and registration marks. The journal renders two editable SVG plates from `apps/web/editions/vbs/public/editorial/vbs/`. The first follows the page from press to fax and computer. The second places the type case, open book and press above the Grund. Both SVGs inherit the appearance selected on the page. A 1536 × 1024 WebP impression of each light plate supplies the social sharing image.
 
-The edition follows Emil Kowalski's published guidance
-([emilkowalski/skills](https://github.com/emilkowalski/skills), MIT, read on 28
-November 2026):
+The homepage closing shows the drafting room, sorting cabinet and postmark. Film posters use drawn postage stamps. Keyboard and frequent workspace actions stay immediate. The animated drawing and page transitions respect reduced motion. Sources and compositional rules are in the [brand identity](BRAND_IDENTITY.md) and [edition asset provenance](../assets/brand/vbs/victor-buck-services-logos.json).
 
-- tokens `--motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1)`,
-  `--motion-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`; plain `ease` for
-  colour changes;
-- only `transform` and `opacity` move; interface transitions stay under
-  300 ms; buttons press to `scale(0.97)` in 160 ms;
-- hover motion only under `(hover: hover) and (pointer: fine)`;
-- menus (resource menu, application switcher, account menu, mobile menu) grow
-  from their trigger with `@starting-style`; closing is instant;
-- the homepage hero's secondary content rises once in 300 ms with 50–40 ms
-  steps; the title does not move, so first content is unaffected;
-- groups below the fold rise once when they enter the viewport
-  (`useRevealOnce`, IntersectionObserver), content staying visible without
-  JavaScript;
-- sketches draw themselves (1.2 s, ease-in-out) on page bands, or with the
-  scroll where scroll-driven animation is supported;
-- public page changes crossfade through a view transition with the header kept
-  in place (`public-navigation.ts`), edition only;
-- nothing animates for the command palette or navigation between workspace
-  pages (frequent and keyboard actions), and reduced motion removes movement.
+## Attributed company information
 
-## Qualification — 28 November 2026, local candidate
+The edition presents Guteneo's document-dispatch service for businesses and individuals. The homepage attributes corporate credentials to their holder. References were checked on 28 November 2026.
 
-Environment: macOS, Node 24.18.0, Vite 8.3.5 (Rolldown), Playwright 1.64.1
-with its bundled Chromium and WebKit, local `wrangler dev` of the preview
-Worker. These are local checks of an unpublished source; they establish no
-deployment, hosted CI, physical-device or VBS approval evidence.
+| Information on the page | Primary source |
+| --- | --- |
+| Victor Buck Services started in Luxembourg in 2000, has roots in the fund and banking industries and holds support PSF status from the CSSF. | [Victor Buck Services, company profile](https://www.victorbuckservices.com/) |
+| VBS cites ISO/IEC 27001:2022, ISO 22301:2019 and a private room in a certified Tier IV data centre. | [Victor Buck Services, secure and resilient organization](https://www.victorbuckservices.com/) |
+| POST Luxembourg owns 100% of Victor Buck Services. | [POST Group, subsidiaries](https://www.postgroup.lu/en/home/le-groupe/nos-filiales) |
+| In 2025 POST Group reported turnover of €985 million and more than 4,500 employees, as presented by VBS. | [Victor Buck Services, POST Group figures](https://www.victorbuckservices.com/) |
 
-- `npx playwright test --config playwright.vbs.config.ts`: 52 passed, 2
-  intentionally skipped (desktop Chromium and iPhone 13 WebKit), covering the
-  edition marker, self-hosted logos and no request to VBS hosts, zero backend
-  requests, the band sketch on every public path, the footer endorsement, no
-  horizontal overflow, Luxembourgish and German copy, the white logo in dark
-  mode, still sketches under reduced motion, navigation through the page
-  transition and the workspace signature, glyphs and home band.
-- `tests/unit/vbs-edition.test.ts` (7 tests): edition resolution, shell
-  marking, byte-for-byte logos against their provenance, catalog completeness
-  and no redefinition, French punctuation, sketch coverage, glyph geometry.
-- `tests/security/public-pages.test.mjs` and
-  `tests/security/main-only-release.test.mjs` cover the prerendered marker and
-  the separate release profile (85 release tests passed).
+## Build, qualify and publish
 
-Bundle measurement (public preview builds, gzip level 9, same machine):
+Run from the repository root with the locked dependencies installed.
 
-| Build | First load | All JS (gzip) | All CSS (gzip) |
-| --- | --- | --- | --- |
-| `main` at 49d1db2b | 50 files, 409.6 KiB | 10,392.4 KiB | 81.0 KiB |
-| This branch, guteneo edition | 50 files, 410.0 KiB | 10,392.8 KiB | 81.0 KiB |
-| This branch, VBS edition | 51 files, 462.0 KiB | 10,407.5 KiB | 86.7 KiB |
+```sh
+npm run build:vbs:fixture
+npm run test:vbs
+npm run build:vbs
+npm run test:vbs:live
+```
 
-The canonical first load grows by 0.4 KiB gzip (edition hooks that fold
-away). One shared chunk keeps the generated file name `blueprint-sketches-*.js`
-although it contains only authentication-navigation code: a Rolldown naming
-artifact, not edition code. The VBS edition adds 52 KiB gzip to the first load,
-of which 37.1 KiB is the preloaded Montserrat font.
+The first pair checks the browser-only fictional model, the visual edition and zero business API traffic using the locally served fixture. The production bundle uses the real browser client. Its local qualification uses synthetic identities and local or intercepted transports. The shared backend suite exercises sign-in, origin grants, session changes, billing and authorization against migrated test databases. Use the public production manifest and actual deployed responses for release evidence.
 
-## Known gaps
+The operator publishes the canonical backend grant first using the reviewed [main release process](MAIN_RELEASE.md). Verify the session read and preflight for the exact VBS origin on that backend. For the frontend, `npm run deploy:vbs` requires a clean reviewed `main` synchronized with the remote, a matching published version tag and authored release notes. It rebuilds the production manifest and assets, deploys the dedicated Worker and runs the served-byte and header verification against the edition domain.
 
-- Not deployed; no `vbs.guteneo.com` DNS, certificate or served-bytes evidence.
-- Victor Buck Services' approval of the co-branding and figures is pending.
-- Belvédère, the native iOS app, transactional email and Auth0 pages keep the
-  canonical brand.
-- Physical-device Safari and assistive-technology runs were not performed.
+If the API grant is missing, protected actions cannot proceed. Restore the reviewed canonical configuration or roll the edition back to a known version compatible with that backend. Inspect the current Worker deployment, DNS, certificate, manifest and assets after any uncertain publication. A retry should follow an identified failure.
+
+## Qualification record
+
+On 28 November 2026, the five local backend suites covering authentication, personal accounts, browser origins, Belvédère isolation and billing passed 197 tests. A signed fixture exercised the canonical callback, a host-only session and the personal-workspace return. The Stripe test intercepted the portal request and checked its return URL and retry key. These tests supply no evidence of a real customer identity, Stripe session or provider delivery.
+
+Claude's earlier fixture measurements used base `49d1db2b` and predate the connected edition and revised splash. The canonical preview measured 409.6 KiB gzip on first load, the candidate canonical preview 410.0 KiB, and the then-current VBS fixture 462.0 KiB. They describe those artifacts only. Hosted Chromium/WebKit, physical-device accessibility, production sign-in, served bytes and provider execution have separate evidence.

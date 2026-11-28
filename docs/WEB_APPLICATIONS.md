@@ -336,7 +336,10 @@ Brand editions stay inside these boundaries. `edition-vbs.css` and the empty
 `virtual:guteneo-edition.css` import; the edition's glyphs, sketches and VBS
 brand pieces are shared; its homepage and public pieces belong to the public
 site. Gate edition code with the `__VBS_EDITION__` build constant directly so
-each bundle drops the other edition. See [VBS_EDITION.md](VBS_EDITION.md).
+each bundle drops the other edition. The connected VBS client uses the shared
+customer applications and the canonical browser API. Session and return-path
+handling belong to the shared transport and authentication modules. See the
+[edition contract](VBS_EDITION.md).
 
 ```
 npm run lint                                   # ESLint, then the application check

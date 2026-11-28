@@ -659,7 +659,6 @@ export function KeySketch(props: SketchProps) {
  * from its door. Drawn to fill the whole width, from phones to 4K screens.
  */
 export function SplashScene(props: SketchProps) {
-  // The upper middle stays open: the splash title and actions sit there.
   const columns = [892, 1000, 1108, 1292, 1400, 1508];
   const shafts = columns
     .map((x) => `M${x - 14} 482V672M${x + 14} 482V672`)
@@ -676,78 +675,94 @@ export function SplashScene(props: SketchProps) {
     .join("");
   const shelves = [556, 592, 628, 664].map((y) => `M1740 ${y}H1980`).join("");
   return (
-    <Sketch {...props} viewBox="0 0 2400 800" align="xMidYMax slice">
-      <Guide
-        d={`${registration(40, 470)}${registration(2360, 760)}M1200 360V790M560 470H1840`}
-      />
-      <Guide d={`${ring(1200, 520, 230)}M760 760L1200 330L1640 760`} />
-      {/* Ground */}
+    <Sketch {...props} viewBox="0 166 2400 628" align="xMidYMax slice">
+      {/* Ground line shared by the elevation and both workshop stations. */}
       <Line d="M0 760H2400M0 768H2400" />
-      {/* Portico: stairs, plinth, columns, entablature and pediment */}
-      <Line d={steps} />
-      <Line d={box(830, 680, 740, 32)} />
-      <Tone d="M840 472h720v200H840z" />
-      <Line d={`${shafts}${capitals}`} />
-      <Guide d={flutes} />
-      <Line d={`${box(820, 430, 760, 42)}M806 422H1594`} />
-      <Line d="M790 422L1200 330L1610 422" />
-      <Line d={`${perforated(1172, 356, 56, 60, 2.6)}M1184 368h32v36h-32z`} />
-      <Accent d="M1189 397l6-10 6 7 5-5 5 8" />
-      {/* Door and windows */}
-      <Line d="M1146 672V580a54 54 0 0 1 108 0V672M1200 526V672" />
-      <Line d="M922 560h56v92h-56zM1030 560h56v92h-56zM1314 560h56v92h-56zM1422 560h56v92h-56zM950 560v92M1058 560v92M1342 560v92M1450 560v92" />
-      {/* Dispatch routes leaving the door: email, fax and post */}
-      <Accent d="M1146 696H812C752 696 716 640 709 478M1254 696H1588C1648 696 1684 640 1691 476M1254 704C1500 724 1800 700 2064 640" />
-      <Line
-        d={`${box(682, 438, 54, 36, 4)}M682 438L709 458L736 438${box(1664, 440, 54, 32, 4)}M1672 440V426h26l7 7v7M1676 456h14M1676 463h10`}
-      />
-      {/* Drawing board, lamp and stool on the left */}
-      <Tone d="M300 520h330v190H300z" />
-      <Line
-        d={`${box(300, 520, 330, 190)}M320 540h180v120H320zM336 556h60v32h-60zM336 604h140M336 620h120M336 636h150`}
-      />
-      <Line d="M286 610h12v34h-12zM298 624H612M298 634H612M540 700L600 700L540 640Z" />
-      <Line
-        d={`M640 520L700 452L626 418${ring(640, 520, 6)}${ring(700, 452, 5)}M626 418L590 430L604 462Z`}
-      />
-      <Guide d="M598 456L520 530M612 460L590 530" />
-      <Line d="M420 710V760M520 710V760M380 760h180" />
-      <DimensionH x1={300} x2={630} y={500} label="841" />
-      {/* Sorting cabinet, letterbox and postmark on the right */}
-      <Line d={`${box(1740, 520, 240, 180)}${pigeonholes}${shelves}`} />
-      <Line d="M1748 548h18M1810 584h14M1868 548h16M1928 620h18M1748 656h16M1872 692h14" />
-      <Tone d="M2070 560h96v84h-96z" />
-      <Line d="M2118 760V644M2070 644V586a48 34 0 0 1 96 0V644zM2092 600h52M2166 600h16v-20h-16" />
-      <Accent d={`${ring(2186, 470, 52)}${ring(2186, 470, 45)}`} />
-      <Accent d={cancellation(2244, 446, 120, 4)} />
-      <defs>
-        <path id="splash-postmark-top" d="M2147 470a39 39 0 0 1 78 0" />
-      </defs>
-      <text className="bs-postmark">
-        <textPath
-          href="#splash-postmark-top"
-          startOffset="50%"
-          textAnchor="middle"
-        >
-          LUXEMBOURG
-        </textPath>
-      </text>
-      <text
-        className="bs-postmark bs-postmark-center"
-        x="2186"
-        y="484"
-        textAnchor="middle"
-      >
-        guteneo
-      </text>
-      {/* Title block, as in the corner of every drawing */}
-      <Line d={`${box(2214, 694, 146, 46, 4)}M2290 694V740`} />
-      <Label x={2252} y={721}>
-        1:200
-      </Label>
-      <Label x={2325} y={721}>
-        A1
-      </Label>
+      <g transform="translate(1200 760) scale(1.28) translate(-1200 -760)">
+        <Guide d="M1200 308V779M560 470H1840" />
+        <Guide d={`${ring(1200, 520, 230)}M760 760L1200 330L1640 760`} />
+        <g className="vbs-splash-portico">
+          {/* Portico: stairs, plinth, columns, entablature and pediment */}
+          <Line d={steps} />
+          <Line d={box(830, 680, 740, 32)} />
+          <Tone d="M840 472h720v200H840z" />
+          <Line d={`${shafts}${capitals}`} />
+          <Guide d={flutes} />
+          <Line d={`${box(820, 430, 760, 42)}M806 422H1594`} />
+          <Line d="M790 422L1200 330L1610 422" />
+          {/* The winged envelope carved into the frieze identifies the post office. */}
+          <Line d="M1177 437h46v28h-46zM1177 437l23 16 23-16M1177 442h-36l11 8h25m0 5h-17l9 7h8M1223 442h36l-11 8h-25m0 5h17l-9 7h-8" />
+          <Line
+            d={`${perforated(1172, 356, 56, 60, 2.6)}M1184 368h32v36h-32z`}
+          />
+          <Accent d="M1189 397l6-10 6 7 5-5 5 8" />
+          {/* Door and windows */}
+          <Line d="M1146 672V580a54 54 0 0 1 108 0V672M1200 526V672" />
+          <Line d="M922 560h56v92h-56zM1030 560h56v92h-56zM1314 560h56v92h-56zM1422 560h56v92h-56zM950 560v92M1058 560v92M1342 560v92M1450 560v92" />
+        </g>
+        {/* Dispatch routes leaving the door: email, fax and post */}
+        <Accent d="M1146 696H812C752 696 716 640 709 478M1254 696H1588C1648 696 1684 640 1691 476" />
+        <Line
+          d={`${box(682, 438, 54, 36, 4)}M682 438L709 458L736 438${box(1664, 440, 54, 32, 4)}M1672 440V426h26l7 7v7M1676 456h14M1676 463h10`}
+        />
+      </g>
+      <g className="vbs-splash-wings">
+        <Accent d="M1269 689C1480 730 1820 753 2070 701Q2194 674 2194 644" />
+        <g transform="translate(-163 0)">
+          {/* Drawing board, lamp and stool on the left */}
+          <Tone d="M300 520h330v190H300z" />
+          <Line
+            d={`${box(300, 520, 330, 190)}M320 540h180v120H320zM336 556h60v32h-60zM336 604h140M336 620h120M336 636h150`}
+          />
+          <Line d="M286 610h12v34h-12zM298 624H612M298 634H612M540 700L600 700L540 640Z" />
+          <Line
+            d={`M640 520L700 452L626 418${ring(640, 520, 6)}${ring(700, 452, 5)}M626 418L590 430L604 462Z`}
+          />
+          <Guide d="M598 456L520 530M612 460L590 530" />
+          <Line d="M420 710V760M520 710V760M380 760h180" />
+          <DimensionH x1={300} x2={630} y={500} label="841" />
+        </g>
+        <g transform="translate(76 0)">
+          {/* Sorting cabinet, letterbox and postmark on the right */}
+          <Line d={`${box(1740, 520, 240, 180)}${pigeonholes}${shelves}`} />
+          <Accent d="M1778 527h42v23h-42zM1778 527l21 14 21-14M1898 600h43v23h-43zM1898 600l22 14 21-14" />
+          <Line d="M1748 548h18M1810 584h14M1868 548h16M1928 620h18M1748 656h16M1872 692h14" />
+          <Tone d="M2070 560h96v84h-96z" />
+          <Line d="M2118 760V644M2070 644V586a48 34 0 0 1 96 0V644zM2092 600h52M2166 600h16v-20h-16" />
+        </g>
+        <g transform="translate(-42 -66)">
+          <Accent d={`${ring(2186, 470, 52)}${ring(2186, 470, 45)}`} />
+          <Accent d={cancellation(2244, 446, 120, 4)} />
+          <defs>
+            <path id="splash-postmark-top" d="M2147 470a39 39 0 0 1 78 0" />
+          </defs>
+          <text className="bs-postmark">
+            <textPath
+              href="#splash-postmark-top"
+              startOffset="50%"
+              textAnchor="middle"
+            >
+              LUXEMBOURG
+            </textPath>
+          </text>
+          <text
+            className="bs-postmark bs-postmark-center"
+            x="2186"
+            y="484"
+            textAnchor="middle"
+          >
+            guteneo
+          </text>
+        </g>
+        {/* Title block, as in the corner of every drawing */}
+        <Line d={`${box(2214, 694, 146, 46, 4)}M2290 694V740`} />
+        <Label x={2252} y={721}>
+          1:200
+        </Label>
+        <Label x={2325} y={721}>
+          A1
+        </Label>
+      </g>
     </Sketch>
   );
 }

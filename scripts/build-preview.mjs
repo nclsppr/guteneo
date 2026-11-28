@@ -1,14 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { build } from "vite";
 import { buildPublicPages } from "./build-public-pages.mjs";
 import { buildIntegrationPackage } from "../integrations/build.mjs";
+import versionInfo from "../package.json" with { type: "json" };
 import site from "../packages/contracts/src/public-site.json" with { type: "json" };
 
 import {
   collectAssets,
+  liveReleaseSending,
   releaseProfiles,
   sha256 as digest,
   sourceSnapshot,
@@ -18,17 +20,18 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const git = (...args) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8" });
 
-/**
- * Builds a browser-only fictional design preview: the canonical preview
- * (`preview`) or a brand edition of it such as `vbs`. Both share the same
- * fixture model, Worker and refusal of every backend path; only the profile's
- * output, mode and presentation edition differ. See docs/PUBLIC_PREVIEW.md and
- * docs/VBS_EDITION.md.
- */
-export async function buildDesignPreview(target) {
-  const profile = releaseProfiles[target];
-  if (!profile?.publicPreview)
-    throw new Error(`Not a public design preview profile: ${target}`);
+/** Builds static frontends. The local VBS fixture has no release profile. */
+export async function buildStaticSite(target) {
+  const profile =
+    target === "vbs-fixture"
+      ? {
+          ...releaseProfiles.vbs,
+          publicPreview: true,
+          mode: "vbs-design-preview",
+          output: "dist/vbs-fixture",
+        }
+      : releaseProfiles[target];
+  if (!profile || target === "live") throw new Error("Invalid static site");
   const output = join(root, profile.output);
   const sourcePaths = profile.scope;
   const sourceCommit = git("rev-parse", "HEAD").trim();
@@ -36,14 +39,18 @@ export async function buildDesignPreview(target) {
   const sourceDirty =
     git("status", "--porcelain", "--", ...sourcePaths).trim().length > 0;
   const sourceSnapshotSha256 = await sourceSnapshot(root, sourcePaths);
-  process.env.VITE_PUBLIC_PREVIEW = "true";
+  process.env.VITE_PUBLIC_PREVIEW = String(profile.publicPreview);
   // Set explicitly so a shell variable can never rebrand another profile.
   process.env.VITE_EDITION = profile.edition;
   await build({
     configFile: join(root, "apps/web/vite.config.ts"),
     build: { outDir: output, emptyOutDir: true },
   });
-  await buildPublicPages({ root, output, indexable: true });
+  await buildPublicPages({
+    root,
+    output,
+    indexable: profile.edition === "guteneo",
+  });
   await buildIntegrationPackage(join(output, "integrations"));
   // The preview Worker refuses these backend paths before its asset binding.
   // Remove copied business assets before publishing their manifest hashes.
@@ -54,19 +61,48 @@ export async function buildDesignPreview(target) {
       "Source changed during the preview build. Rebuild before deployment.",
     );
 
+  const builtAt = new Date().toISOString();
+  if (!profile.publicPreview) {
+    // Only this frontend contacts the canonical API. All other CSP directives
+    // come from the same public policy as the canonical build.
+    const file = join(output, "_headers");
+    const headers = await readFile(file, "utf8");
+    for (const directive of ["connect-src", "img-src"])
+      if (!headers.includes(`${directive} 'self'`))
+        throw new Error(`Missing ${directive} policy`);
+    await writeFile(
+      file,
+      headers.replace(
+        /(connect-src|img-src) 'self'/g,
+        "$1 'self' https://guteneo.com",
+      ),
+    );
+    await writeFile(
+      join(output, "health.json"),
+      JSON.stringify({
+        status: "ok",
+        mode: profile.mode,
+        version: versionInfo.version,
+        sourceCommit,
+        builtAt,
+      }) + "\n",
+    );
+  }
   const assets = await collectAssets(output);
   const release = {
     product: "Guteneo",
     mode: profile.mode,
     edition: profile.edition,
-    publicPreview: true,
-    liveSendsEnabled: false,
+    publicPreview: profile.publicPreview,
+    ...(profile.publicPreview
+      ? { liveSendsEnabled: false }
+      : { version: versionInfo.version, ...(await liveReleaseSending(root)) }),
     sourceCommit,
     sourceTree,
     sourceDirty,
     sourceSnapshotSha256,
     sourceSnapshotScope: sourcePaths,
-    builtAt: new Date().toISOString(),
+    builtAt,
     assetsSha256: digest(JSON.stringify(assets)),
     assets,
   };
@@ -74,22 +110,23 @@ export async function buildDesignPreview(target) {
     join(output, "release.json"),
     `${JSON.stringify(release, null, 2)}\n`,
   );
-  await writeFile(
-    join(output, "health.json"),
-    `${JSON.stringify(
-      {
-        status: "ok",
-        mode: release.mode,
-        liveSendsEnabled: false,
-        sourceCommit,
-        sourceSnapshotSha256,
-        assetsSha256: release.assetsSha256,
-        builtAt: release.builtAt,
-      },
-      null,
-      2,
-    )}\n`,
-  );
+  if (profile.publicPreview)
+    await writeFile(
+      join(output, "health.json"),
+      `${JSON.stringify(
+        {
+          status: "ok",
+          mode: release.mode,
+          liveSendsEnabled: false,
+          sourceCommit,
+          sourceSnapshotSha256,
+          assetsSha256: release.assetsSha256,
+          builtAt: release.builtAt,
+        },
+        null,
+        2,
+      )}\n`,
+    );
   console.log(
     `${profile.mode} built from ${sourceCommit}${sourceDirty ? " (working tree changes included)" : ""}.`,
   );
@@ -99,4 +136,4 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 )
-  await buildDesignPreview("preview");
+  await buildStaticSite("preview");

@@ -1,3 +1,4 @@
+import { authenticationHref, usesLocalSignIn } from "./auth-navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ArrowLeft, ArrowRight, LockSimple } from "@phosphor-icons/react";
 import { api, isPublicPreview, setSession, type Session } from "./api";
@@ -20,14 +21,14 @@ export function Login({
   const [redirecting, setRedirecting] = useState<"login" | "signup" | null>(
     null,
   );
-  const local =
-    isPublicPreview ||
-    ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+  const local = isPublicPreview || usesLocalSignIn();
   const authCode = new URLSearchParams(window.location.search).get("auth");
-  const returnTo = encodeURIComponent("/" + (window.location.hash || "#/app"));
+  const returnTo = window.location.hash || "#/app";
   const locale = getLocale();
   const redirectStarted = useRef(false);
-  const loginHref = `/auth/login?locale=${locale}&${authCode ? "fresh=1&" : ""}returnTo=${returnTo}`;
+  const loginHref = authenticationHref("login", returnTo, {
+    fresh: Boolean(authCode),
+  });
   const authMessages: Record<string, string> = {
     INVITATION_EMAIL_MISMATCH: msg(
       "This invitation is linked to another address. Reopen the link and sign in with the verified address that received the invitation.",
@@ -201,7 +202,7 @@ export function Login({
                 <p className="access-signup">
                   {msg("New here?")}{" "}
                   <a
-                    href={`/auth/signup?locale=${locale}&returnTo=${returnTo}`}
+                    href={authenticationHref("signup", returnTo)}
                     aria-disabled={redirecting ? true : undefined}
                     onClick={(event) => startRedirect(event, "signup")}
                   >

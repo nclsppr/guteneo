@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title">
+  <title id="title">A hand press, type case and open book overlooking Luxembourg's Grund</title>
+  <style>
+    :root {--paper:#f5f3eb;--ink:#103b74;--guide:#72afc3;--accent:#ca2167;--wash:#dce8e8;}
+    @media (prefers-color-scheme:dark){:root{--paper:#0c2042;--ink:#deebf5;--guide:#5296b2;--accent:#ff70ac;--wash:#183754;}}
+    .sheet {fill:var(--paper)}
+    .outline,.timber,.shade,.fine,.hair,.guide,.construction,.mark,.hatch {stroke-linejoin:round;stroke-linecap:round}
+    .outline {fill:none;stroke:var(--ink);stroke-width:3.3}
+    .timber {fill:var(--paper);stroke:var(--ink);stroke-width:3.4}
+    .shade {fill:var(--wash);stroke:var(--ink);stroke-width:2.8}
+    .fine {fill:none;stroke:var(--ink);stroke-width:1.8}
+    .hair {fill:none;stroke:var(--ink);stroke-width:1.25}
+    .hatch {fill:none;stroke:var(--guide);stroke-width:1.6}
+    .guide,.construction {fill:none;stroke:var(--guide);stroke-width:1.35}
+    .construction {stroke-dasharray:5 9}
+    .mark {fill:none;stroke:var(--accent);stroke-width:2.2}
+    .wash {fill:var(--wash)}
+    .ink {fill:var(--ink)}
+    .land {fill:var(--paper);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+  </style>
+  <defs>
+    <g id="window" class="fine">
+      <path d="M0 11V3q3-6 6 0v8m-8 1h10"/>
+    </g>
+    <g id="sorts">
+      <path class="hatch" d="M0 0v6m4-6v6m3-6v6m5-6v6m4-6v6m4-6v6"/>
+      <path class="fine" d="M0 6h20"/>
+    </g>
+  </defs>
+  <rect class="sheet" width="960" height="640"/>
+
+  <!-- The extensions and registration marks sit outside the subject. -->
+  <g class="construction" opacity=".75">
+    <path d="M46 148h89m307 31h88M100 126v355M61 516h69m13 20 138 15m-76-202-101 57"/>
+    <path d="M560 128h123m-37-48v45m202 87h56m-343 117h318"/>
+  </g>
+  <g class="guide">
+    <path d="M59 94h34m-17-17v34M879 558h27m-13-13v26M93 566l104 11m-96-17-8 12m94-2-8 13"/>
+    <path d="M565 116v18m-8-9h16m317 212v17m-8-9h16"/>
+  </g>
+
+  <!-- The Alzette, the Grund bridge and the riverside silhouettes of Saint-Jean and Neumünster. -->
+  <g>
+    <path class="wash" d="M465 232c39-16 80-52 116-64l13 7 9-7 39 17 25-4 27 10 36-17 57 15 43-17 29 11 26-8v64l-402 83z"/>
+    <path class="hatch" d="M457 236c36-4 87-49 124-65l15 7 10-7c20 6 32 17 44 17m25-2 20 9 36-16 48 10m45-12 21 5 14 6 23-10"/>
+    <path class="guide" d="M466 247c28-7 48-18 66-32m-60 43 46-23m193-41 21-9 34 8m27 5 14-7m31 1 18 4"/>
+    <!-- Upper-town roofs stand just above the stepped Corniche wall. -->
+    <path class="land" d="m513 243-1-18 10-13 15 4 8-15 16 7 1 9 13-8 6 7-1 10-20 7-23 8z"/>
+    <path class="fine" d="m510 226 13-13 10 6-1 16m6-14 8-19 13 8m-38 20v5m25-15 1 5m9-8 1 5"/>
+    <path class="land" d="M467 266l32-14 7 2 25-15 14 1 22-12 7-14 20-9 8-14 7 2 1 28-13 10-7 9-21 7-23 19-40 12-24 13-17-1z"/>
+    <path class="hatch" d="m474 270 23-10 7 1 25-13m-47 30 30-12 15-1 15-13m2 1 20-15 15-4m-27 20 21-13m3-10 15-6m-28 23 8 1m17-35 9-4"/>
+    <path class="fine" d="m477 258 23-13 8 1 21-14 14 2 17-11 5-15 25-12 6-11m-16 34 8-4m-16 12 10-6m-58 39 13-5"/>
+    <path class="wash" d="M480 298c51-22 91-30 141-33 63-4 124 5 182-2l49 7c-42 11-121 14-184 17-64 3-95 17-139 35z"/>
+    <path class="guide" d="M479 302c62-28 116-35 182-35m-123 53c51-23 91-26 156-29 68-2 103-7 134-13m-266 30 43-12m-19 16 49-12m92-18 43-3m-117 13 26-4m-120 31 18-6"/>
+    <!-- The tall church tower rises ahead of the lower abbey wings. -->
+    <path class="land" d="M641 244v-31l25-17 57 10 10 23v16z"/>
+    <path class="shade" d="m652 213 14-17 58 10 8 17-60-3z"/>
+    <path class="land" d="m695 243-1-31 16-16 67-1 17 16v30l-57 8z"/>
+    <path class="shade" d="m694 213 16-19 67-1 18 17-70 6z"/>
+    <path class="land" d="m763 237 1-29 12-15 77 10 10 14-3 28z"/>
+    <path class="shade" d="m760 209 16-17 77 10 12 16-85-6z"/>
+    <path class="fine" d="m781 212-3 27m4-45-3 12m23-10-2 12m23-9-1 12m21-9-2 11m-109 10 39-3m16-13 26 4"/>
+    <g>
+      <use href="#window" x="702" y="224"/><use href="#window" x="717" y="224"/>
+      <use href="#window" x="738" y="223"/><use href="#window" x="755" y="221"/>
+      <use href="#window" x="787" y="219"/><use href="#window" x="803" y="221"/>
+      <use href="#window" x="820" y="223"/><use href="#window" x="837" y="225"/>
+    </g>
+    <path class="land" d="m637 249-1-60-2-4 4-3-1-7h17l1 8 3 3-2 5 1 58z"/>
+    <path class="shade" d="m635 176 3-9 5-17 3-18 3 21 6 23-9 4z"/>
+    <path class="fine" d="m646 132-.4-12m-4 5h8m-13 59 10 2 9-3m-18 8 10 3 8-2m-12-37 2 22m-5 29v-6q2-5 4 0v6m4 1v-6q2-5 4-1v6m-11 30v-9m9 9v-9"/>
+    <path class="fine" d="M623 251c48-3 68 1 101 1s92-10 140-2m-158 15c43 3 83-3 116-4"/>
+    <!-- Three stone openings carry the Rue Münster bridge across the river. -->
+    <path class="land" d="m490 282 121-26 16 3-1 10-7 2c-1-7-7-8-11-7-8 1-12 6-14 13l-9 3c-1-9-8-12-15-10-9 2-15 9-17 18l-10 3c-1-11-8-15-17-12-10 3-18 11-19 21l-10 4z"/>
+    <path class="fine" d="m489 279 123-26 17 3m-128 43c1-13 13-23 23-25 10-2 17 1 20 10m13-3c4-12 12-16 19-16m-59 14 4 3m6-5 1 3m9-1-2 4m38-15 1 3m33-10 1 2"/>
+  </g>
+
+  <!-- Shoe beams, braces and pegged timber uprights of the screw press. -->
+  <g>
+    <path class="shade" d="m100 512 100-53 48 5-100 54-48 2zm219 22 104-55 46 5-101 56-49 3z"/>
+    <path class="timber" d="m102 505 99-52 47 5-101 54-45-2zm217 22 104-55 46 5-101 56-49-3z"/>
+    <path class="fine" d="m148 512-1 6m222 14-1 8m42-40 39-21m-294 19 41-22m126 57 19 2"/>
+    <path class="shade" d="m161 155 19-11 23 3 1 321-16 14-24-3z"/>
+    <path class="timber" d="m161 147 20 2 4 330-22-2z"/>
+    <path class="fine" d="m168 166 3 140m2 28 1 36m-3 36 2 46m7-264 1 73m-9 57 1 8"/>
+    <path class="shade" d="m393 171 21-12 20 4-1 326-16 11-24-2z"/>
+    <path class="timber" d="m391 166 23 2 1 335-23-1z"/>
+    <path class="fine" d="m398 230 2 110m3-129 2 39m-3 193 1 39m4-137 1 28"/>
+    <path class="shade" d="m180 455 212 22v15l-211-23z"/>
+    <path class="fine" d="m183 464 54 5 50 6m43 5 55 6"/>
+    <path class="ink" d="M169 460a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0m229 24a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0"/>
+    <!-- The cheeks protrude above the cap. -->
+    <path class="timber" d="m166 153-1-27 18-10 24 3v28l-18 11z"/>
+    <path class="shade" d="m189 133 18-14v27l-18 12z"/>
+    <path class="fine" d="m166 127 23 6"/>
+    <path class="timber" d="m394 177v-26l17-12 25 2v27l-18 11z"/>
+    <path class="shade" d="m418 156 18-15v27l-18 12z"/>
+    <path class="fine" d="m395 152 23 4"/>
+    <path class="shade" d="m134 155 41-21 286 28-33 23z"/>
+    <path class="timber" d="m134 155 294 30 1 36-295-30z"/>
+    <path class="shade" d="m428 185 33-23 1 34-33 25z"/>
+    <path class="fine" d="m133 191 299 31m-283-45 43 4c20-2 36 5 58 5m59 9c24-2 80 10 106 8m-242-9 30 3m241-5 13-8"/>
+    <path class="hair" d="m146 162 30 4m120 22c13 3 20 2 29 2 8 0 15 3 21 4m-48-2 15 1m42-2 15 1m-197-42 4 2m240 4 5 1"/>
+    <path class="ink" d="M166 175a3 3 0 1 0 6 0 3 3 0 1 0-6 0m234 24a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/>
+    <!-- A turned spindle emerges from the head. Its diagonal lands read at thumbnail size. -->
+    <path class="shade" d="m286 156 1-37c0-4 23-4 25 0v40c0 5-26 4-26-3z"/>
+    <path class="timber" d="M287 121c2-7 21-7 25-1m-24 25 24-10m-24 3 23-10m-23 24 23-10"/>
+    <path class="shade" d="m285 206 28 3v65c-7 8-25 6-28-1z"/>
+    <path class="outline" d="m286 221 26-9m-26 20 26-9m-26 20 26-9m-26 20 26-9m-26 20 26-9"/>
+    <path class="timber" d="m279 267 8-5 26 3 9 7-2 15-10 4-30-6z"/>
+    <path class="shade" d="m292 288 20 2-1 24-19 1z"/>
+    <path class="timber" d="m307 276 117-41c5-3 11-1 12 3 1 4-2 7-6 8l-120 39c-2 1-6-6-3-9z"/>
+    <path class="fine" d="m425 235 4 11m-103 24 73-24"/>
+    <!-- Platen and carriage, above the metal forme and loose sheet. -->
+    <path class="shade" d="m233 322 45-24 104 11-44 26z"/>
+    <path class="timber" d="m233 322 105 13v12l-104-13z"/>
+    <path class="shade" d="m338 335 44-26v12l-44 26z"/>
+    <path class="fine" d="m236 337 100 13 49-28"/>
+    <path class="shade" d="m126 382 107-56 214 23-104 58z"/>
+    <path class="timber" d="m135 378 95-48 207 22-95 52z"/>
+    <path class="shade" d="m126 383 217 24-1 18-215-24z"/>
+    <path class="timber" d="m343 407 104-58v18l-105 58z"/>
+    <path class="fine" d="m139 393 75 8m7 0 30 4m111-3 70-39"/>
+    <path class="fine" d="m174 372 48-25 92 10 8 1-47 26z"/>
+    <path class="hatch" d="m207 369 22-11m-14 12 22-11m-12 12 22-11m-12 12 22-11m-13 11 22-10"/>
+    <path class="timber" d="M263 364q22 6 48 6l40-22q-24 0-48-8z"/>
+    <path class="fine" d="m287 364 20 2m8-23 14 3"/>
+    <path class="outline" d="m197 410 1 17 52 6"/>
+    <path class="timber" d="m245 430 8-4 49 5 1 8-10 4-48-6z"/>
+    <path class="fine" d="m257 432 32 4"/>
+  </g>
+
+  <!-- A sloped type case with unequal compartments and partly filled sorts. -->
+  <g>
+    <path class="shade" d="m584 444 257 26 24-13-3 62-27 14-251-27z"/>
+    <path class="shade" d="m840 467 31-78-9 130-24 14z"/>
+    <path class="hatch" d="m846 471 12-22m-13 33 12-21m-13 31 12-21"/>
+    <path class="timber" d="m584 444 258 26-4 61-254-27z"/>
+    <path class="fine" d="m588 456 247 25-1 17-247-25zm1 23 244 25-1 17-243-25z"/>
+    <g class="outline">
+      <path d="m695 472 1 5 26 3 3-4m-31 19 1 5 27 3 2-4"/>
+    </g>
+    <g transform="matrix(1.28 .135 -.28 .73 614 361)">
+      <path class="shade" d="M0 0h201l4 5v110H0l-4-5V4z"/>
+      <path class="timber" d="M0 0h201v110H0z"/>
+      <path class="shade" d="M7 7h187v95H7z"/>
+      <path class="fine" d="M8 13h180v89M48 8v93m6-94v95m34-94v94m5-95v95m35-94v94m5-95v95m31-94v94"/>
+      <path class="fine" d="M8 39h40m-41 29h41m7-38h33M55 54h33m-34 26h34m5-32h35m-35 29h35m4-43h61m-60 28h61m-59 22h59"/>
+      <use href="#sorts" x="14" y="28"/><use href="#sorts" x="14" y="55"/>
+      <use href="#sorts" x="58" y="18"/><use href="#sorts" x="61" y="68"/>
+      <use href="#sorts" x="98" y="36"/><use href="#sorts" x="98" y="86"/>
+      <use href="#sorts" x="137" y="49"/><use href="#sorts" x="169" y="71"/>
+    </g>
+  </g>
+
+  <!-- An open sewn book lies on the near edge of the workbench. -->
+  <g>
+    <path class="shade" d="m361 513 62-52c32 6 63 14 79 29 21-2 61 2 106 10l-57 57c-33-11-65-14-98-12-21-19-55-28-94-29z"/>
+    <path class="timber" d="m363 509 62-52c38 7 61 15 77 29 28-2 66 3 105 11l-57 55c-34-10-67-13-97-12-21-17-52-28-90-31z"/>
+    <path class="timber" d="m371 502 54-49c37 6 62 14 76 29 23-6 64-1 103 10l-55 53c-34-11-69-12-98-9-17-16-46-28-80-34z"/>
+    <path class="outline" d="m451 536 50-54"/>
+    <path class="hatch" d="M426 466q25 4 47 15m-53-9q27 5 45 14m-51-8q23 4 43 12m-49-7q19 3 39 11m68-1q23-1 50 6m-55 0q23-1 47 5m-52 0q24-1 41 3"/>
+    <path class="fine" d="M372 512c24 3 52 12 72 24m29 4c22-1 47 1 71 8m-78-12c10-3 27-3 37-1"/>
+  </g>
+  <path class="guide" d="m345 548 80 10m133 13 32 3m30-22 66 5m10 1 41 4m122-34 35-12"/>
+  <g class="mark">
+    <circle cx="880" cy="88" r="5"/><path d="M868 88h24m-12-12v24"/>
+  </g>
+</svg>

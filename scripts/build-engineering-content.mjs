@@ -52,6 +52,7 @@ const guide = {
   "engineering-docs": "/engineering/contributing/",
   "cloud-development": "/engineering/ai-contributions/",
   experience: "/engineering/design-system/",
+  "vbs-edition": "/engineering/design-system/",
 };
 const availability = {
   public: "Public reading surface",

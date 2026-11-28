@@ -7,7 +7,7 @@ sidebar:
 
 <!-- Generated from docs/feature-map.json. Run npm run docs:build; do not edit this view. -->
 
-**29 domains · 519 capabilities · 58 journeys · 97 REST operations · 92 MCP tools.**
+**30 domains · 528 capabilities · 59 journeys · 97 REST operations · 92 MCP tools.**
 
 Follow a branch to find its behavior, access boundary and engineering guide. Use the site search to find a specific capability.
 
@@ -62,6 +62,7 @@ This is an implementation inventory, not a live availability dashboard. Current 
 ## Web
 
 - [Gare browser experience](/features/experience/) — 9 capabilities
+- [guteneo by victor buck services web edition](/features/vbs-edition/) — 9 capabilities
 
 ## Across the branches
 

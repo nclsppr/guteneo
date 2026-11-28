@@ -129,6 +129,7 @@ export async function verifyLocalRelease(root, target, sourceCommit) {
     manifest.sourceCommit !== sourceCommit ||
     manifest.sourceDirty !== false ||
     manifest.mode !== profile.mode ||
+    (target === "vbs" && manifest.edition !== "vbs") ||
     manifest.publicPreview !== profile.publicPreview ||
     manifest.liveSendsEnabled !== sending.liveSendsEnabled ||
     JSON.stringify(manifest.liveSendChannels) !==
@@ -188,8 +189,10 @@ export async function deployPublic(
   } = {},
 ) {
   if (!Object.hasOwn(releaseProfiles, target)) fail("RELEASE_TARGET_INVALID");
+  const profile = releaseProfiles[target];
+  const production = !profile.publicPreview;
   let verificationConcurrency;
-  if (target === "live") {
+  if (production) {
     try {
       verificationConcurrency = parseReleaseVerifyConcurrency(
         process.env.GUTENEO_RELEASE_VERIFY_CONCURRENCY,
@@ -198,10 +201,8 @@ export async function deployPublic(
       fail("RELEASE_VERIFY_CONCURRENCY_INVALID");
     }
   }
-  const profile = releaseProfiles[target];
   const sourceCommit = verifyMainSource(root);
-  const anchor =
-    target === "live" ? await verifyReleaseTag(root, sourceCommit) : null;
+  const anchor = production ? await verifyReleaseTag(root, sourceCommit) : null;
   await execute(process.execPath, [join(root, profile.build)], {
     cwd: root,
     stdio: "inherit",
@@ -210,7 +211,7 @@ export async function deployPublic(
   const manifest = await verifyLocalRelease(root, target, sourceCommit);
   if (anchor && manifest.version !== anchor.version)
     fail("RELEASE_MANIFEST_MISMATCH");
-  if (target === "live") await verifyReleaseTag(root, sourceCommit);
+  if (production) await verifyReleaseTag(root, sourceCommit);
   await beforePublish();
   if (
     JSON.stringify(await verifyLocalRelease(root, target, sourceCommit)) !==
@@ -229,13 +230,13 @@ export async function deployPublic(
     ],
     { cwd: root, stdio: "inherit" },
   );
-  if (target === "live") {
+  if (production) {
     try {
       await execute(
         process.execPath,
         [
           join(root, "scripts/verify-release.mjs"),
-          "https://guteneo.com",
+          target === "vbs" ? "https://vbs.guteneo.com" : "https://guteneo.com",
           join(root, profile.output, "release.json"),
         ],
         {

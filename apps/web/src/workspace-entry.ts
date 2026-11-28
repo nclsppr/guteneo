@@ -4,7 +4,7 @@ import { isWorkspaceInvitationToken } from "../../../packages/contracts/src/work
 export function workspaceInvitationPath(
   value: string,
   origin: string,
-): string | null {
+): `/invitation/#token=${string}` | null {
   try {
     const url = new URL(value.trim());
     if (

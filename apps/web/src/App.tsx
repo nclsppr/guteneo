@@ -1,3 +1,4 @@
+import { authenticationHref, usesLocalSignIn } from "./auth-navigation";
 import { ApplicationTimeScope } from "./application-time";
 import { msg, msgIn } from "./messages";
 import { isAdvancedLocalPreview } from "./local-preview";
@@ -263,10 +264,8 @@ export function Landing() {
 }
 
 function SessionExpiredNotice({ onReconnect }: { onReconnect: () => void }) {
-  const local =
-    publicPreview ||
-    ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-  const returnTo = encodeURIComponent("/" + (window.location.hash || "#/app"));
+  const local = publicPreview || usesLocalSignIn();
+  const returnTo = window.location.hash || "#/app";
   return (
     <div className="session-expired" role="alert">
       <WarningCircle size={22} aria-hidden="true" />
@@ -286,7 +285,7 @@ function SessionExpiredNotice({ onReconnect }: { onReconnect: () => void }) {
       ) : (
         <a
           className="button small primary"
-          href={`/auth/login?returnTo=${returnTo}`}
+          href={authenticationHref("login", returnTo)}
         >
           {t.sessionExpired.action}
           <ArrowRight size={16} aria-hidden="true" />

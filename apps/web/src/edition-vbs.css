@@ -343,7 +343,7 @@
     max-width: none;
     min-height: 132px;
   }
-  :root[data-edition="vbs"] .vbs-home .public-header .brand {
+  html[data-edition="vbs"] .vbs-home .public-header .brand {
     --brand-mark-size: 64px;
     font-size: 48px;
   }
@@ -383,7 +383,7 @@
   :root[data-edition="vbs"] .vbs-home > .public-header {
     min-height: 168px;
   }
-  :root[data-edition="vbs"] .vbs-home .public-header .brand {
+  html[data-edition="vbs"] .vbs-home .public-header .brand {
     --brand-mark-size: 84px;
     font-size: 62px;
   }
@@ -581,7 +581,11 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template:
+    "heading details" auto
+    "stage stage" minmax(auto, 1fr)
+    "proof proof" auto / minmax(0, 1.65fr) minmax(0, 1fr);
+  column-gap: clamp(26px, 3.6vw, 144px);
   min-height: calc(100svh - var(--vbs-header));
   overflow: hidden;
   background:
@@ -615,15 +619,14 @@
 .vbs-splash:focus {
   outline-offset: -6px;
 }
-.vbs-splash-copy {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  width: min(100% - 2 * var(--vbs-gutter, 22px), 78vw);
-  margin-inline: auto;
-  padding-top: clamp(24px, 5vh, 200px);
-  text-align: center;
+.vbs-splash-heading {
+  grid-area: heading;
+  padding: clamp(24px, 4svh, 86px) 0 0 var(--vbs-gutter);
+}
+.vbs-splash-details {
+  grid-area: details;
+  align-self: end;
+  padding: 0 var(--vbs-gutter) 0 0;
 }
 .vbs-splash-badge {
   display: inline-flex;
@@ -665,10 +668,10 @@
   }
 }
 :root[data-edition="vbs"] .vbs-splash h1 {
-  max-width: 19ch;
-  margin: 0 0 clamp(16px, 2.2vh, 56px);
+  max-width: none;
+  margin: 0;
   color: var(--vbs-band-ink);
-  font: 250 clamp(38px, min(4.8vw, 8.4vh), 200px) / 1.02 var(--font-display);
+  font: 250 clamp(38px, min(4.2vw, 7.2vh), 200px) / 1.02 var(--font-display);
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -688,19 +691,25 @@
   max-width: 62ch;
   margin: 0 0 clamp(22px, 3.2vh, 80px);
   color: var(--vbs-band-muted);
-  font-size: clamp(16px, min(1.1vw, 2vh), 36px);
+  font-size: clamp(17px, min(1.3vw, 2.3vh), 44px);
   line-height: 1.6;
 }
 .vbs-splash-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(12px, 0.8vw, 28px);
+  justify-content: flex-start;
+  gap: clamp(10px, 0.8vw, 28px);
+}
+@media (min-width: 901px) and (max-width: 1600px) {
+  .vbs-splash-actions {
+    display: grid;
+    width: fit-content;
+  }
 }
 /* Large, high-contrast controls: white on pink 4.85:1, white on navy 10:1. */
 .vbs-splash-actions .button {
   min-height: clamp(52px, min(3.2vw, 5.8vh), 116px);
-  padding-inline: clamp(24px, 1.7vw, 64px);
+  padding-inline: clamp(18px, 1.3vw, 55px);
   border-width: clamp(1px, 0.08vw, 3px);
   border-radius: 999px;
   font-size: clamp(16px, min(0.95vw, 1.75vh), 32px);
@@ -721,26 +730,25 @@
   border-color: #ffffff;
   background: #1d4fb8;
 }
-/* The drawing always keeps its full width and 3:1 proportion, so no screen
-   shrinks it; its open sky slides under the copy, as on a poster. The splash
-   fills at least the screen and may run a little below the fold. */
+/* Give the architectural elevation its own row. The drawing and its paper
+   margins scale together, even when translated text wraps above it. */
 .vbs-splash-stage {
-  --vbs-sky-overlap: 11vw;
-  position: relative;
-  z-index: 1;
-  align-self: end;
-  margin-top: calc(-1 * var(--vbs-sky-overlap));
+  grid-area: stage;
+  align-self: center;
+  width: 100%;
+  margin: clamp(8px, 2svh, 48px) 0;
   pointer-events: none;
 }
 .vbs-splash-scene {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 1;
-  color: #ffffff;
+  aspect-ratio: 2400 / 628;
+  overflow: hidden;
+  color: #fff;
 }
 .vbs-splash-scene .bs-line {
-  stroke-width: 1.6;
+  stroke-width: 1.85;
 }
 .vbs-splash .bs-postmark {
   fill: var(--vbs-cyan);
@@ -752,6 +760,7 @@
   letter-spacing: 0;
 }
 .vbs-splash-proof {
+  grid-area: proof;
   position: relative;
   z-index: 2;
   display: flex;
@@ -1587,17 +1596,38 @@
   .vbs-backing {
     grid-template-columns: minmax(0, 1fr);
   }
-  .vbs-splash-copy {
-    width: calc(100% - 2 * var(--vbs-gutter, 22px));
+  .vbs-splash {
+    grid-template:
+      "heading" auto
+      "stage" minmax(auto, 1fr)
+      "details" auto
+      "proof" auto / minmax(0, 1fr);
   }
-  /* Phones show the portico large, cropping the drawing's sides. */
-  .vbs-splash-stage {
-    --vbs-sky-overlap: 0px;
-    margin-top: clamp(12px, 3vh, 32px);
+  .vbs-splash-heading,
+  .vbs-splash-details {
+    padding-inline: var(--vbs-gutter);
+    text-align: center;
   }
+  :root[data-edition="vbs"] .vbs-splash h1,
+  .vbs-splash-lead {
+    margin-inline: auto;
+  }
+  .vbs-splash-details {
+    padding-bottom: clamp(24px, 4svh, 46px);
+  }
+  .vbs-splash-actions {
+    justify-content: center;
+  }
+  /* Show one complete elevation with paper on every side on a portrait
+     sheet. The two separate workshop stations rejoin it on wide screens. */
   .vbs-splash-scene {
-    aspect-ratio: auto;
-    height: max(220px, 58vw);
+    aspect-ratio: 1460 / 628;
+  }
+  .vbs-splash-scene .bs-line {
+    stroke-width: 2.25;
+  }
+  .vbs-splash-wings {
+    display: none;
   }
   .vbs-backing-sketch {
     display: none;

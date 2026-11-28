@@ -1,3 +1,7 @@
+import {
+  editorialImage,
+  editorialSocialImage,
+} from "./editorial/illustrations";
 import site from "../../../packages/contracts/src/public-site.json";
 import cards from "../../../packages/contracts/src/social-cards.json";
 import { requestedPublicLocale } from "../../../packages/contracts/src/public-locales";
@@ -140,20 +144,22 @@ export function publicSocialImage(
   path: string,
   locale: SupportedLocale | null,
 ) {
-  if (!locale || !path.startsWith("/journal/"))
+  if ((!__VBS_EDITION__ && !locale) || !path.startsWith("/journal/"))
     return cards[locale ?? "neutral"];
   const luxembourg = path === "/journal/printing-history-luxembourg/";
   const description = luxembourg
     ? "A printing press, movable type and books before an illustrated view of Luxembourg’s rooftops and valley, engraved in blue."
     : "Illustration bringing together an old printing press, letters, a fax machine and a computer around printed pages.";
   return {
-    src: luxembourg
-      ? "/editorial/luxembourg-printing.webp"
-      : "/editorial/gutenberg-to-digital.webp",
+    src: editorialSocialImage(
+      editorialImage(
+        luxembourg ? "luxembourg-printing" : "gutenberg-to-digital",
+      ),
+    ),
     width: 1536,
     height: 1024,
     type: "image/webp",
-    alt: translatePublicText(description, locale),
+    alt: translatePublicText(description, locale ?? "fr"),
   };
 }
 
@@ -198,9 +204,9 @@ export function syncPublicSharing() {
   meta("twitter:description", copy.description);
   meta("og:url", canonical);
   meta("og:locale", locale ? localeTags[locale] : null);
-  meta("og:image", site.origin + image.src);
-  meta("og:image:secure_url", site.origin + image.src);
-  meta("twitter:image", site.origin + image.src);
+  meta("og:image", new URL(image.src, site.origin).href);
+  meta("og:image:secure_url", new URL(image.src, site.origin).href);
+  meta("twitter:image", new URL(image.src, site.origin).href);
   for (const key of ["width", "height", "type", "alt"] as const)
     meta(`og:image:${key}`, String(image[key]));
   meta("twitter:image:alt", image.alt);

@@ -92,7 +92,8 @@ async function buildFixture(root, target) {
     version: "1.0.0",
     mode: profile.mode,
     publicPreview: profile.publicPreview,
-    ...(target === "live"
+    edition: profile.edition,
+    ...(!profile.publicPreview
       ? await liveReleaseSending(root)
       : { liveSendsEnabled: false }),
     sourceCommit: git(root, "rev-parse", "HEAD"),
@@ -147,12 +148,12 @@ function executor(
         ]);
         await afterDeploy?.();
       } else {
-        assert.equal(target, "live");
+        assert.notEqual(target, "preview");
         assert.equal(calls.length, 3);
         assert.deepEqual(args, [
           join(root, "scripts/verify-release.mjs"),
-          "https://guteneo.com",
-          join(root, "dist/web/release.json"),
+          target === "vbs" ? "https://vbs.guteneo.com" : "https://guteneo.com",
+          join(root, releaseProfiles[target].output, "release.json"),
         ]);
         await verify?.();
       }
@@ -268,9 +269,9 @@ test("assets cannot change while the final operator gate is running", async (t) 
   assert.equal(runner.calls.length, 1);
 });
 
-test("the VBS edition is a separate design-preview release on its own Worker", async (t) => {
+test("the VBS edition is a separate production release on its own Worker", async (t) => {
   const { vbs, preview } = releaseProfiles;
-  assert.equal(vbs.publicPreview, true);
+  assert.equal(vbs.publicPreview, false);
   assert.equal(vbs.edition, "vbs");
   assert.equal(preview.edition, "guteneo");
   assert.equal(releaseProfiles.live.edition, "guteneo");
@@ -298,7 +299,7 @@ for (const target of ["live", "preview", "vbs"]) {
       await deployPublic(target, { root: f.root, execute: runner.execute }),
       { target, sourceCommit: f.initial },
     );
-    assert.equal(runner.calls.length, target === "live" ? 3 : 2);
+    assert.equal(runner.calls.length, target === "preview" ? 2 : 3);
     assert.equal(
       git(f.root, "rev-parse", "refs/remotes/origin/main"),
       f.initial,

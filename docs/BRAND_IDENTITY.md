@@ -1,6 +1,6 @@
 # Guteneo visual identity
 
-## guteneo by victor buck services edition — 28 November 2026 candidate
+## guteneo by victor buck services edition
 
 The repository owner approved a separately built co-branded edition for
 `vbs.guteneo.com`; [VBS_EDITION.md](VBS_EDITION.md) owns it. Inside that

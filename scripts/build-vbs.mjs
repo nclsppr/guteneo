@@ -1,6 +1,8 @@
-// "guteneo by victor buck services": the fictional, browser-only design
-// edition served at vbs.guteneo.com. Same fixtures and Worker as the public
-// design preview, with the VBS presentation edition. See docs/VBS_EDITION.md.
-import { buildDesignPreview } from "./build-preview.mjs";
+import { buildStaticSite } from "./build-preview.mjs";
 
-await buildDesignPreview("vbs");
+if (
+  process.argv.length > 3 ||
+  (process.argv[2] && process.argv[2] !== "--fixture")
+)
+  throw new Error("Usage: node scripts/build-vbs.mjs [--fixture]");
+await buildStaticSite(process.argv[2] === "--fixture" ? "vbs-fixture" : "vbs");

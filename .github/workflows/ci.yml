@@ -200,6 +200,16 @@ jobs:
       - run: npm run costs
       - name: Prefer official Ubuntu archives over the slow Azure mirror
         run: node scripts/ci/ubuntu-mirrors.mjs
+      - name: Qualify both VBS builds and the authenticated cross-origin browser journeys
+        run: |
+          npm run build:vbs
+          npm run build:vbs:fixture
+          npx wrangler deploy --config wrangler.vbs.jsonc --dry-run --outdir dist/vbs-worker
+          npx playwright install --with-deps chromium webkit
+          node scripts/ci/chromium-sandbox.mjs
+          mkdir -p dist/web
+          PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/ci/vbs/fixture.json npm run test:vbs
+          PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/ci/vbs/application.json npm run test:vbs:live
       - name: Run every offline narration test
         run: |
           if ! command -v ffmpeg >/dev/null; then
@@ -220,6 +230,7 @@ jobs:
             test-results/ci/environments/runtime-checks.json
             reports/cost-model.json
             test-results/ci/narration.log
+            test-results/ci/vbs/
           if-no-files-found: error
           retention-days: 14
 

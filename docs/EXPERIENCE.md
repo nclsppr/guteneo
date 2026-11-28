@@ -87,7 +87,7 @@ authority. Personal document access is independent of workspace membership.
 ## Session and origin contract
 
 `apps/api/src/experience-origin.ts` owns the exact-origin grant. An unset or
-invalid `EXPERIENCE_ORIGIN` leaves cross-origin access disabled. A hosted origin
+invalid `EXPERIENCE_ORIGIN` disables the Gare grant. The [VBS browser edition](VBS_EDITION.md) has a separately configured origin and return bridge. A hosted origin
 must be an HTTPS subdomain of the configured application host, with no path,
 credentials or custom port. The platform host is reserved. Local simulation
 allows only HTTP loopback origins with the same hostname and a separate port.

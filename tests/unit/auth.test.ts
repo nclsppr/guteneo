@@ -2045,6 +2045,50 @@ describe("identity and authentication boundaries", () => {
       ),
     ).rejects.toMatchObject({ code: "LOGIN_STATE_INVALID" });
   });
+  it("completes the VBS sign-in on the canonical callback and returns only navigation to the edition", async () => {
+    const edition = "http://localhost:8794";
+    const bridge =
+      "/auth/vbs?" +
+      new URLSearchParams({ path: "/#/app/my-documents?kind=personal" });
+    const query = new URLSearchParams({
+      context: "personal",
+      locale: "de",
+      returnTo: bridge,
+    });
+    const flow = await signedBetaLogin(
+      {},
+      {},
+      { path: `/auth/login?${query}` },
+    );
+    const configured = { ...flow.configured, VBS_ORIGIN: edition };
+    expect(flow.destination.searchParams.get("redirect_uri")).toBe(
+      `${origin}/auth/callback`,
+    );
+    expect(flow.destination.searchParams.get("code_challenge_method")).toBe(
+      "S256",
+    );
+    const completed = await handleAuthRoute(flow.callback, configured);
+    expect(completed?.status).toBe(302);
+    expect(completed?.headers.get("Location")).toBe(origin + bridge);
+    const cookie = completed!.headers
+      .getSetCookie()
+      .find((value) => value.startsWith("guteneo_session="));
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).not.toMatch(/Domain=/i);
+    const handedBack = await handleAuthRoute(request(bridge), configured);
+    expect(handedBack?.headers.get("Location")).toBe(
+      edition + "/#/app/my-documents?kind=personal",
+    );
+    expect(handedBack?.headers.has("Set-Cookie")).toBe(false);
+    const personal = await handlePersonalAccountRoute(
+      request("/api/personal/session", "GET", undefined, {
+        Cookie: cookie!.split(";")[0],
+        Origin: edition,
+      }),
+      configured,
+    );
+    expect(personal?.status).toBe(200);
+  });
   it("recovers a rejected signed callback using its browser-bound transaction rather than callback hints", async () => {
     const flow = await signedBetaLogin(
       { email_verified: false },

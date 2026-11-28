@@ -472,3 +472,11 @@ Open PDF checks with one Choose a PDF action in the price offer and no duplicate
 Open the static experience → sign in through the canonical application → return to a bounded internal Gare route → read current personal/workspace permissions → explicitly prepare an eligible fax or email → inspect the prepared record → use the bounded plain-text email review with explicit human attestations, or continue to named canonical specialist review, for exact content, recipient, options, price and human approval → return to tracking. Account/workspace replacement clears obsolete resources before the new authority appears.
 
 **Failure and recovery:** Unconfigured origins, missing CSRF, revoked membership, denied private reads and unavailable providers fail closed. No page entry approves or sends. Unknown writes require existing reconciliation; no inferred consent, automatic retry or claim of delivery. Synthetic browser proof is separate from production Auth0, CORS and provider evidence.
+
+## J59: Open the VBS edition and work in an existing Guteneo account
+
+**Actor:** Visitor, personal account owner or current workspace member · **Branch:** Production browser edition of the shared customer web applications. The independent local design fixture exercises fictional workspaces.
+
+Open the VBS homepage or a localized public page → choose an application → sign in at canonical Guteneo with Auth0 → return to the filtered VBS workspace route → use Correspondence, Studio, My documents or authorized Administration views → sign out of the canonical session.
+
+**Failure and recovery:** An absent origin grant, expired session, missing CSRF token, revoked membership or unavailable service prevents the protected operation. Sign in again or choose a permitted workspace. A page return never replays a write. The portal, account, pricing and provider sessions retain their own checks.

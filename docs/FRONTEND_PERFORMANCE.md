@@ -1325,8 +1325,7 @@ delayed-session evidence remains distinct from source review.
 
 ## Brand edition loading — 28 November 2026, local measurement
 
-The VBS edition's measured transfer, the canonical bundle's unchanged first
-load and the measurement environment are recorded in
-[VBS_EDITION.md](VBS_EDITION.md#qualification--28-november-2026-local-candidate).
-Its homepage title is static first content; the drawing traces after it, and the
-Montserrat font is preloaded with a metric-matched fallback.
+The [VBS qualification record](VBS_EDITION.md#qualification-record) identifies
+the commits and fixture builds used for the original transfer measurements.
+The homepage title renders as static first content. Montserrat is preloaded
+with a metric-matched fallback.
