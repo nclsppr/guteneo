@@ -1,0 +1,28 @@
+{
+  "owner": "Victor Buck Services S.A., a 100% subsidiary of the POST Luxembourg group",
+  "purpose": "Co-branding of the separately built guteneo by victor buck services edition (vbs.guteneo.com). Not a Guteneo brand asset and never served by the canonical guteneo.com build.",
+  "retrievedAt": "2026-11-28T12:06:00Z",
+  "retrievedBy": "Claude Code session, with the repository owner's explicit approval to download these two files",
+  "publicationCondition": "Victor Buck Services must approve the co-branding before any public deployment. Preserve these files byte for byte; never recolor, crop, redraw or hotlink them.",
+  "files": [
+    {
+      "path": "apps/web/editions/vbs/public/brand/vbs/victor-buck-services-logo-blue.svg",
+      "servedAt": "/brand/vbs/victor-buck-services-logo-blue.svg",
+      "source": "https://www.victorbuckservices.com/wp-content/themes/vbs/images/logo_vbs_blue.svg",
+      "sourceLastModified": "Tue, 20 Dec 2022 14:47:21 GMT",
+      "bytes": 18134,
+      "sha256": "a04aad6d89d1521d5342ab171a7636276386ed0480cb0b8f52239c5b281949ee",
+      "use": "Light surfaces"
+    },
+    {
+      "path": "apps/web/editions/vbs/public/brand/vbs/victor-buck-services-logo-white.svg",
+      "servedAt": "/brand/vbs/victor-buck-services-logo-white.svg",
+      "source": "https://www.victorbuckservices.com/wp-content/themes/vbs/images/logo_vbs_white.svg",
+      "sourceLastModified": "Tue, 20 Dec 2022 14:47:21 GMT",
+      "bytes": 18046,
+      "sha256": "c5cb4d4fdcc3126fc3edd3e14c045c96b7bc4600408acc66fb774f58092f3875",
+      "use": "Dark surfaces and the navy edition bands"
+    }
+  ],
+  "inspection": "Both files contain only svg, g, path, clipPath, defs and rect elements with one local clip-path reference; no script, event handler, external reference or embedded raster."
+}

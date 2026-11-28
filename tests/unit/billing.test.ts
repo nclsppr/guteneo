@@ -484,6 +484,59 @@ describe("organization billing without fabricated charges", () => {
       code: "IDEMPOTENCY_REQUIRED",
     });
   });
+  it("binds the portal return and retry key to the initiating edition", async () => {
+    await mapping();
+    const edition = "http://localhost:8794";
+    const configured = { ...env, VBS_ORIGIN: edition };
+    const login = await handleAuthRoute(
+      request(
+        "/api/dev/login",
+        "POST",
+        {},
+        JSON.stringify({ organization: "atelier" }),
+      ),
+      configured,
+    );
+    const { csrfToken } = (await login!.json()) as { csrfToken: string };
+    const headers = {
+      Cookie: login!.headers.get("Set-Cookie")!.split(";")[0],
+      "X-CSRF-Token": csrfToken,
+      "Idempotency-Key": "edition-portal-fixture",
+    };
+    const calls: { returnUrl: string | null; key: string | null }[] = [];
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+      const fields = new URLSearchParams(init!.body as string);
+      calls.push({
+        returnUrl: fields.get("return_url"),
+        key: new Headers(init!.headers).get("Idempotency-Key"),
+      });
+      return Response.json({
+        object: "billing_portal.session",
+        customer: fields.get("customer"),
+        livemode: false,
+        url: "https://billing.stripe.com/p/session/fixture",
+      });
+    });
+    for (const browser of [origin, edition, edition]) {
+      const response = await handleBillingRoute(
+        request(
+          "/api/billing/portal",
+          "POST",
+          { ...headers, Origin: browser },
+          "{}",
+        ),
+        configured,
+      );
+      expect(response?.status).toBe(200);
+    }
+    expect(calls.map((call) => call.returnUrl)).toEqual(
+      [origin, edition, edition].map(
+        (site) => site + "/#/app/administration/billing",
+      ),
+    );
+    expect(calls[1].key).not.toBe(calls[0].key);
+    expect(calls[2].key).toBe(calls[1].key);
+  });
   it.each(["unchanged", "session_revoked", "admin_demoted"] as const)(
     "rechecks browser and admin authority after Stripe responds: %s",
     async (change) => {

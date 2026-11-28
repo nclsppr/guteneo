@@ -1,3 +1,4 @@
+import { fetchService } from "./service-origin";
 import { APPLICATION_TIME_ZONE } from "./application-time";
 import {
   applicationDay,
@@ -90,13 +91,13 @@ export async function downloadExport(
   period: Period,
   signal?: AbortSignal,
 ) {
-  const response = await fetch(
+  const response = await fetchService(
     `/api${routeWith(`/administration/exports/${dataset}`, {
       format,
       locale: getLocale(),
       ...period,
     })}`,
-    { credentials: "same-origin", headers: { Accept: "*/*" }, signal },
+    { headers: { Accept: "*/*" }, signal },
   );
   signal?.throwIfAborted();
   if (!response.ok) {

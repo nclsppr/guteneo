@@ -1322,3 +1322,10 @@ identities notify only their own subscribers, while replacement identities mount
 their own scoped list. This preserves unsent state for the same identity. The
 initial entry read does not consume the focus coalescing window. Hosted
 delayed-session evidence remains distinct from source review.
+
+## Brand edition loading — 28 November 2026, local measurement
+
+The [VBS qualification record](VBS_EDITION.md#qualification-record) identifies
+the commits and fixture builds used for the original transfer measurements.
+The homepage title renders as static first content. Montserrat is preloaded
+with a metric-matched fallback.

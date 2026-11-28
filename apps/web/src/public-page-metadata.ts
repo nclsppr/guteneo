@@ -1,3 +1,7 @@
+import {
+  editorialImage,
+  editorialSocialImage,
+} from "./editorial/illustrations";
 import { getInformationPages } from "./information-page";
 import { getArticles, articlePath } from "./editorial/articles";
 import { getAssistant } from "./assistant-catalog";
@@ -155,7 +159,7 @@ export function getPublicPageMetadata(pathname: string) {
       description:
         "From Gutenberg to fax and email, including Luxembourg workshops: two sourced and illustrated stories about printing history.",
       canonical: origin + pathname,
-      image: "/editorial/gutenberg-to-digital.webp",
+      image: editorialSocialImage(editorialImage("gutenberg-to-digital")),
       imageWidth: 1536,
       imageHeight: 1024,
       imageType: "image/webp",
@@ -192,7 +196,7 @@ export function getPublicPageMetadata(pathname: string) {
     title: `${article.title} | Guteneo`,
     description: article.description,
     canonical: origin + pathname,
-    image: article.hero.src,
+    image: editorialSocialImage(article.hero.src),
     imageWidth: article.hero.width,
     imageHeight: article.hero.height,
     imageType: "image/webp",
@@ -205,7 +209,7 @@ export function getPublicPageMetadata(pathname: string) {
         description: article.description,
         url: origin + pathname,
         mainEntityOfPage: origin + pathname,
-        image: origin + article.hero.src,
+        image: new URL(editorialSocialImage(article.hero.src), origin).href,
         datePublished: article.published,
         dateModified: article.published,
         inLanguage: "fr",

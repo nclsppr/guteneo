@@ -65,7 +65,7 @@ export function publicPageDocument(
   const root = /<div\s+id=["']root["']\s*>\s*<\/div>/;
   if (!root.test(template)) throw new Error("Built HTML has no empty root.");
   const imageDetails =
-    locale && page.image
+    (locale || page.editionSocialImage) && page.image
       ? {
           src: page.image,
           width: page.imageWidth,
@@ -153,10 +153,12 @@ export function publicPageDocument(
       /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
       "",
     );
+  // A brand edition build marks its template; keep that presentation marker.
+  const edition = /<html\b[^>]*\sdata-edition="([a-z]+)"/i.exec(template)?.[1];
   return html
     .replace(
       /<html\b[^>]*>/i,
-      `<html lang="${locale ?? "fr"}" data-public-locale="${locale ?? "fr"}" data-public-path="${pathname}">`,
+      `<html lang="${locale ?? "fr"}"${edition ? ` data-edition="${edition}"` : ""} data-public-locale="${locale ?? "fr"}" data-public-path="${pathname}">`,
     )
     .replace(
       root,

@@ -17,6 +17,7 @@ import {
   handleExperienceReturn,
   isExperienceOrigin,
   isExperienceReturn,
+  vbsOrigin,
 } from "../../apps/api/src/experience-origin";
 import type { Env } from "../../apps/api/src/env";
 import { migratedD1 } from "../helpers/migrated-d1";
@@ -259,6 +260,140 @@ describe("experience sign-in bridge", () => {
   });
 });
 
+describe("VBS browser edition", () => {
+  const edition = "https://vbs.guteneo.com";
+  const both = { ...hosted, VBS_ORIGIN: edition };
+  const local = {
+    ENVIRONMENT: "local",
+    APP_ORIGIN: application,
+    VBS_ORIGIN: "http://localhost:8794",
+  };
+  const bridge = (path: string) => `/auth/vbs?${new URLSearchParams({ path })}`;
+
+  it("requires its exact hosted configuration, independently of Gare", () => {
+    expect(vbsOrigin(hosted)).toBeNull();
+    expect(vbsOrigin(both)).toBe(edition);
+    expect(vbsOrigin({ ...both, EXPERIENCE_ORIGIN: undefined })).toBe(edition);
+    for (const value of [
+      hosted.EXPERIENCE_ORIGIN,
+      "https://belvedere.guteneo.com",
+      "https://vbs.example.org",
+      edition + "/",
+      "http://localhost:8794",
+    ]) {
+      expect(vbsOrigin({ ...both, VBS_ORIGIN: value })).toBeNull();
+    }
+    expect(
+      vbsOrigin({ ...both, APP_ORIGIN: "https://belvedere.guteneo.com" }),
+    ).toBeNull();
+    expect(vbsOrigin(local)).toBe(local.VBS_ORIGIN);
+    expect(
+      vbsOrigin({ ...local, VBS_ORIGIN: "http://127.0.0.1:8794" }),
+    ).toBeNull();
+    expect(vbsOrigin({ ...local, VBS_ORIGIN: "http://localhost:9876" })).toBe(
+      "http://localhost:9876",
+    );
+  });
+
+  it("limits the grant to credentialed browser API requests on the application", () => {
+    const req = (path: string, origin = hosted.APP_ORIGIN) =>
+      new Request(origin + path, {
+        method: "OPTIONS",
+        headers: { Origin: edition, "Access-Control-Request-Method": "PATCH" },
+      });
+    const read = req("/api/personal/session");
+    expect(experienceCors(read, hosted)).toBeNull();
+    const response = experienceCors(read, both)?.preflight;
+    expect(response?.status).toBe(204);
+    expect(response?.headers.get("Access-Control-Allow-Origin")).toBe(edition);
+    expect(response?.headers.get("Access-Control-Allow-Credentials")).toBe(
+      "true",
+    );
+    expect(
+      response?.headers.get("Access-Control-Allow-Headers")?.toLowerCase(),
+    ).not.toContain("authorization");
+    for (const path of [
+      "/auth/invitation",
+      "/auth/vbs",
+      "/mcp",
+      "/api/dev/mcp-token",
+      "/api/document-uploads/fixture/content",
+      "/media/fixture",
+      "/share/fixture",
+    ]) {
+      expect(experienceCors(req(path), both)).toBeNull();
+    }
+    expect(
+      experienceCors(
+        req("/api/session", "https://belvedere.guteneo.com"),
+        both,
+      ),
+    ).toBeNull();
+  });
+
+  it("returns workshop and personal logins to a bounded workspace hash", async () => {
+    const fromBridge = (path: string, env = both) =>
+      handleAuthRoute(
+        new Request(hosted.APP_ORIGIN + bridge(path)),
+        env as Env,
+      );
+    for (const [path, expected] of [
+      [
+        "/#/app/prepare?entry=direct&channel=email",
+        "/#/app/prepare?entry=direct&channel=email",
+      ],
+      [
+        "/#/app/my-documents?kind=personal&private=fixture",
+        "/#/app/my-documents?kind=personal",
+      ],
+      ["/#/app/account?extra=private", "/#/app/account"],
+      ["/#/app/administration/audit", "/#/app/administration/audit"],
+      ["/terms/", "/#/app"],
+      ["https://example.org", "/#/app"],
+      ["/#/account", "/#/app"],
+    ]) {
+      const response = await fromBridge(path);
+      expect(response?.status).toBe(302);
+      expect(response?.headers.get("Location")).toBe(edition + expected);
+      expect(response?.headers.get("Cache-Control")).toBe("no-store");
+      expect(response?.headers.get("Referrer-Policy")).toBe("no-referrer");
+      expect(response?.headers.has("Set-Cookie")).toBe(false);
+    }
+    expect(
+      await handleAuthRoute(
+        new Request(hosted.APP_ORIGIN + bridge("/#/app")),
+        hosted as Env,
+      ),
+    ).toBeNull();
+    expect(
+      await handleAuthRoute(
+        new Request("https://belvedere.guteneo.com" + bridge("/#/app")),
+        both as Env,
+      ),
+    ).toBeNull();
+    expect(
+      await handleAuthRoute(
+        new Request(hosted.APP_ORIGIN + bridge("/#/app"), { method: "POST" }),
+        both as Env,
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps failure recovery on the validated initiating edition only", () => {
+    const path = bridge("/#/app/my-documents?kind=personal");
+    const query = new URLSearchParams({ locale: "fr", returnTo: path });
+    const start = new Request(`${hosted.APP_ORIGIN}/auth/login?${query}`);
+    expect(authFailureRedirect(start, both, "LOGIN_UNAVAILABLE")).toBe(
+      edition +
+        "/?auth=LOGIN_UNAVAILABLE&lang=fr#/app/my-documents?kind=personal",
+    );
+    const callback = new Request(`${hosted.APP_ORIGIN}/auth/callback?${query}`);
+    expect(
+      new URL(authFailureRedirect(callback, both, "LOGIN_UNAVAILABLE")).origin,
+    ).toBe(hosted.APP_ORIGIN);
+  });
+});
+
 describe("experience requests through the real session gates", () => {
   let fixture: Awaited<ReturnType<typeof migratedD1>>;
   let env: Env;
@@ -324,6 +459,67 @@ describe("experience requests through the real session gates", () => {
     expect(anonymous.status).toBe(401);
     expect(anonymous.headers.get("Access-Control-Allow-Origin")).toBe(
       experience,
+    );
+  });
+
+  it("keeps session, tenant, CSRF and logout checks for VBS requests", async () => {
+    const edition = "http://localhost:8794";
+    const configured = { ...env, VBS_ORIGIN: edition };
+    const login = await createSession(
+      configured,
+      (await memberships(configured, "user_atelier"))[0],
+      false,
+      true,
+      false,
+    );
+    const headers = { Origin: edition, Cookie: login.cookie.split(";")[0] };
+    const session = await send("/api/session", { headers }, configured);
+    expect(await session.json()).toMatchObject({
+      organization: { id: "org_atelier" },
+    });
+    expect(session.headers.get("Access-Control-Allow-Origin")).toBe(edition);
+    const personalSession = await send(
+      "/api/personal/session",
+      { headers },
+      configured,
+    );
+    expect(personalSession.status).toBe(200);
+    expect(personalSession.headers.get("Access-Control-Allow-Origin")).toBe(
+      edition,
+    );
+    const missingCsrf = await send(
+      "/api/logout",
+      { method: "POST", headers },
+      configured,
+    );
+    expect(missingCsrf.status).toBe(403);
+    const writeHeaders = {
+      ...headers,
+      "X-CSRF-Token": login.session.csrfToken,
+      "Content-Type": "application/json",
+    };
+    const inaccessible = await send(
+      "/api/account/workspace",
+      {
+        method: "POST",
+        headers: writeHeaders,
+        body: JSON.stringify({ organizationId: "org_studio" }),
+      },
+      configured,
+    );
+    expect(inaccessible.status).toBe(403);
+    expect(await inaccessible.json()).toMatchObject({
+      error: { code: "MEMBERSHIP_REQUIRED" },
+    });
+    const logout = await send(
+      "/api/logout",
+      { method: "POST", headers: writeHeaders },
+      configured,
+    );
+    expect(await logout.json()).toEqual({ signedOut: true });
+    expect(logout.headers.get("Set-Cookie")).not.toMatch(/domain=/i);
+    expect((await send("/api/session", { headers }, configured)).status).toBe(
+      401,
     );
   });
 

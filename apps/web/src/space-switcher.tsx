@@ -1,3 +1,4 @@
+import { serviceHref } from "./service-origin";
 import { isAdvancedLocalPreview, useLocalBelvedereHref } from "./local-preview";
 import {
   CaretDown,
@@ -18,6 +19,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { getSessionAuthorityKey, subscribeSessionAuthority } from "./api";
+import { Glyph, type GlyphName } from "./guteneo-icons";
 import {
   clientNavigationRevision,
   subscribeClientNavigation,
@@ -117,36 +119,43 @@ function usePanel() {
 const applications: {
   id: ApplicationSpace | "belvedere";
   Icon: Icon;
+  /** Duotone glyph of the guteneo by victor buck services edition. */
+  glyph: GlyphName;
   name: () => string;
   needsWorkspace: boolean;
 }[] = [
   {
     id: "studio",
     Icon: PenNib,
+    glyph: "nib",
     name: () => msgIn("application", "Studio"),
     needsWorkspace: true,
   },
   {
     id: "workshop",
     Icon: EnvelopeSimple,
+    glyph: "correspondence",
     name: () => msgIn("application", "Correspondence"),
     needsWorkspace: true,
   },
   {
     id: "personal",
     Icon: Files,
+    glyph: "myDocuments",
     name: () => msg("My documents"),
     needsWorkspace: false,
   },
   {
     id: "administration",
     Icon: SlidersHorizontal,
+    glyph: "administration",
     name: () => msgIn("application", "Administration"),
     needsWorkspace: true,
   },
   {
     id: "belvedere",
     Icon: ShieldCheck,
+    glyph: "belvedere",
     name: () => "Belvédère",
     needsWorkspace: false,
   },
@@ -178,7 +187,11 @@ export function ApplicationSwitcher({
   const label = (
     <>
       <span className="space-switcher-mark" aria-hidden="true">
-        <current.Icon size={18} />
+        {__VBS_EDITION__ ? (
+          <Glyph name={current.glyph} size={18} />
+        ) : (
+          <current.Icon size={18} />
+        )}
       </span>
       <span className="space-switcher-label">
         <strong>{current.name()}</strong>
@@ -229,7 +242,7 @@ export function ApplicationSwitcher({
                     item.id === "belvedere"
                       ? isAdvancedLocalPreview
                         ? localBelvedereHref
-                        : "/belvedere"
+                        : serviceHref("/belvedere")
                       : `${application === "belvedere" ? "/" : ""}#${item.needsWorkspace && !hasWorkspace ? workspaceBridgeRoute(spaceHome[item.id]) : spaceHome[item.id]}`
                   }
                   target={
@@ -245,7 +258,11 @@ export function ApplicationSwitcher({
                   aria-current={item.id === application ? "true" : undefined}
                   onClick={panel.close}
                 >
-                  <item.Icon size={18} aria-hidden="true" />
+                  {__VBS_EDITION__ ? (
+                    <Glyph name={item.glyph} size={18} />
+                  ) : (
+                    <item.Icon size={18} aria-hidden="true" />
+                  )}
                   {item.name()}
                   {item.id === application && (
                     <Check size={16} aria-hidden="true" />

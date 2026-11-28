@@ -24,6 +24,16 @@ run browsers and recheck the bytes. Parallel jobs need isolated checkouts/output
 trees. An HTTP 500 from a tree being rebuilt is failed qualification, not evidence
 that a different artifact passed; preserve it and rerun with exclusive ownership.
 
+## VBS edition browser verification
+
+The edition has two separate build outputs. Visual and locale tests exercise
+`dist/vbs-fixture` through the browser-only preview Worker. The connected client
+tests exercise account entry, credentials and return navigation through a
+loopback backend and the production VBS bundle with intercepted service requests.
+Preserve each suite's browser report with its actual inputs. The canonical
+application's release manifest and preview test results do not qualify the
+connected VBS bundle. See the [edition commands and release sequence](VBS_EDITION.md#build-qualify-and-publish).
+
 ## Validate once and qualify an identical main merge
 
 `scripts/ci/validation-proof.mjs` owns this optimization. A full run has 24 jobs:

@@ -82,6 +82,7 @@ export async function verifyRelease(
     "assetsSha256",
     "mode",
     "publicPreview",
+    "edition",
     "liveSendsEnabled",
   ])
     if (remote[field] !== local[field])

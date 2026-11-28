@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { tsImport } from "tsx/esm/api";
 import belvedereCatalog from "../apps/web/src/locales/messages-belvedere.json" with { type: "json" };
+import vbsEditionCatalog from "../apps/web/src/locales/messages-vbs-edition.json" with { type: "json" };
 
 const root = new URL("../", import.meta.url);
 const [
@@ -26,6 +27,24 @@ const [
 ]);
 const locales = ["fr", "en", "de", "lb"];
 const belvedereEnglish = englishMessages(belvedereCatalog);
+// Brand-edition copy ships only in that edition's bundle (docs/VBS_EDITION.md).
+// It may add strings but never redefine one: reuse the ordinary translation.
+const vbsEditionEnglish = englishMessages(vbsEditionCatalog);
+{
+  const ordinary = getMessageCatalogs(true);
+  const redefined = Object.entries(vbsEditionCatalog).filter(
+    ([french, [english]]) =>
+      Object.hasOwn(ordinary.english, english) ||
+      Object.hasOwn(ordinary.messages, english) ||
+      Object.hasOwn(ordinary.messages, french),
+  );
+  if (redefined.length) {
+    console.error(
+      `messages-vbs-edition.json redefines ordinary copy: ${redefined.map(([, [english]]) => english).join(" | ")}`,
+    );
+    process.exit(1);
+  }
+}
 const output = new URL("apps/web/src/locales/runtime/", root);
 await fs.mkdir(output, { recursive: true });
 function compile(locale, includeLocalPreview) {
@@ -97,6 +116,20 @@ for (const [index, locale] of locales.entries()) {
       "Supplier costs, Cloudflare invoices and complete receipts are unavailable.",
     ].map((key) => [key, belvedereEnglish[key][0]]),
   );
+  const vbsEditionMessages = Object.fromEntries(
+    Object.keys(vbsEditionEnglish)
+      .map((key) => [
+        key,
+        translateMessage(
+          key,
+          locale,
+          vbsEditionEnglish,
+          vbsEditionCatalog,
+          [],
+        ),
+      ])
+      .filter(([key, value]) => key !== value),
+  );
   for (const [name, value] of [
     [
       `${locale}.json`,
@@ -109,6 +142,7 @@ for (const [index, locale] of locales.entries()) {
     ],
     [`development-${locale}.json`, overrides],
     [`belvedere-${locale}.json`, { messages: belvedereMessages, sourceFrench }],
+    [`edition-vbs-${locale}.json`, vbsEditionMessages],
   ]) {
     const file = new URL(name, output);
     const content = `${JSON.stringify(value, null, 2)}\n`;

@@ -284,6 +284,7 @@ export function Overview({ session }: { session: Session }) {
       <div className="dashboard-editorial-heading">
         <PageHeading
           title={t.nav.overview}
+          sketch="dispatch"
           action={
             permissions.prepareDispatches && (
               <a

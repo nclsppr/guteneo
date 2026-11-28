@@ -104,6 +104,11 @@ a translated documentation catalog.
 
 ## Content and controls
 
+The [VBS edition](VBS_EDITION.md) keeps this appearance contract. Its edition
+stylesheet defines each token for both resolved themes with `light-dark()`,
+follows the same `data-theme` and system fallback, and declares the navy
+`theme-color` `#003595` in its own HTML shell only.
+
 Themes use shared surface, text, border, focus, warning, success and error tokens.
 Controls, placeholders, select options, dialogs, selection, caret and scrollbars
 must remain readable in both palettes. Use the shared tokens instead of freezing

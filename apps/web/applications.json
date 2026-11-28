@@ -12,7 +12,9 @@
     "styles-operations.css",
     "styles-responsive.css",
     "styles-public.css",
-    "styles-adaptations.css"
+    "styles-adaptations.css",
+    "edition-guteneo.css",
+    "edition-vbs.css"
   ],
   "shellSelectors": [
     "sidebar",
@@ -48,6 +50,11 @@
         "theme-select.tsx",
         "appearance-preferences.tsx",
         "brand.tsx",
+        "edition-guteneo.css",
+        "edition-vbs.css",
+        "guteneo-icons.tsx",
+        "blueprint-sketches.tsx",
+        "vbs-brand.tsx",
         "components.tsx",
         "client-write-recovery.ts",
         "data-table.tsx",
@@ -79,6 +86,7 @@
         "workspace-route-boundary.tsx",
         "workspace-entry.ts",
         "auth-navigation.ts",
+        "service-origin.ts",
         "language-select.tsx",
         "language-select.css",
         "legal-links.tsx",
@@ -174,6 +182,8 @@
         "email-preferences.tsx",
         "login-page.tsx",
         "login-page.css",
+        "vbs-public.tsx",
+        "vbs-homepage.tsx",
         "editorial/**"
       ]
     }

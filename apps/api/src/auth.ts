@@ -10,7 +10,11 @@ import {
   defaultDashboardAppearance,
   type DashboardAppearance,
 } from "../../../packages/contracts/src/dashboard-appearance";
-import { isDispatchGroup } from "../../../packages/contracts/src/dispatch-groups";
+import {
+  applicationRecoveryHash,
+  safeReturnPath,
+} from "../../../packages/contracts/src/browser-return";
+export { safeReturnPath } from "../../../packages/contracts/src/browser-return";
 import { acceptWorkspaceInvitation, getInvitationPreview } from "./invitations";
 import { isWorkspaceInvitationToken } from "../../../packages/contracts/src/workspace-invitation-token";
 import {
@@ -31,7 +35,8 @@ import {
 import {
   experienceFailureRedirect,
   handleExperienceReturn,
-  isExperienceOrigin,
+  isApplicationFrontendRequest,
+  vbsOrigin,
 } from "./experience-origin";
 
 export const MCP_SCOPES = [
@@ -56,6 +61,8 @@ export interface AuthEnv {
   APP_ORIGIN: string;
   /** Exact origin of the separately hosted experience; unset keeps it off. */
   EXPERIENCE_ORIGIN?: string;
+  /** Exact origin of the VBS browser edition; independent of the Gare grant. */
+  VBS_ORIGIN?: string;
   /** Disabled unless an exact connection/revision has a bounded diagnostic window. */
   MCP_UI_PROBE?: string;
   /** Default-off original-file App; bounded qualification or authorized rollout. */
@@ -203,27 +210,13 @@ export function requireSameOrigin(request: Request, env: AuthEnv): void {
     throw new AuthError("ORIGIN_REJECTED", "Request origin rejected.", 403);
 }
 /**
- * Session-authenticated writes accept the application itself and the one
- * configured experience origin. Both are first-party browser front-ends on
- * the same site; the CSRF token and membership checks are unchanged.
+ * Session-authenticated writes accept the application itself and its configured
+ * same-site browser front-ends; the CSRF token and membership checks are unchanged.
  */
 export function requireBrowserOrigin(request: Request, env: AuthEnv): void {
   const origin = request.headers.get("Origin");
-  if (origin !== env.APP_ORIGIN && !isExperienceOrigin(origin, env))
+  if (origin !== env.APP_ORIGIN && !isApplicationFrontendRequest(request, env))
     throw new AuthError("ORIGIN_REJECTED", "Request origin rejected.", 403);
-}
-export function safeReturnPath(value: string | null): string {
-  if (
-    !value ||
-    !value.startsWith("/") ||
-    value.startsWith("//") ||
-    /[\\\u0000-\u0020]/.test(value)
-  )
-    return "/#/app";
-  const parsed = new URL(value, "https://guteneo.invalid");
-  return parsed.origin === "https://guteneo.invalid"
-    ? `${parsed.pathname}${parsed.search}${parsed.hash}`
-    : "/#/app";
 }
 interface LoginFailureContext {
   returnTo: string;
@@ -242,44 +235,28 @@ function requestedLoginLocale(request: Request): SupportedLocale {
   );
 }
 
-function recoveryHash(returnTo: string): string {
-  const destination = new URL(
-    safeReturnPath(returnTo),
-    "https://guteneo.invalid",
-  );
-  // A fragment is navigation data, not an arbitrary URL to parse. Reject it
-  // before URL construction so malformed hosts cannot break error recovery.
-  if (destination.hash && !/^#\/app(?:[/?]|$)/.test(destination.hash))
-    return "#/app";
-  const route = destination.hash
-    ? new URL(destination.hash.slice(1), "https://guteneo.invalid")
-    : destination;
-  if (
-    route.pathname.length > 512 ||
-    !/^\/app(?:\/[A-Za-z0-9_-]+)*\/?$/.test(route.pathname)
-  )
-    return "#/app";
-  // Keep explicit navigation choices, never arbitrary query data or capability
-  // tokens. These references still require current authenticated membership.
-  const query = new URLSearchParams();
-  for (const [key, value] of route.searchParams) {
-    if (
-      (key === "entry" && value === "direct") ||
-      (key === "channel" && ["fax", "email", "postal"].includes(value)) ||
-      (key === "group" && isDispatchGroup(value)) ||
-      (key === "new" && value === "blank") ||
-      (["document", "connection"].includes(key) &&
-        /^[A-Za-z0-9_-]{1,120}$/.test(value))
-    )
-      query.set(key, value);
-  }
-  return `#${route.pathname}${query.size ? `?${query}` : ""}`;
+/** Only a workspace hash and its permitted navigation parameters cross login. */
+function vbsReturnDestination(
+  bridge: URL,
+  env: Pick<AuthEnv, "APP_ORIGIN" | "ENVIRONMENT" | "VBS_ORIGIN">,
+): URL | null {
+  if (bridge.origin !== env.APP_ORIGIN || bridge.pathname !== "/auth/vbs")
+    return null;
+  const origin = vbsOrigin(env);
+  if (!origin) return null;
+  const path = bridge.searchParams.get("path");
+  const destination = new URL("/", origin);
+  destination.hash =
+    path && path.length <= 2048 && path.startsWith("/#/app")
+      ? applicationRecoveryHash(path)
+      : "#/app";
+  return destination;
 }
 
 export function authFailureRedirect(
   request: Request,
   env: Pick<AuthEnv, "APP_ORIGIN"> &
-    Partial<Pick<AuthEnv, "ENVIRONMENT" | "EXPERIENCE_ORIGIN">>,
+    Partial<Pick<AuthEnv, "ENVIRONMENT" | "EXPERIENCE_ORIGIN" | "VBS_ORIGIN">>,
   code: string,
   error?: unknown,
 ): string {
@@ -311,10 +288,16 @@ export function authFailureRedirect(
       )
     : null;
   if (experience) return experience;
-  const destination = new URL("/", env.APP_ORIGIN);
+  const edition = env.ENVIRONMENT
+    ? vbsReturnDestination(new URL(returnTo, env.APP_ORIGIN), {
+        ...env,
+        ENVIRONMENT: env.ENVIRONMENT,
+      })
+    : null;
+  const destination = edition ?? new URL("/", env.APP_ORIGIN);
   destination.searchParams.set("auth", code);
   destination.searchParams.set("lang", locale);
-  destination.hash = recoveryHash(returnTo);
+  if (!edition) destination.hash = applicationRecoveryHash(returnTo);
   return destination.href;
 }
 function cookieName(
@@ -1454,6 +1437,18 @@ async function handleAuthRouteOperation(
   failureContext: { validated?: LoginFailureContext },
 ): Promise<Response | null> {
   const url = new URL(request.url);
+  if (request.method === "GET" || request.method === "HEAD") {
+    const destination = vbsReturnDestination(url, env);
+    if (destination)
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: destination.href,
+          "Cache-Control": "no-store",
+          "Referrer-Policy": "no-referrer",
+        },
+      });
+  }
   const experienceReturn = handleExperienceReturn(request, env);
   if (experienceReturn) return experienceReturn;
   if (
@@ -1869,10 +1864,10 @@ async function handleAuthRouteOperation(
         identitySubject: claims.sub,
         development: false,
       });
-      return redirect(new URL(transaction.return_to, env.APP_ORIGIN).href, [
-        cookie(env, "login", "", 0),
-        personal.cookie,
-      ]);
+      return redirect(
+        new URL(safeReturnPath(transaction.return_to), env.APP_ORIGIN).href,
+        [cookie(env, "login", "", 0), personal.cookie],
+      );
     }
     const member = invitedOrganizationId
       ? memberRows.find(
@@ -1929,7 +1924,9 @@ async function handleAuthRouteOperation(
     await observeBrowserSession(env, request, session.session);
     return redirect(
       new URL(
-        invitedOrganizationId ? "/#/app" : transaction.return_to,
+        invitedOrganizationId
+          ? "/#/app"
+          : safeReturnPath(transaction.return_to),
         env.APP_ORIGIN,
       ).href,
       [cookie(env, "login", "", 0), session.cookie],

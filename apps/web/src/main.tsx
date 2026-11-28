@@ -1,3 +1,5 @@
+import { usesVbsService } from "./service-origin";
+import { requestedPublicLocale } from "../../../packages/contracts/src/public-locales";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./fonts.css";
@@ -38,24 +40,39 @@ import "./protected-document.css";
 import "./dashboard-v2.css";
 import "./landing-example.css";
 import "./public-site-pages.css";
+// Empty for guteneo.com; the separately built edition's tokens and type.
+import "virtual:guteneo-edition.css";
 
 initializeTheme();
 installInputModality();
 registerPublicPageMetadata(getPublicPageMetadata);
 
-// Crawlable entry links hand off to the existing browser router before rendering.
+// The live edition also serves direct links to individual workspace pages.
+const directVbsEntry =
+  usesVbsService && /^\/app(?:\/|$)/.test(window.location.pathname);
 if (
+  directVbsEntry ||
   window.location.pathname === "/app" ||
   window.location.pathname === "/app/prepare" ||
   window.location.pathname === "/app/plan" ||
   window.location.pathname === "/app/pdf-checks"
 ) {
   const entry = new URL(window.location.href);
-  entry.hash =
-    entry.pathname +
-    (entry.searchParams.get("entry") === "direct" ? "?entry=direct" : "");
+  if (directVbsEntry) {
+    const locale = requestedPublicLocale(entry.searchParams);
+    entry.searchParams.delete("lang");
+    // Keep route filters in the app's fragment. Only the shared, bounded
+    // navigation parameters later cross the canonical sign-in handoff.
+    entry.hash = entry.pathname.replace(/\/$/, "") + entry.search;
+    entry.search = "";
+    if (locale) entry.searchParams.set("lang", locale);
+  } else {
+    entry.hash =
+      entry.pathname +
+      (entry.searchParams.get("entry") === "direct" ? "?entry=direct" : "");
+    entry.searchParams.delete("entry");
+  }
   entry.pathname = "/";
-  entry.searchParams.delete("entry");
   window.history.replaceState(window.history.state, "", entry);
 }
 

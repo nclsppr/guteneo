@@ -491,7 +491,13 @@ evidence remain distinct.
 
 ## Current production origin contract
 
-The application has one production origin: `https://guteneo.com`. Its Cloudflare
+The [VBS edition](VBS_EDITION.md#architecture) is a separate frontend for the
+four customer applications. Its assets Worker serves the site. Sign-in, browser
+sessions, role checks and provider authority belong to the canonical application
+Worker. An exact configured origin lets the browser read the canonical API and
+make CSRF-protected writes. Gare has an independent grant and return bridge.
+
+The customer API and its Auth0 callback use `https://guteneo.com`. Their Cloudflare
 Worker disables both `workers.dev` access and version preview URLs. The former
 `https://guteneo-app.nclsppr.workers.dev` address is closed, not a fallback. The
 separate fictional browser-only design preview is outside this change and keeps

@@ -15,6 +15,7 @@ import {
 import { msg } from "./messages";
 import { t } from "./locale";
 import { isPublicNavigationManaged } from "./public-navigation";
+import { VbsPageSketch } from "./vbs-public";
 
 import {
   getPublicSitePageMetadata,
@@ -65,6 +66,7 @@ export function PublicSitePage({ path }: { path: PublicSitePath }) {
       <main id="public-detail-main" tabIndex={-1}>
         <header className="public-detail-heading">
           <h1>{metadata.label}</h1>
+          {__VBS_EDITION__ && <VbsPageSketch path={path} />}
         </header>
         {path === "/pricing/" && <WelcomePricing pdfChecks={availability} />}
         {path === "/getting-started/" && <Installation />}

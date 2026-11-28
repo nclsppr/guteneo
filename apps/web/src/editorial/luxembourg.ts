@@ -1,3 +1,4 @@
+import { editorialImage } from "./illustrations";
 import { msg } from "../messages";
 import type { EditorialArticle } from "./types";
 
@@ -14,7 +15,7 @@ export function getLuxembourgArticle(): EditorialArticle {
     published: "2026-09-17",
     readingMinutes: 6,
     hero: {
-      src: "/editorial/luxembourg-printing.webp",
+      src: editorialImage("luxembourg-printing"),
       width: 1536,
       height: 1024,
       alt: msg(

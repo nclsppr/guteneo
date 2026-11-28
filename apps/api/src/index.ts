@@ -1529,7 +1529,7 @@ const simulation: ProviderHook = {
     };
   },
 };
-/** Only the configured experience origin receives a cross-origin grant, and
+/** Only explicitly configured browser front-ends receive a cross-origin grant, and
  * only on `/api`; every other request and response is left untouched. */
 async function fetchApplication(
   request: Request,

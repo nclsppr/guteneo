@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "pluginVersion": "1.3.2",
-  "mcpSourceSha256": "91fa7c84882891cd1e4d5b6b86d02dd7a9648c9c536108027b0ca249f90bb6a6",
-  "packageSha256": "4c645beef5b9dc2797962ffd33ca1a65517d25e88a9f06f00819952b2ceba89a",
+  "pluginVersion": "1.4.0",
+  "mcpSourceSha256": "70183535a6613de30cc5bc0fa6b16c5d2902544b6d0e40f76885d37c314d62a9",
+  "packageSha256": "3140b8194a8de8ea0eb7ef06f760d9bd931f2f6a766c497c466e9930bb64428d",
   "sources": {
-    "apps/api/src/auth.ts": "638fdcca948ce6297c5618188b82d8f187d46981ed3cbca7921286df60a568e5",
+    "apps/api/src/auth.ts": "b934440a11920402dee0c90a02698b621132337f9824812fe26fd789b5ecb21f",
     "apps/api/src/connection-observations.ts": "40278b9fab339e05949a04c2d2718348236e9362e944f95a4d2a3466c186fa24",
     "apps/api/src/dispatch-schedules.ts": "0403552a84668461c9ffa67eae9d8f37e2de59b2dbce213398f37c4c4991e87d",
     "apps/api/src/document-upload.ts": "d143613e95cc5323e99cd78e24ba040cbd7e43c31fc02a57fe2d6e6edf1db6b1",

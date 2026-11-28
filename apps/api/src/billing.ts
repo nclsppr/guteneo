@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { vbsOrigin } from "./experience-origin";
 import { DomainError } from "../../../packages/domain/src/index";
 import { readWelcomeCredit } from "../../../packages/domain/src/welcome-credit";
 import {
@@ -338,7 +339,11 @@ export class BillingService {
     return { customerLinked: true, mode: this.env.STRIPE_MODE };
   }
 
-  async portal(actor: AuthContext, idempotencyKey: string | null) {
+  async portal(
+    actor: AuthContext,
+    idempotencyKey: string | null,
+    browserOrigin: string | null = null,
+  ) {
     await requireAdmin(this.env, actor);
     const live = requireConfiguration(this.env);
     if (!idempotencyKey || !/^[A-Za-z0-9_-]{8,128}$/.test(idempotencyKey))
@@ -353,9 +358,12 @@ export class BillingService {
         "Connect this workspace to Stripe first.",
         409,
       );
+    const editionOrigin = vbsOrigin(this.env);
+    const edition = editionOrigin !== null && browserOrigin === editionOrigin;
+    const returnOrigin = edition ? editionOrigin : this.env.APP_ORIGIN;
     const fields = new URLSearchParams({
       customer: mapping.customer_id,
-      return_url: `${this.env.APP_ORIGIN}/#/app/administration/billing`,
+      return_url: `${returnOrigin}/#/app/administration/billing`,
       locale: "fr",
     });
     if (this.env.STRIPE_PORTAL_CONFIGURATION_ID)
@@ -372,7 +380,7 @@ export class BillingService {
           this.env,
           "billing_portal/sessions",
           fields,
-          `guteneo-portal-${await hashSecret(`${actor.organizationId}:${actor.userId}:${live}:${idempotencyKey}`)}`,
+          `guteneo-portal-${await hashSecret(`${actor.organizationId}:${actor.userId}:${live}:${idempotencyKey}${edition ? ":vbs" : ""}`)}`,
         ),
       );
     if (
@@ -474,6 +482,7 @@ export async function handleBillingRoute(
     const portal = await service.portal(
       session.context,
       request.headers.get("Idempotency-Key"),
+      request.headers.get("Origin"),
     );
     // A portal URL grants billing access. Revocation while Stripe responds
     // must take effect before that bearer capability leaves this server.

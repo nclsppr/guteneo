@@ -68,7 +68,10 @@ before building and again immediately before deployment; it accepts lightweight
 or annotated tags only when their resolved commit is the checked clean main.
 Missing, stale, malformed or unreachable tags, mismatched note versions and a
 different manifest version stop publication. Local cached tags cannot satisfy it.
-The preview application retains its separate contract.
+The VBS production frontend uses the same version anchor and publishes on its
+own Worker after the canonical API grant. Its [release contract](VBS_EDITION.md#build-qualify-and-publish)
+covers local fixture and connected client qualification. The fictional public
+preview retains its own release profile.
 
 Download the successful exact-source verification artifact, preserve its run and
 attempt provenance, and attach `test-proof.html` and `test-proof.json` to the
@@ -95,7 +98,7 @@ verify the guide download and compare its bytes with the release's
 `integrations/manifest.json` SHA-256 as part of the served-asset verification below.
 An OpenAI portal update and real host qualification remain separate operations.
 
-`npm run deploy:live` and `npm run deploy:preview` require local branch `main`,
+`npm run deploy:live`, `npm run deploy:vbs` and `npm run deploy:preview` require local branch `main`,
 a completely clean Git tree (tracked and nonignored untracked files), and `HEAD`
 exactly equal to `origin/main` after a fresh explicit fetch. Fetch failure blocks
 publication; stale local remote refs are insufficient. Index flags

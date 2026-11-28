@@ -20,16 +20,22 @@ export function ArticlePicture({
       : "(max-width: 700px) 90vw, 42vw");
   return (
     <picture>
-      <source
-        data-theme-source="dark"
-        media={darkMedia}
-        srcSet={`${article.hero.src.replace(".webp", "-dark-small.webp")} 720w, ${article.hero.src.replace(".webp", "-dark.webp")} 1536w`}
-        sizes={sizes}
-      />
+      {!__VBS_EDITION__ && (
+        <source
+          data-theme-source="dark"
+          media={darkMedia}
+          srcSet={`${article.hero.src.replace(".webp", "-dark-small.webp")} 720w, ${article.hero.src.replace(".webp", "-dark.webp")} 1536w`}
+          sizes={sizes}
+        />
+      )}
       <img
         src={article.hero.src}
-        srcSet={`${article.hero.src.replace(".webp", "-small.webp")} 720w, ${article.hero.src} 1536w`}
-        sizes={sizes}
+        srcSet={
+          __VBS_EDITION__
+            ? undefined
+            : `${article.hero.src.replace(".webp", "-small.webp")} 720w, ${article.hero.src} 1536w`
+        }
+        sizes={__VBS_EDITION__ ? undefined : sizes}
         alt={decorative ? "" : article.hero.alt}
         width={article.hero.width}
         height={article.hero.height}

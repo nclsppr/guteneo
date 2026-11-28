@@ -1,3 +1,5 @@
+import { authenticationHref, usesLocalSignIn } from "./auth-navigation";
+import { serviceOrigin, serviceHref } from "./service-origin";
 import { ApplicationTimeScope } from "./application-time";
 import {
   useCallback,
@@ -36,7 +38,6 @@ import { AppearancePreferences } from "./appearance-preferences";
 import {
   applyAccountLocale,
   initializeLocale,
-  getLocale,
   languageCopy,
   type SupportedLocale,
 } from "./locale";
@@ -89,8 +90,10 @@ export function usePersonalFocusRefresh(
 }
 
 function authHref(kind: "login" | "signup", fresh = false) {
-  const returnTo = personalAuthenticationReturnTo();
-  return `/auth/${kind}?context=personal&locale=${getLocale()}&returnTo=${encodeURIComponent(returnTo)}${fresh ? "&fresh=1" : ""}`;
+  return authenticationHref(kind, personalAuthenticationReturnTo(), {
+    personal: true,
+    fresh,
+  });
 }
 
 export function PersonalSignIn({
@@ -100,9 +103,7 @@ export function PersonalSignIn({
   onSignedIn: (session: PersonalSession) => void;
   invitationStorageBlocked?: boolean;
 }) {
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(
-    window.location.hostname,
-  );
+  const local = usesLocalSignIn();
   const action = useAction("personal-sign-in");
   const authCode = new URLSearchParams(window.location.search).get("auth");
   const authenticationMessages: Record<string, string> = {
@@ -643,13 +644,13 @@ function PersonalServices({
       if (!workspaceId && entry === "join") {
         const invitationPath = workspaceInvitationPath(
           invitation,
-          window.location.origin,
+          serviceOrigin() || window.location.origin,
         );
         if (!invitationPath)
           throw new Error(
             msg("Paste the complete Guteneo workspace invitation link."),
           );
-        window.location.assign(invitationPath);
+        window.location.assign(serviceHref(invitationPath));
         return;
       }
       await view.wait(

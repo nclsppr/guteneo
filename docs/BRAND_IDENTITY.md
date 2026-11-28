@@ -1,5 +1,17 @@
 # Guteneo visual identity
 
+## guteneo by victor buck services edition
+
+The repository owner approved a separately built co-branded edition for
+`vbs.guteneo.com`; [VBS_EDITION.md](VBS_EDITION.md) owns it. Inside that
+edition only: the guteneo portrait and lowercase wordmark keep every rule below;
+the official Victor Buck Services logo appears unaltered beside them; the
+homepage panorama is replaced by a drafting-room and post office scene; the
+swallows and the printed footer stamp are absent, with line-art postmarks in
+their place; and film posters are VBS postage-stamp drawings. guteneo.com, its
+emails, Auth0 pages, status, engineering site, native app and films keep the
+canonical identity.
+
 The user clarified these rules on 17 September 2026 and subsequently explicitly
 authorized publication. This note describes local candidate validation;
 publication evidence is recorded separately after delivery.

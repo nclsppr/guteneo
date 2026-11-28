@@ -6,6 +6,7 @@ import { PublicHeader } from "../public-chrome";
 import { getArticles, articlePath } from "./articles";
 import { ArticlePicture } from "./article-picture";
 import type { EditorialArticle } from "./types";
+import { VbsPageSketch } from "../vbs-public";
 import "./editorial.css";
 
 const dateLabel = (date: string) =>
@@ -109,6 +110,7 @@ export function JournalPage() {
       <PublicHeader activePage="journal" />
       <main id="journal-main" tabIndex={-1}>
         <div className="journal-intro">
+          {__VBS_EDITION__ && <VbsPageSketch path="/journal/" />}
           <p className="editorial-kicker">
             {msg("The Guteneo journal · Two issues to begin")}
           </p>

@@ -1,17 +1,17 @@
 /**
- * The separately hosted experience is a second first-party browser front-end.
- * It keeps no session of its own: it calls this application's `/api` routes
+ * Gare and the VBS edition are independently configured browser front-ends.
+ * They keep no session of their own: they call the application's `/api` routes
  * with the existing host-only session cookie, so every request still passes
  * the same membership, CSRF and approval gates as the main web application.
  *
- * Trust is one exact, server-configured origin on the application's own site.
- * Nothing here is learned from a request; an unset or unusable value keeps
- * the feature off. See docs/EXPERIENCE.md.
+ * Each grant is an exact, configured origin on the application's own site.
+ * See docs/EXPERIENCE.md and docs/VBS_EDITION.md.
  */
 export interface ExperienceEnv {
   ENVIRONMENT: string;
   APP_ORIGIN: string;
   EXPERIENCE_ORIGIN?: string;
+  VBS_ORIGIN?: string;
 }
 
 const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
@@ -20,9 +20,10 @@ const RESERVED_HOSTS = ["belvedere"];
 const RETURN_PATH = "/auth/experience";
 const MAX_RETURN_PATH = 512;
 
-/** The exact trusted origin, or null when the experience is not configured. */
-export function experienceOrigin(env: ExperienceEnv): string | null {
-  const value = env.EXPERIENCE_ORIGIN;
+function configuredOrigin(
+  env: ExperienceEnv,
+  value: string | undefined,
+): string | null {
   if (!value) return null;
   let candidate: URL;
   let application: URL;
@@ -56,12 +57,43 @@ export function experienceOrigin(env: ExperienceEnv): string | null {
   return RESERVED_HOSTS.includes(label) ? null : value;
 }
 
+export function experienceOrigin(env: ExperienceEnv): string | null {
+  return configuredOrigin(env, env.EXPERIENCE_ORIGIN);
+}
+
+/** Hosted editions use their single reviewed hostname; local ports may vary. */
+export function vbsOrigin(env: ExperienceEnv): string | null {
+  if (
+    env.ENVIRONMENT !== "local" &&
+    (env.APP_ORIGIN !== "https://guteneo.com" ||
+      env.VBS_ORIGIN !== "https://vbs.guteneo.com")
+  )
+    return null;
+  return configuredOrigin(env, env.VBS_ORIGIN);
+}
+
 export function isExperienceOrigin(
   origin: string | null | undefined,
   env: ExperienceEnv,
 ): boolean {
-  const trusted = experienceOrigin(env);
-  return trusted !== null && origin === trusted;
+  return !!origin && origin === experienceOrigin(env);
+}
+
+/** Browser session origin only. Bearer, invitation and recipient gates stay separate. */
+export function isApplicationFrontendRequest(
+  request: Request,
+  env: ExperienceEnv,
+): boolean {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  if (isExperienceOrigin(origin, env)) return true;
+  if (origin !== vbsOrigin(env)) return false;
+  const url = new URL(request.url);
+  return (
+    url.origin === env.APP_ORIGIN &&
+    corsPath(url.pathname) &&
+    url.pathname !== "/api/dev/mcp-token"
+  );
 }
 
 /**
@@ -108,7 +140,7 @@ export function experienceCors(
   env: ExperienceEnv,
 ): ExperienceCors | null {
   const origin = request.headers.get("Origin");
-  if (!origin || !isExperienceOrigin(origin, env)) return null;
+  if (!origin || !isApplicationFrontendRequest(request, env)) return null;
   const url = new URL(request.url);
   // Only the application origin itself grants access; an isolated host served
   // by the same Worker never inherits this trust.

@@ -1,3 +1,4 @@
+import { authenticationHref } from "./auth-navigation";
 import {
   ArrowUpRight,
   CaretUpDown,
@@ -9,7 +10,7 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import { isPublicPreview, type Session } from "./api";
 import { NAVIGATION_PANEL_OPEN, useRoute } from "./components";
-import { getLocale, t } from "./locale";
+import { t } from "./locale";
 import { msg } from "./messages";
 import { ThemeToggle } from "./theme-toggle";
 import "./workspace-identity.css";
@@ -26,10 +27,14 @@ function initials(name: string) {
 }
 
 function switchAccountHref(returnPath?: string, personal = false) {
-  const returnTo = encodeURIComponent(
-    returnPath ?? "/" + (window.location.hash || "#/app"),
+  return authenticationHref(
+    "login",
+    returnPath ?? (window.location.hash || "#/app"),
+    {
+      switchAccount: true,
+      personal,
+    },
   );
-  return `/auth/login?intent=switch-account&locale=${getLocale()}&returnTo=${returnTo}${personal ? "&context=personal" : ""}`;
 }
 
 /** One identity row; its disclosure holds the account utilities. */

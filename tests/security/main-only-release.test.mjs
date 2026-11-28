@@ -92,12 +92,13 @@ async function buildFixture(root, target) {
     version: "1.0.0",
     mode: profile.mode,
     publicPreview: profile.publicPreview,
-    ...(target === "live"
+    edition: profile.edition,
+    ...(!profile.publicPreview
       ? await liveReleaseSending(root)
       : { liveSendsEnabled: false }),
     sourceCommit: git(root, "rev-parse", "HEAD"),
     sourceDirty: false,
-    ...(target === "preview"
+    ...(profile.publicPreview
       ? { sourceTree: git(root, "rev-parse", "HEAD^{tree}") }
       : {}),
     sourceSnapshotScope: profile.scope,
@@ -107,7 +108,7 @@ async function buildFixture(root, target) {
     assetsSha256: sha256(JSON.stringify(assets)),
   };
   await writeFile(join(output, "release.json"), JSON.stringify(release));
-  if (target === "preview")
+  if (profile.publicPreview)
     await writeFile(
       join(output, "health.json"),
       JSON.stringify({
@@ -147,12 +148,12 @@ function executor(
         ]);
         await afterDeploy?.();
       } else {
-        assert.equal(target, "live");
+        assert.notEqual(target, "preview");
         assert.equal(calls.length, 3);
         assert.deepEqual(args, [
           join(root, "scripts/verify-release.mjs"),
-          "https://guteneo.com",
-          join(root, "dist/web/release.json"),
+          target === "vbs" ? "https://vbs.guteneo.com" : "https://guteneo.com",
+          join(root, releaseProfiles[target].output, "release.json"),
         ]);
         await verify?.();
       }
@@ -268,7 +269,29 @@ test("assets cannot change while the final operator gate is running", async (t) 
   assert.equal(runner.calls.length, 1);
 });
 
-for (const target of ["live", "preview"]) {
+test("the VBS edition is a separate production release on its own Worker", async (t) => {
+  const { vbs, preview } = releaseProfiles;
+  assert.equal(vbs.publicPreview, false);
+  assert.equal(vbs.edition, "vbs");
+  assert.equal(preview.edition, "guteneo");
+  assert.equal(releaseProfiles.live.edition, "guteneo");
+  assert.notEqual(vbs.mode, preview.mode);
+  assert.notEqual(vbs.output, preview.output);
+  assert.notEqual(vbs.config, preview.config);
+  assert.ok(vbs.scope.includes("scripts/build-preview.mjs"));
+  // A canonical preview manifest can never be published as the edition.
+  const f = await fixture(t);
+  const runner = executor(f.root, "vbs", {
+    afterBuild: () => mutateManifest(f.root, { mode: preview.mode }, "vbs"),
+  });
+  await assert.rejects(
+    deployPublic("vbs", { root: f.root, execute: runner.execute }),
+    /RELEASE_MANIFEST_MISMATCH/,
+  );
+  assert.equal(runner.calls.length, 1);
+});
+
+for (const target of ["live", "preview", "vbs"]) {
   test(`${target} publishes only a clean exact main with verified fresh artifacts`, async (t) => {
     const f = await fixture(t);
     const runner = executor(f.root, target);
@@ -276,7 +299,7 @@ for (const target of ["live", "preview"]) {
       await deployPublic(target, { root: f.root, execute: runner.execute }),
       { target, sourceCommit: f.initial },
     );
-    assert.equal(runner.calls.length, target === "live" ? 3 : 2);
+    assert.equal(runner.calls.length, target === "preview" ? 2 : 3);
     assert.equal(
       git(f.root, "rev-parse", "refs/remotes/origin/main"),
       f.initial,

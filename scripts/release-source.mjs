@@ -73,6 +73,7 @@ export const releaseProfiles = Object.freeze({
     config: "wrangler.live.jsonc",
     build: "scripts/build-live.mjs",
     mode: "production",
+    edition: "guteneo",
     publicPreview: false,
     scope: Object.freeze([
       "apps/api",
@@ -90,6 +91,7 @@ export const releaseProfiles = Object.freeze({
     config: "wrangler.preview.jsonc",
     build: "scripts/build-preview.mjs",
     mode: "public-design-preview",
+    edition: "guteneo",
     publicPreview: true,
     scope: Object.freeze([
       // The downloadable plugin is fingerprinted against MCP implementation sources.
@@ -100,6 +102,27 @@ export const releaseProfiles = Object.freeze({
       "integrations",
       "scripts/build-preview.mjs",
       "wrangler.preview.jsonc",
+      ...common,
+    ]),
+  }),
+  // The VBS asset host uses the canonical application for authenticated operations.
+  vbs: Object.freeze({
+    output: "dist/vbs",
+    config: "wrangler.vbs.jsonc",
+    build: "scripts/build-vbs.mjs",
+    mode: "vbs-production",
+    edition: "vbs",
+    publicPreview: false,
+    scope: Object.freeze([
+      "apps/api",
+      "apps/web",
+      "apps/preview",
+      "packages",
+      "integrations",
+      "scripts/build-preview.mjs",
+      "scripts/build-vbs.mjs",
+      "wrangler.live.jsonc",
+      "wrangler.vbs.jsonc",
       ...common,
     ]),
   }),

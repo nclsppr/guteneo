@@ -1,3 +1,4 @@
+import { fetchService } from "./service-origin";
 import { quotedTotalNanoEur } from "../../../packages/contracts/src/quote-amount";
 import { formatApplicationTimestamp } from "./application-time";
 import { msg } from "./messages";
@@ -196,10 +197,9 @@ export async function getDocumentContent(
       assertRequestAuthority(revision, signal);
       return bytes;
     }
-    const response = await fetch(
+    const response = await fetchService(
       `/api/documents/${encodeURIComponent(id)}/content${dispatchId ? `?dispatchId=${encodeURIComponent(dispatchId)}` : ""}`,
       {
-        credentials: "same-origin",
         signal,
       },
     );
@@ -368,10 +368,9 @@ export async function api<T>(
     let response: Response;
     try {
       assertRequestAuthority(revision, init.signal);
-      response = await fetch(`/api${path}`, {
+      response = await fetchService(`/api${path}`, {
         method,
         headers,
-        credentials: "same-origin",
         body:
           init.body === undefined
             ? undefined

@@ -42,6 +42,26 @@ const page = (pathname, locale = null) => ({
   ],
 });
 
+test("a brand edition keeps its presentation marker on every prerendered page", () => {
+  const canonical = publicPageDocument(template, "/journal/", page("/journal/"));
+  assert.doesNotMatch(canonical, /data-edition/);
+  const edition = template.replace(
+    '<html lang="fr">',
+    '<html lang="en" data-edition="vbs">',
+  );
+  const html = publicPageDocument(
+    edition,
+    "/journal/",
+    page("/journal/", "lb"),
+    true,
+    "lb",
+  );
+  assert.match(
+    html,
+    /<html lang="lb" data-edition="vbs" data-public-locale="lb" data-public-path="\/journal\/">/,
+  );
+});
+
 function metadata(html, property) {
   return [
     ...html.matchAll(

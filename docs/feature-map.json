@@ -1582,6 +1582,39 @@
       "availability": "browser-session",
       "tools": [],
       "rest": []
+    },
+    {
+      "title": "guteneo by victor buck services web edition",
+      "doc": "VBS_EDITION.md",
+      "source": "apps/web/edition-plugin.mjs",
+      "features": [
+        "Separately built French, English, German and Luxembourgish public pages, Correspondence, Studio, My documents and Administration for the VBS edition",
+        "Exact VBS origin grant for credentialed browser API reads and writes using the canonical host-only session, tenant membership and CSRF protections",
+        "Canonical Auth0 login and signup return to a bounded VBS workspace route with filtered navigation parameters, including personal document entries",
+        "Stripe portal return to the initiating edition’s billing screen with separate retry keys for distinct return destinations",
+        "Full-screen homepage for businesses and individuals with the architectural elevation on its own row, space around the drawing and an adapted portrait composition",
+        "Self-hosted official Victor Buck Services logos, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark",
+        "Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, responsive article illustrations, drafting-room footer and postage-stamp film posters",
+        "Prerendered public copy, keyboard navigation and reduced-motion support across decorative sketches and transitions",
+        "Production assets-only frontend with a noindex policy, a separately built local fictional workspace and independent release-manifest verification"
+      ],
+      "status": "Version 1.4.0 includes the connected edition and its separate fixture. Availability of a customer operation depends on current account rights, channel gates and the deployed canonical origin grant.",
+      "tests": [
+        "tests/unit/vbs-edition.test.ts",
+        "tests/vbs-e2e/edition.spec.ts",
+        "tests/security/main-only-release.test.mjs",
+        "tests/security/public-pages.test.mjs",
+        "tests/unit/experience-origin.test.ts",
+        "tests/unit/auth.test.ts",
+        "tests/unit/billing.test.ts",
+        "tests/vbs-live-e2e/bundle.spec.ts"
+      ],
+      "surfaces": "Public reading and authenticated customer web applications using the canonical REST browser session. MCP, recipient links, native clients, Auth0 and Belvédère retain their respective origins and authority.",
+      "id": "vbs-edition",
+      "category": "Web",
+      "availability": "browser-session",
+      "tools": [],
+      "rest": []
     }
   ],
   "journeys": [
@@ -2106,6 +2139,15 @@
       "branch": "Separate browser client with explicit canonical specialist continuations; no new assistant or native authority",
       "doc": "EXPERIENCE.md",
       "failure": "Unconfigured origins, missing CSRF, revoked membership, denied private reads and unavailable providers fail closed. No page entry approves or sends. Unknown writes require existing reconciliation; no inferred consent, automatic retry or claim of delivery. Synthetic browser proof is separate from production Auth0, CORS and provider evidence."
+    },
+    {
+      "id": "J59",
+      "title": "Open the VBS edition and work in an existing Guteneo account",
+      "actor": "Visitor, personal account owner or current workspace member",
+      "steps": "Open the VBS homepage or a localized public page → choose an application → sign in at canonical Guteneo with Auth0 → return to the filtered VBS workspace route → use Correspondence, Studio, My documents or authorized Administration views → sign out of the canonical session.",
+      "branch": "Production browser edition of the shared customer web applications. The independent local design fixture exercises fictional workspaces.",
+      "doc": "VBS_EDITION.md",
+      "failure": "An absent origin grant, expired session, missing CSRF token, revoked membership or unavailable service prevents the protected operation. Sign in again or choose a permitted workspace. A page return never replays a write. The portal, account, pricing and provider sessions retain their own checks."
     }
   ],
   "roles": [
@@ -2683,6 +2725,14 @@
       "Public read-only tab fixture; no account privilege",
       "Public read-only tab fixture; no account privilege",
       "No new REST/MCP/native tool or business authority; public synthetic metadata only, with no authenticated backend fallback"
+    ],
+    [
+      "Use the VBS customer web edition",
+      "Manage this workspace, billing and members. Prepare and approve within current limits.",
+      "Prepare. Approval and reports each require their own permission.",
+      "Read and prepare within workspace rights.",
+      "Read permitted records.",
+      "No VBS browser authority. Existing OAuth scopes and mandates govern the connected assistant."
     ],
     [
       "Dispatch a reviewed manual application release",

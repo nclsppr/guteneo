@@ -1,5 +1,9 @@
 # Workspace roles and permissions
 
+The [VBS customer web edition](VBS_EDITION.md#customer-journey-and-access)
+uses this membership matrix and the personal account session. The canonical
+API evaluates authorization for every protected request from either web edition.
+
 ## Lifecycle features — 9 November 2026 candidate
 
 These features reuse the four membership roles. Current authenticated membership,

@@ -125,6 +125,12 @@ the shared composer; a working fixture is not publication or inbox evidence.
 
 ## Build, verify and release
 
+The VBS edition can also render this fictional model locally. Run
+`npm run build:vbs:fixture` to build `dist/vbs-fixture`, then `npm run test:vbs` to
+exercise it with the isolated preview Worker. The connected edition for
+`vbs.guteneo.com` has its own production client, build and release path.
+See the [VBS edition contract](VBS_EDITION.md).
+
 ```sh
 npm run build:preview
 npm run test:preview

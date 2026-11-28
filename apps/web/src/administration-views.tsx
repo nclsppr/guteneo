@@ -28,6 +28,7 @@ import type {
 import { ADMINISTRATION_PDF_MAX_ROWS } from "../../../packages/contracts/src/administration";
 import { administrationRoutes } from "./app-routes";
 import { ActivityChart, BreakdownBars, StatTile } from "./activity-chart";
+import type { SketchName } from "./blueprint-sketches";
 import { DataTable, tableTimestamp, type DataTableColumn } from "./data-table";
 import { auditActionLabel } from "./administration-presentation";
 import { date, type Channel } from "./api";
@@ -211,6 +212,7 @@ function ReportHeading({
   path,
   keep,
   refresh,
+  sketch,
 }: {
   title: string;
   intro?: string;
@@ -218,11 +220,13 @@ function ReportHeading({
   path: string;
   keep?: Record<string, string | undefined>;
   refresh?: () => void;
+  sketch?: SketchName;
 }) {
   return (
     <PageHeading
       title={title}
       intro={intro}
+      sketch={sketch}
       action={
         <div className="administration-heading-controls">
           <PeriodControls route={route} path={path} keep={keep} />
@@ -288,6 +292,7 @@ export function AdministrationOverviewPage({ route }: { route: string }) {
         route={route}
         path={administrationRoutes.home}
         refresh={resource.refresh}
+        sketch="org"
       />
       <ErrorNotice error={resource.error} retry={resource.refresh} />
       {resource.loading && !data ? (

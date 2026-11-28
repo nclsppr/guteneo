@@ -1,3 +1,4 @@
+import { fetchService } from "./service-origin";
 import { ApiError, isPublicPreview } from "./api";
 import { getLocale } from "./locale";
 import { msg } from "./messages";
@@ -95,10 +96,9 @@ export async function personalApi<T>(
   if (init.key) headers["Idempotency-Key"] = init.key;
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetchService(`/api${path}`, {
       method,
       headers,
-      credentials: "same-origin",
       cache: "no-store",
       referrerPolicy: "no-referrer",
       signal: init.signal,
@@ -172,10 +172,9 @@ export async function personalBlob(
   if (init.key) headers["Idempotency-Key"] = init.key;
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetchService(`/api${path}`, {
       method,
       headers,
-      credentials: "same-origin",
       cache: "no-store",
       referrerPolicy: "no-referrer",
       signal: init.signal,

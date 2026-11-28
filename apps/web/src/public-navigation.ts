@@ -1,10 +1,29 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import site from "../../../packages/contracts/src/public-site.json";
 import { requestedPublicLocale } from "../../../packages/contracts/src/public-locales";
 import { canonicalPublicFragment } from "../../../packages/contracts/src/public-routes";
 import { initializeLocale } from "./locale";
 
 const locationEvent = "guteneo:public-location";
+
+/**
+ * Publishes the new public location. The VBS edition crossfades the page
+ * through a view transition (header kept in place, edition-vbs.css); the
+ * canonical edition, reduced motion and older browsers update directly.
+ */
+function announceLocation() {
+  const announce = () => window.dispatchEvent(new Event(locationEvent));
+  if (
+    __VBS_EDITION__ &&
+    typeof document.startViewTransition === "function" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    document.startViewTransition(() => flushSync(announce));
+    return;
+  }
+  announce();
+}
 const historyKey = "guteneoPublicNavigation";
 type Position = { x: number; y: number };
 type EntryPosition = Position & { id?: string };
@@ -183,7 +202,7 @@ export function installPublicNavigation() {
       nextScroll = { href: target.href };
       managedHref = target.href;
       initializeLocale(false, { useInitialDocumentLocale: false });
-      window.dispatchEvent(new Event(locationEvent));
+      announceLocation();
     } catch {
       // Browsers which reject the history mutation retain a complete native path.
       window.location.assign(target.href);
@@ -206,7 +225,7 @@ export function installPublicNavigation() {
     };
     managedHref = window.location.href;
     initializeLocale(false, { useInitialDocumentLocale: false });
-    window.dispatchEvent(new Event(locationEvent));
+    announceLocation();
   };
   document.addEventListener("click", click);
   window.addEventListener("popstate", restore);

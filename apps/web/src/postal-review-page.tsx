@@ -1,3 +1,4 @@
+import { serviceHref, usesVbsService } from "./service-origin";
 import { msg } from "./messages";
 import { t } from "./locale";
 import { RolePermissionNotice } from "./role-guide";
@@ -172,12 +173,12 @@ export function PostalReviewPage({
     return () => window.clearTimeout(timer);
   }, [processing, resource.loading, resource.error, readReview]);
 
-  const cropPath = `/api${path}/address.png`;
+  const cropPath = `/api${path}/address.png` as const;
   // The API returns the canonical absolute URL, including on an alternate host.
-  // Accept only this exact endpoint and always load it through our current
-  // authenticated origin; never use a response URL as the image's src.
+  // Accept only this endpoint and build its authenticated URL locally.
   const trustedCropUrls = [
     cropPath,
+    serviceHref(cropPath),
     `${window.location.origin}${cropPath}`,
     `${site.origin}${cropPath}`,
   ];
@@ -380,7 +381,10 @@ export function PostalReviewPage({
                   <figure className="postal-address-crop">
                     <img
                       key={cropAttempt}
-                      src={cropPath}
+                      src={serviceHref(cropPath)}
+                      crossOrigin={
+                        usesVbsService ? "use-credentials" : undefined
+                      }
                       alt={msg(
                         "First-page crop showing the address and the area reserved for postage",
                       )}

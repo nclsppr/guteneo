@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Production frontend only. Browser sessions and business operations belong
+  // to the canonical Guteneo API. This Worker has a single asset binding.
+  "name": "guteneo-vbs",
+  "account_id": "39ac9fada6cba44d9ecf09d467609e69",
+  "main": "apps/preview/src/vbs.ts",
+  "compatibility_date": "2026-09-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "vbs.guteneo.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist/vbs",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": true,
+  },
+  "observability": { "enabled": false },
+}

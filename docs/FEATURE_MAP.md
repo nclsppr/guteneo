@@ -1,7 +1,7 @@
 <!-- Generated from feature-map.json by node docs/build-feature-map.mjs -->
 # Guteneo feature tree and developer atlas
 
-**29 domains · 519 features · 58 journeys · 97 documented REST operations · 92 MCP tools**
+**30 domains · 528 features · 59 journeys · 97 documented REST operations · 92 MCP tools**
 Updated 2026-11-28.
 
 Repository implementation inventory. Availability depends on current capabilities and authority; implementation, activation and deployed proof are distinct.
@@ -49,6 +49,7 @@ mindmap
       Consumed provider freshness and preventive deadline actions (17)
     Web
       Gare browser experience (9)
+      guteneo by victor buck services web edition (9)
 ```
 
 ### Access
@@ -100,6 +101,7 @@ mindmap
 ### Web
 
 - [Gare browser experience](#experience) — 9 features; browser-session.
+- [guteneo by victor buck services web edition](#vbs-edition) — 9 features; browser-session.
 
 ## Availability and evidence
 
@@ -184,6 +186,7 @@ Four human workshop roles are defined by packages/contracts/src/roles.ts. The as
 | Ask approvers to review a dispatch awaiting approval | Yes | Yes | Yes | No | Cannot raise a request for human consent; human browser session only |
 | Read workspace PDF check metadata history | Current visible documents only | Current visible documents only | Current visible documents only | Current visible documents only | Browser only, with current membership/document visibility and live credential rechecking; existing document-scoped REST/MCP report reads keep their original authorization. No purchase or sending authority. |
 | Browse ordinary public Studio fixtures | Public read-only tab fixture; no account privilege | Public read-only tab fixture; no account privilege | Public read-only tab fixture; no account privilege | Public read-only tab fixture; no account privilege | No new REST/MCP/native tool or business authority; public synthetic metadata only, with no authenticated backend fallback |
+| Use the VBS customer web edition | Manage this workspace, billing and members. Prepare and approve within current limits. | Prepare. Approval and reports each require their own permission. | Read and prepare within workspace rights. | Read permitted records. | No VBS browser authority. Existing OAuth scopes and mandates govern the connected assistant. |
 | Dispatch a reviewed manual application release | No authority from workspace role | No authority from workspace role | No authority from workspace role | No authority from workspace role | No business REST/MCP/native tool or expert mandate; distinct explicitly authorized repository/platform operator, exact complete CI/main/tag and separately authorized existing application/D1 credentials, or the local path with its existing encrypted exact-scope Wrangler OAuth profile and authenticated GitHub CLI. No workspace role grants release authority. |
 | Use Gare to read and prepare within existing permissions | Read and prepare; canonical browser approval | Read and prepare; approval/reporting options remain independent | Read and prepare; no approval | Read permitted resources only | No Gare browser authority; existing scoped APIs unchanged |
 
@@ -1361,6 +1364,29 @@ Supervisor approval/reporting options are independent and off by default. Resour
 
 
 
+<a id="vbs-edition"></a>
+### guteneo by victor buck services web edition
+
+**Availability model:** browser-session. Version 1.4.0 includes the connected edition and its separate fixture. Availability of a customer operation depends on current account rights, channel gates and the deployed canonical origin grant.
+
+**Surfaces:** Public reading and authenticated customer web applications using the canonical REST browser session. MCP, recipient links, native clients, Auth0 and Belvédère retain their respective origins and authority.
+
+- Separately built French, English, German and Luxembourgish public pages, Correspondence, Studio, My documents and Administration for the VBS edition
+- Exact VBS origin grant for credentialed browser API reads and writes using the canonical host-only session, tenant membership and CSRF protections
+- Canonical Auth0 login and signup return to a bounded VBS workspace route with filtered navigation parameters, including personal document entries
+- Stripe portal return to the initiating edition’s billing screen with separate retry keys for distinct return destinations
+- Full-screen homepage for businesses and individuals with the architectural elevation on its own row, space around the drawing and an adapted portrait composition
+- Self-hosted official Victor Buck Services logos, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark
+- Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, responsive article illustrations, drafting-room footer and postage-stamp film posters
+- Prerendered public copy, keyboard navigation and reduced-motion support across decorative sketches and transitions
+- Production assets-only frontend with a noindex policy, a separately built local fictional workspace and independent release-manifest verification
+
+**Contract:** [VBS_EDITION.md](VBS_EDITION.md) · **Implementation:** [apps/web/edition-plugin.mjs](../apps/web/edition-plugin.mjs)
+
+**Tests:** [tests/unit/vbs-edition.test.ts](../tests/unit/vbs-edition.test.ts), [tests/vbs-e2e/edition.spec.ts](../tests/vbs-e2e/edition.spec.ts), [tests/security/main-only-release.test.mjs](../tests/security/main-only-release.test.mjs), [tests/security/public-pages.test.mjs](../tests/security/public-pages.test.mjs), [tests/unit/experience-origin.test.ts](../tests/unit/experience-origin.test.ts), [tests/unit/auth.test.ts](../tests/unit/auth.test.ts), [tests/unit/billing.test.ts](../tests/unit/billing.test.ts), [tests/vbs-live-e2e/bundle.spec.ts](../tests/vbs-live-e2e/bundle.spec.ts)
+
+
+
 ## Customer journeys and recovery
 
 ### J01 · Discover and sign in
@@ -1942,6 +1968,16 @@ Open the static experience → sign in through the canonical application → ret
 **Failure/recovery:** Unconfigured origins, missing CSRF, revoked membership, denied private reads and unavailable providers fail closed. No page entry approves or sends. Unknown writes require existing reconciliation; no inferred consent, automatic retry or claim of delivery. Synthetic browser proof is separate from production Auth0, CORS and provider evidence.
 
 [Detailed contract](EXPERIENCE.md).
+
+### J59 · Open the VBS edition and work in an existing Guteneo account
+
+**Actor:** Visitor, personal account owner or current workspace member. **Branch:** Production browser edition of the shared customer web applications. The independent local design fixture exercises fictional workspaces..
+
+Open the VBS homepage or a localized public page → choose an application → sign in at canonical Guteneo with Auth0 → return to the filtered VBS workspace route → use Correspondence, Studio, My documents or authorized Administration views → sign out of the canonical session.
+
+**Failure/recovery:** An absent origin grant, expired session, missing CSRF token, revoked membership or unavailable service prevents the protected operation. Sign in again or choose a permitted workspace. A page return never replays a write. The portal, account, pricing and provider sessions retain their own checks.
+
+[Detailed contract](VBS_EDITION.md).
 
 ## Required maintenance
 
