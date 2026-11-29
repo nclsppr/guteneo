@@ -6,6 +6,11 @@ import { test } from "node:test";
 import { packageFiles } from "../../integrations/package-files.mjs";
 import { skillCatalogFile } from "../../integrations/mcp-skills.mjs";
 import {
+  requireDependencyVersion,
+  runtimeDependencyDigest,
+  runtimeFile,
+} from "../../integrations/runtime-dependencies.mjs";
+import {
   syncFile,
   syncIntegrationPackage,
   validateIntegrationSync,
@@ -63,6 +68,11 @@ async function fixture(t) {
         : `fixture ${file}\n`,
     );
   await version(root, "0.3.4");
+  await put(
+    root,
+    "package-lock.json",
+    JSON.stringify({ packages: { "": {} } }),
+  );
   return root;
 }
 
@@ -86,6 +96,90 @@ test("unchanged synchronization is deterministic and does not bump versions", as
   assert.deepEqual(await validateIntegrationSync(root), first);
   assert.deepEqual(await syncIntegrationPackage(root), first);
   assert.deepEqual(await readFile(join(root, syncFile)), bytes);
+});
+
+test("MCP runtime dependencies in the manifest and lockfile require a synchronized version increase", async (t) => {
+  const root = await fixture(t);
+  const base = { version: "0.3.4" };
+  const baseLock = { packages: { "": {} } };
+  await syncIntegrationPackage(root);
+  for (const [candidate, lock] of [
+    [{ ...base, optionalDependencies: { agents: "1.0.0" } }, baseLock],
+    [
+      base,
+      {
+        packages: {
+          "": { devDependencies: { "@modelcontextprotocol/client": "^2.0.0" } },
+        },
+      },
+    ],
+    [
+      base,
+      {
+        packages: {
+          "": {},
+          "node_modules/other/node_modules/agents": { version: "1.0.0" },
+        },
+      },
+    ],
+    [
+      base,
+      {
+        packages: {
+          "": {},
+          "node_modules/@modelcontextprotocol/server": { version: "2.0.0" },
+        },
+      },
+    ],
+  ]) {
+    await put(root, "package.json", JSON.stringify(candidate));
+    await put(root, "package-lock.json", JSON.stringify(lock));
+    await assert.rejects(
+      validateIntegrationSync(root),
+      /runtime dependency synchronization record is stale/,
+    );
+    await assert.rejects(syncIntegrationPackage(root), /higher plugin version/);
+    assert.throws(
+      () => requireDependencyVersion(base, baseLock, candidate, lock),
+      /higher synchronized plugin version/,
+    );
+    requireDependencyVersion(
+      base,
+      baseLock,
+      { ...candidate, version: "0.3.5" },
+      lock,
+    );
+  }
+  await version(root, "0.3.5");
+  await syncIntegrationPackage(root);
+  await validateIntegrationSync(root);
+  const receipt = JSON.parse(await readFile(join(root, runtimeFile), "utf8"));
+  assert.equal(receipt.pluginVersion, "0.3.5");
+  assert.notEqual(receipt.sha256, runtimeDependencyDigest(base, baseLock));
+  assert.ok(!packageFiles.includes("mcp-runtime-dependencies.json"));
+});
+
+test("MCP version gate ignores unrelated package changes and lockfile JSON key ordering", () => {
+  const manifest = { version: "1.4.0", dependencies: { agents: "1.0.0" } };
+  const before = {
+    packages: {
+      "": manifest,
+      "node_modules/agents": { version: "1.0.0", integrity: "sha512-fixture" },
+    },
+  };
+  const after = {
+    packages: {
+      "node_modules/agents": { integrity: "sha512-fixture", version: "1.0.0" },
+      "node_modules/other": { version: "3.2.1" },
+      "": manifest,
+    },
+  };
+  requireDependencyVersion(
+    manifest,
+    before,
+    { ...manifest, devDependencies: { other: "3.2.1" } },
+    after,
+  );
 });
 
 test("synchronization projects the versioned release summary and rejects stale portal text", async (t) => {

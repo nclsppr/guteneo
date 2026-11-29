@@ -11,12 +11,13 @@ import {
 import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
 import { createValidationReader } from "./ci/validation-proof.mjs";
 import {
   migrateReviewedSchema,
-  isReviewedPriceBatch,
+  isReviewedMigrationBatch,
+  productionAccountId,
   qualifyManualRelease,
+  requireApplicationTarget,
   reviewedMigrationCount,
   requireReviewedPlan,
 } from "./ci/manual-application-release.mjs";
@@ -28,8 +29,6 @@ import {
 import { migrationPlan, verifyTransport } from "./migrate-remote.mjs";
 
 const repository = "nclsppr/guteneo";
-const account = "39ac9fada6cba44d9ecf09d467609e69";
-const database = "f86235fa-58c1-404f-a9a6-e2d657315854";
 const scopes = [
   "account:read",
   "user:read",
@@ -72,7 +71,7 @@ export function requireOperatorIdentity(identity) {
     identity?.loggedIn === true &&
       identity.authType === "OAuth Token" &&
       identity.accounts?.length === 1 &&
-      identity.accounts[0].id === account &&
+      identity.accounts[0].id === productionAccountId &&
       Array.isArray(identity.tokenPermissions) &&
       identity.tokenPermissions.length === scopes.length &&
       scopes.every((scope) => identity.tokenPermissions.includes(scope)),
@@ -194,7 +193,7 @@ export function createWranglerD1Client({
               entry.sql.length <= 100_000 &&
               !entry.sql.includes("\0"),
           ) &&
-          (batch.length <= 4 || isReviewedPriceBatch(batch)),
+          (batch.length <= 4 || isReviewedMigrationBatch(batch)),
         "D1_BATCH_INVALID",
       );
     // Bind the value so leading SQL comments cannot be parsed as CLI options.
@@ -249,6 +248,7 @@ export function createWranglerD1Client({
 }
 export async function requireNoActivePublishers(request) {
   const publishers = new Set([
+    // A run of the retired publisher can still be queued during the transition.
     ".github/workflows/dependency-release.yml",
     ".github/workflows/manual-application-release.yml",
     ".github/workflows/manual-experience-release.yml",
@@ -300,6 +300,7 @@ export async function releaseWithOperator({
   );
   context = { ...context, repositoryId: first.repository.id };
   const qualify = async () => {
+    await requireApplicationTarget(root);
     await environment();
     requireOperatorIdentity(await identity());
     demand(source(root) === context.sourceCommit, "SOURCE_CHANGED");
@@ -329,16 +330,6 @@ export async function releaseWithOperator({
       Array.isArray(local.schema),
     "LOCAL_MIGRATION_PROOF_REQUIRED",
   );
-  const integrity = await request("query", [
-    { sql: "PRAGMA quick_check" },
-    { sql: "PRAGMA foreign_key_check" },
-  ]);
-  demand(
-    integrity[0]?.results?.length === 1 &&
-      integrity[0].results[0].quick_check === "ok" &&
-      integrity[1]?.results?.length === 0,
-    "PRE_MIGRATION_INTEGRITY_REQUIRED",
-  );
   const schema = await migrateReviewedSchema({
     plan,
     expectedSchema: local.schemaAt,
@@ -347,7 +338,6 @@ export async function releaseWithOperator({
     record: (value) =>
       record("schema", {
         ...qualification,
-        preMigrationIntegrity: { quickCheck: "ok", foreignKeyViolations: 0 },
         ...value,
       }),
   });
@@ -396,17 +386,6 @@ async function main(env) {
     preferences.keyring_enabled === true &&
       (await lstat(join(profile, "config/default.enc"))).isFile(),
     "ENCRYPTED_PROFILE_REQUIRED",
-  );
-  const parsed = ts.parseConfigFileTextToJson(
-    "wrangler.live.jsonc",
-    await readFile(join(rootDefault, "wrangler.live.jsonc"), "utf8"),
-  );
-  demand(
-    !parsed.error &&
-      parsed.config?.account_id === account &&
-      parsed.config.d1_databases?.find((entry) => entry.binding === "DB")
-        ?.database_id === database,
-    "FIXED_DATABASE_REQUIRED",
   );
   const lockPath = join(tmpdir(), "guteneo-production-application.lock");
   const lock = await open(lockPath, "wx", 0o600);

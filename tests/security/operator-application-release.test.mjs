@@ -10,6 +10,7 @@ import {
   fullValidationJobs,
 } from "../../scripts/ci/validation-proof.mjs";
 import { migrationPlan } from "../../scripts/migrate-remote.mjs";
+import { requireApplicationTarget } from "../../scripts/ci/manual-application-release.mjs";
 import {
   createOperatorGithubReader,
   createWranglerD1Client,
@@ -42,6 +43,39 @@ const identity = {
   ],
 };
 const plan = await migrationPlan();
+test("both application publishers require the fixed account, Worker and unambiguous DB binding", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "guteneo-release-target-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const db = {
+    binding: "DB",
+    database_id: "f86235fa-58c1-404f-a9a6-e2d657315854",
+  };
+  const config = {
+    account_id: identity.accounts[0].id,
+    name: "guteneo-app",
+    d1_databases: [db],
+  };
+  const setConfig = (changes) =>
+    writeFile(
+      join(root, "wrangler.live.jsonc"),
+      JSON.stringify({ ...config, ...changes }),
+    );
+  await setConfig({});
+  await requireApplicationTarget(root);
+  for (const change of [
+    { account_id: "other" },
+    { name: "guteneo-preview" },
+    { d1_databases: [{ ...db, binding: "OTHER" }] },
+    { d1_databases: [{ ...db, database_id: "other" }] },
+    { d1_databases: [db, { ...db, database_id: "other" }] },
+  ]) {
+    await setConfig(change);
+    await assert.rejects(
+      requireApplicationTarget(root),
+      /FIXED_APPLICATION_TARGET_REQUIRED/,
+    );
+  }
+});
 test("operator requires the exact reviewed installed Wrangler version", async () => {
   const metadata = JSON.parse(
     await readFile(

@@ -13,6 +13,7 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   deployPublic,
+  readReleaseVersion,
   verifyReleaseTag,
 } from "../../scripts/deploy-public.mjs";
 import {
@@ -235,6 +236,49 @@ test("preview ignores the live-only verification concurrency environment", async
     assert.equal(runner.calls.length, 2);
     assert.ok(runner.calls.every((call) => call.options.env === undefined));
   });
+});
+
+test("the Actions publisher can deploy consecutive qualified main commits with the same package version", async (t) => {
+  const f = await fixture(t);
+  await writeFile(
+    join(f.root, "apps/web/source.js"),
+    "export const reviewedChange = true;\n",
+  );
+  git(f.root, "commit", "-am", "reviewed change");
+  git(f.root, "push", "origin", "main");
+  const next = git(f.root, "rev-parse", "HEAD");
+  await assert.rejects(verifyReleaseTag(f.root, next), /REMOTE_TAG_MISMATCH/);
+  let qualifications = 0;
+  const runner = executor(f.root, "live");
+  await deployPublic("live", {
+    root: f.root,
+    execute: runner.execute,
+    qualifyApplication: async (root, commit) => {
+      assert.equal(commit, next);
+      qualifications++;
+      return { sourceCommit: next, version: await readReleaseVersion(root) };
+    },
+  });
+  assert.equal(qualifications, 2);
+  assert.equal(runner.calls.length, 3);
+  assert.equal(git(f.root, "rev-parse", "v1.0.0^{commit}"), f.initial);
+});
+
+test("the Actions publisher stops if its source qualification changes during the build", async (t) => {
+  const f = await fixture(t);
+  const runner = executor(f.root, "live");
+  await assert.rejects(
+    deployPublic("live", {
+      root: f.root,
+      execute: runner.execute,
+      qualifyApplication: async () => ({
+        version: "1.0.0",
+        sourceCommit: runner.calls.length ? "b".repeat(40) : f.initial,
+      }),
+    }),
+    /RELEASE_SOURCE_CHANGED/,
+  );
+  assert.equal(runner.calls.length, 1);
 });
 
 test("a fresh operator gate after the build can refuse before any publication", async (t) => {

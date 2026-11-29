@@ -124,7 +124,7 @@ final artifact upload preserves available diagnostics. Correct the authored note
 or renderer through normal review, then rerun the affected gate without replacing
 failed evidence. Release operators attach the portable files directly under the
 [main release procedure](MAIN_RELEASE.md#version-anchor-readable-notes-and-portable-test-proof),
-which separately requires an exact remote version tag before live publication.
+which binds named releases to an exact remote version tag and automatic deployments to the verified main push SHA and CI attempt.
 
 Local qualification on **10 November 2026** covers full/reused provenance and
 counter refusals, note-version gating, escaping, bounded safe image/file reads,
@@ -369,12 +369,14 @@ revision before deploying, then verifies the served release independently.
 `.github/dependabot.yml` proposes weekly grouped updates for all four npm packages
 and workflow actions. Routine version updates remain minor/patch, with explicit
 MCP peer and PDFme engine compatibility holds. Each update retains the full
-pipeline, supported-dependency graph check and high/critical audit. Manifest-only
-updates do not invent product documentation requirements. The separate
-credential-gated dependency release workflow can publish a merged root npm update
-only after full successful exact-current-main CI. The dedicated application release secret was installed on 29 October; merged
-workflow activation and its first hosted publication remain to be qualified. The [maintenance contract](DEPENDENCY_UPDATES.md)
-owns observed failures, security implications of holds and hosted activation.
+pipeline, supported-dependency graph check and high/critical audit. The dependency
+preflight compares MCP runtime versions and resolutions with the exact PR base or
+previous main SHA and requires a shared version increase for a change. Manifest-only
+updates follow the [dependency maintenance contract](DEPENDENCY_UPDATES.md).
+For every successful main push the [application release workflow](MAIN_RELEASE.md#automatic-application-publication)
+independently verifies the exact SHA, canonical job inventory and latest attempt
+before reconciling D1 and publishing the Worker. The read-only test workflow
+produces the CI proof the publisher consumes.
 
 ## Evidence and caches
 

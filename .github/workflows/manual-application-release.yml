@@ -1,10 +1,14 @@
-name: Publish reviewed application manually
+name: Publish verified application to Cloudflare
 
 on:
+  workflow_run:
+    workflows: [Guteneo checks]
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
     inputs:
       source_commit:
-        description: Exact current main commit with its published version tag
+        description: Exact current main commit to publish
         type: string
         required: true
       ci_run_id:
@@ -20,13 +24,19 @@ permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: guteneo-production-application
-  cancel-in-progress: false
-  queue: max
-
 jobs:
   release:
+    if: >-
+      github.repository == 'nclsppr/guteneo' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.conclusion == 'success'))
+    concurrency:
+      group: guteneo-production-application
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -39,13 +49,21 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Require the checked revision before running repository code
+        env:
+          REVIEWED_SHA: ${{ github.event.workflow_run.head_sha || inputs.source_commit }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$REVIEWED_SHA" ]]; then
+            echo 'Current main differs from the selected CI commit.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: "24"
           cache: npm
       # Qualification imports the locked JSONC parser through release-source.mjs.
       - run: npm ci
-      - name: Require exact current main, successful complete CI and remote tag
+      - name: Qualify the exact main push, CI attempt and release notes
         run: node scripts/ci/manual-application-release.mjs qualify
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,7 +73,7 @@ jobs:
           MIGRATION_TOKEN: ${{ secrets.CLOUDFLARE_D1_MIGRATION_API_TOKEN }}
         run: |
           test -n "$APPLICATION_TOKEN" || { echo 'MANUAL_RELEASE_APPLICATION_CREDENTIAL_REQUIRED'; exit 1; }
-          test -n "$MIGRATION_TOKEN" || { echo 'MANUAL_RELEASE_D1_CREDENTIAL_REQUIRED: no permission expansion or external-proof bypass is automatic.'; exit 1; }
+          test -n "$MIGRATION_TOKEN" || { echo 'Configure the dedicated CLOUDFLARE_D1_MIGRATION_API_TOKEN repository secret.'; exit 1; }
       - name: Qualify and apply only reviewed missing migrations before runtime
         run: node scripts/ci/manual-application-release.mjs schema
         env:
@@ -79,7 +97,11 @@ jobs:
             dist/web/release.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Record the verified production revision
+        env:
+          SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha || inputs.source_commit }}
+        run: echo "Verified https://guteneo.com at \`$SOURCE_COMMIT\`." >> "$GITHUB_STEP_SUMMARY"
       - name: Explain incomplete schema or publication
         if: failure()
         run: |
-          echo 'Manual publication is unverified. Inspect the retained schema ledger/bookmark and current served release before another operator-triggered attempt. An unknown migration outcome is never retried automatically; no rollback or provider send is performed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Inspect the retained qualification, schema ledger, Time Travel bookmark and served release before dispatching recovery for the current main commit.' >> "$GITHUB_STEP_SUMMARY"

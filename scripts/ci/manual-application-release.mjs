@@ -2,20 +2,18 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  requireMainRun,
-  requireSuccessfulJobs,
-} from "./dependency-release.mjs";
+import ts from "typescript";
+import { requireMainRun, requireSuccessfulJobs } from "./release-checks.mjs";
 import { createValidationReader } from "./validation-proof.mjs";
 import {
   deployPublic,
   verifyMainSource,
-  verifyReleaseTag,
+  readReleaseVersion,
 } from "../deploy-public.mjs";
 
 const repository = "nclsppr/guteneo";
-const account = "39ac9fada6cba44d9ecf09d467609e69";
-const database = "f86235fa-58c1-404f-a9a6-e2d657315854";
+export const productionAccountId = "39ac9fada6cba44d9ecf09d467609e69";
+const productionDatabaseId = "f86235fa-58c1-404f-a9a6-e2d657315854";
 const sha = /^[a-f0-9]{40}$/;
 const digest = (value) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -32,16 +30,23 @@ function exactNumber(value) {
   );
   return Number(value);
 }
-export function manualContext(env, event) {
+function releaseRepositoryId(env) {
   demand(
     env.GITHUB_ACTIONS === "true" &&
-      env.GITHUB_EVENT_NAME === "workflow_dispatch" &&
       env.GITHUB_REF === "refs/heads/main" &&
       env.GITHUB_REPOSITORY === repository &&
       env.GH_TOKEN &&
       env.MANUAL_RELEASE_EVIDENCE_DIR,
     "TRUSTED_WORKFLOW_REQUIRED",
   );
+  return exactNumber(env.GITHUB_REPOSITORY_ID);
+}
+export function manualContext(env, event) {
+  demand(
+    env.GITHUB_EVENT_NAME === "workflow_dispatch",
+    "TRUSTED_WORKFLOW_REQUIRED",
+  );
+  const repositoryId = releaseRepositoryId(env);
   demand(
     sha.test(event?.inputs?.source_commit ?? "") &&
       env.GITHUB_SHA === event.inputs.source_commit,
@@ -49,14 +54,39 @@ export function manualContext(env, event) {
   );
   return {
     repository,
-    repositoryId: exactNumber(env.GITHUB_REPOSITORY_ID),
+    repositoryId,
     runId: exactNumber(event.inputs.ci_run_id),
     runAttempt: exactNumber(event.inputs.ci_run_attempt),
     sourceCommit: event.inputs.source_commit,
   };
 }
 
-/** Same canonical full/reuse gate as dependency redelivery, without bot eligibility. */
+export function applicationReleaseContext(env, event) {
+  if (env.GITHUB_EVENT_NAME === "workflow_dispatch")
+    return manualContext(env, event);
+  demand(env.GITHUB_EVENT_NAME === "workflow_run", "TRUSTED_WORKFLOW_REQUIRED");
+  const repositoryId = releaseRepositoryId(env);
+  demand(
+    event?.action === "completed" &&
+      event.repository?.id === repositoryId &&
+      event.repository.full_name === repository,
+    "COMPLETED_REPOSITORY_EVENT_REQUIRED",
+  );
+  // On workflow_run, GITHUB_SHA identifies the default branch at event time.
+  // Only the triggering push run supplies the revision and attempt to qualify.
+  const run = event.workflow_run;
+  const context = {
+    repository,
+    repositoryId,
+    runId: run?.id,
+    runAttempt: run?.run_attempt,
+    sourceCommit: run?.head_sha,
+  };
+  requireMainRun(run, context);
+  return context;
+}
+
+/** Both publication triggers re-read the exact run, complete gate inventory and current main. */
 export async function qualifyManualRelease(context, request) {
   const runPath = `actions/runs/${context.runId}`;
   const run = await request(runPath);
@@ -100,39 +130,27 @@ export async function qualifyManualRelease(context, request) {
   };
 }
 
-// Pin the reviewed D1 batch bytes, including the final ledger INSERT.
-const priceMigrations = {
-  "0083_worldwide_fax_catalog.sql":
-    "f13822d8861af157dc7c5d43ebb7c18daf2842659c74a2f32967a0bae0a625f7",
-  "0084_fax_price_continuity.sql":
-    "509208a37c5218c53fa3c5a4fac625670756db9991843afe27de67a56609cc60",
-  "0085_delivery_price_continuity.sql":
-    "9f0fe8281b71da163952338fad0119f483f70fc3e7710d327c7c3a1eba68f9da",
-  "0086_postal_price_references.sql":
-    "a223760476549ff4e1f52c6b971353304786a1bce0d9d5c9da85e3b7b43ceb86",
-  "0087_resend_price_refresh.sql":
-    "f7644e457f1b5b86678edd13962d29456734cee7a85137ef711a0be2538c5773",
-};
-export function isReviewedPriceBatch(batch) {
-  const actual = createHash("sha256")
+// The release runner can only advance an existing production ledger beyond 0080.
+const baselineMigrationCount = 80;
+const reviewedMigrations = JSON.parse(
+  await readFile(
+    new URL("./reviewed-d1-migrations.json", import.meta.url),
+    "utf8",
+  ),
+);
+export const reviewedMigrationCount =
+  baselineMigrationCount + Object.keys(reviewedMigrations).length;
+function batchSha256(batch) {
+  return createHash("sha256")
     .update(batch.map(({ sql }) => sql).join("\n"))
     .digest("hex");
-  return Object.values(priceMigrations).includes(actual);
 }
-export const reviewedMigrationCount = 82 + Object.keys(priceMigrations).length;
-const reviewedIndexes = [
-  {
-    name: "0081_approval_request_lookup.sql",
-    index: "approval_request_receipts",
-    sql: "CREATE INDEX approval_request_receipts ON audit_log(organization_id,resource_id) WHERE action='dispatch.approval_requested';",
-  },
-  {
-    name: "0082_pdf_validation_history.sql",
-    index: "pdf_validation_history",
-    sql: "CREATE INDEX pdf_validation_history ON pdf_validations(organization_id,created_at DESC,id DESC);",
-  },
-];
-const stripComments = (sql) => sql.replace(/^\s*--[^\n]*(?:\n|$)/gm, "").trim();
+export function isReviewedMigrationBatch(batch) {
+  const actual = batchSha256(batch);
+  return Object.values(reviewedMigrations).some(
+    ({ transportSha256 }) => actual === transportSha256,
+  );
+}
 const normalizeSql = (sql) => sql.replace(/\s+/g, " ").trim().replace(/;$/, "");
 export function requireReviewedPlan(plan) {
   demand(
@@ -143,40 +161,23 @@ export function requireReviewedPlan(plan) {
       ),
     "REVIEWED_MIGRATION_PLAN_REQUIRED",
   );
-  for (const [offset, reviewed] of reviewedIndexes.entries()) {
-    const entry = plan[80 + offset];
-    demand(
-      entry.name === reviewed.name &&
-        entry.replacements === 0 &&
-        /^[a-f0-9]{64}$/.test(entry.sourceSha256) &&
-        /^[a-f0-9]{64}$/.test(entry.transportSha256) &&
-        entry.batch?.length === 2 &&
-        normalizeSql(stripComments(entry.batch[0].sql)) ===
-          normalizeSql(reviewed.sql) &&
-        entry.batch[1].sql ===
-          `INSERT INTO d1_migrations(name) VALUES('${reviewed.name}');`,
-      "ONLY_REVIEWED_INDEX_MIGRATIONS_ALLOWED",
-    );
-  }
-  for (const entry of plan.slice(82)) {
-    const expected = priceMigrations[entry.name];
-    const actual = createHash("sha256")
-      .update(entry.batch.map(({ sql }) => sql).join("\n"))
-      .digest("hex");
+  for (const entry of plan.slice(baselineMigrationCount)) {
+    const expected = reviewedMigrations[entry.name];
     demand(
       expected &&
-        actual === expected &&
-        entry.transportSha256 === expected &&
+        entry.sourceSha256 === expected.sourceSha256 &&
+        entry.transportSha256 === expected.transportSha256 &&
+        batchSha256(entry.batch) === expected.transportSha256 &&
         entry.batch.at(-1)?.sql ===
           `INSERT INTO d1_migrations(name) VALUES('${entry.name}');`,
-      "UNREVIEWED_PRICE_MIGRATION",
+      "UNREVIEWED_MIGRATION",
     );
   }
 }
 export function requireLedger(rows, plan) {
   demand(
     Array.isArray(rows) &&
-      rows.length >= 80 &&
+      rows.length >= baselineMigrationCount &&
       rows.length <= plan.length &&
       rows.every((row, index) => row.name === plan[index]?.name),
     "EXACT_MIGRATION_PREFIX_REQUIRED",
@@ -215,13 +216,33 @@ export function requireSchema(rows, expected, applied) {
   return digest(actual);
 }
 
+/** Require Wrangler's Worker and DB binding to match the release API target. */
+export async function requireApplicationTarget(root) {
+  const path = join(root, "wrangler.live.jsonc");
+  const { config, error } = ts.parseConfigFileTextToJson(
+    path,
+    await readFile(path, "utf8"),
+  );
+  const bindings = Array.isArray(config?.d1_databases)
+    ? config.d1_databases.filter((binding) => binding?.binding === "DB")
+    : [];
+  demand(
+    !error &&
+      config?.account_id === productionAccountId &&
+      config.name === "guteneo-app" &&
+      bindings.length === 1 &&
+      bindings[0].database_id === productionDatabaseId,
+    "FIXED_APPLICATION_TARGET_REQUIRED",
+  );
+}
+
 /** Fixed existing database only; no arbitrary URL, SQL CLI or retry is exposed. */
 export function createD1Client(token, fetcher = fetch) {
   demand(
     typeof token === "string" && token.length > 0,
     "D1_CREDENTIAL_REQUIRED",
   );
-  const origin = `https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database}`;
+  const origin = `https://api.cloudflare.com/client/v4/accounts/${productionAccountId}/d1/database/${productionDatabaseId}`;
   return async (operation, batch) => {
     demand(
       operation === "bookmark" || operation === "query",
@@ -302,7 +323,18 @@ export async function migrateReviewedSchema({
   record = async () => {},
 }) {
   requireReviewedPlan(plan);
-  const query = async (sql) => (await request("query", [{ sql }]))[0].results;
+  const checkIntegrity = async () => {
+    const [quick, foreignKeys] = await request("query", [
+      { sql: "PRAGMA quick_check" },
+      { sql: "PRAGMA foreign_key_check" },
+    ]);
+    demand(
+      quick.results.length === 1 && quick.results[0].quick_check === "ok",
+      "GLOBAL_INTEGRITY_REQUIRED",
+    );
+    demand(foreignKeys.results.length === 0, "FOREIGN_KEY_VIOLATION");
+    return { quickCheck: "ok", foreignKeyViolations: 0 };
+  };
   const inspect = async () => {
     const results = await request("query", [
       { sql: ledgerSql },
@@ -327,11 +359,13 @@ export async function migrateReviewedSchema({
   };
   await ensureCurrent();
   const before = await inspect();
+  const preMigrationIntegrity = await checkIntegrity();
   const bookmark = await request("bookmark");
   const evidence = {
     status: "schema-pending",
     before,
     preMigrationBookmark: bookmark,
+    preMigrationIntegrity,
     migrations: [],
   };
   await record(evidence);
@@ -358,23 +392,14 @@ export async function migrateReviewedSchema({
   }
   const after = await inspect();
   demand(after.applied === reviewedMigrationCount, "MIGRATION_READBACK_FAILED");
-  const quick = await query("PRAGMA quick_check");
-  demand(
-    quick.length === 1 && quick[0].quick_check === "ok",
-    "GLOBAL_INTEGRITY_REQUIRED",
-  );
-  demand(
-    (await query("PRAGMA foreign_key_check")).length === 0,
-    "FOREIGN_KEY_VIOLATION",
-  );
+  const integrity = await checkIntegrity();
   await ensureCurrent();
   const result = {
     ...evidence,
     status: "schema-verified",
     after,
     postMigrationBookmark: await request("bookmark"),
-    quickCheck: "ok",
-    foreignKeyViolations: 0,
+    ...integrity,
     verifiedAt: new Date().toISOString(),
   };
   await record(result);
@@ -390,6 +415,8 @@ export function requireSchemaReceipt(schema, context, qualification) {
       schema.workflowRunId === qualification.workflowRunId &&
       schema.workflowRunAttempt === qualification.workflowRunAttempt &&
       schema.version === qualification.version &&
+      schema.preMigrationIntegrity?.quickCheck === "ok" &&
+      schema.preMigrationIntegrity.foreignKeyViolations === 0 &&
       schema.after?.applied === reviewedMigrationCount &&
       /^[a-f0-9]{64}$/.test(schema.after?.schemaSha256 ?? "") &&
       schema.quickCheck === "ok" &&
@@ -406,7 +433,7 @@ async function main(env) {
     "COMMAND_INVALID",
   );
   const event = JSON.parse(await readFile(env.GITHUB_EVENT_PATH, "utf8"));
-  const context = manualContext(env, event);
+  const context = applicationReleaseContext(env, event);
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const output = resolve(env.MANUAL_RELEASE_EVIDENCE_DIR);
   demand(
@@ -417,6 +444,7 @@ async function main(env) {
   const write = (name, value) =>
     writeFile(join(output, name), JSON.stringify(value, null, 2) + "\n");
   const qualify = async () => {
+    await requireApplicationTarget(root);
     demand(
       verifyMainSource(root) === context.sourceCommit,
       "CHECKOUT_COMMIT_MISMATCH",
@@ -425,11 +453,11 @@ async function main(env) {
       context,
       createValidationReader({ token: env.GH_TOKEN }),
     );
-    const anchor = await verifyReleaseTag(root, context.sourceCommit);
+    const version = await readReleaseVersion(root);
     const evidence = {
       ...result,
-      version: anchor.version,
-      tag: anchor.tag,
+      version,
+      trigger: env.GITHUB_EVENT_NAME,
       workflowRunId: exactNumber(env.GITHUB_RUN_ID),
       workflowRunAttempt: exactNumber(env.GITHUB_RUN_ATTEMPT),
     };
@@ -471,7 +499,7 @@ async function main(env) {
     ...qualification,
     status: "publication-started",
   });
-  await deployPublic("live", { root });
+  await deployPublic("live", { root, qualifyApplication: qualify });
   await write("publication.json", {
     ...qualification,
     status: "served-release-verified",

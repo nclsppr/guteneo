@@ -5,12 +5,11 @@ sidebar:
   order: 7
 ---
 
-GitHub CI checks proposed source and then checks `main` again. A separate,
-credential-gated workflow can publish an eligible merged dependency update after
-the complete current-main checks succeed. A separate manual application workflow
-publishes only an explicitly selected, checked current-main revision. The reviewed revision, required job results, clean build,
-authorized publication and served bytes form a chain of evidence with distinct
-owners and failure states.
+When a push to `main` passes `Guteneo checks`, GitHub Actions starts a separate
+workflow for the canonical application. It confirms the exact revision, checks
+D1 and applies any missing reviewed migrations, then deploys the Worker with
+Wrangler and verifies the bytes served by `guteneo.com`. The CI and deployment
+runs have separate outcomes.
 
 [Changes and releases](/engineering/releases/) owns the publication/recovery
 sequence. This page maps the implementation of that sequence to the workflows
@@ -174,80 +173,51 @@ the dependency check compares the actual lockfile with Agents peers, the declare
 template engine and patched Miniflare transport. Package/lock-only changes keep
 full CI without inventing new product features or documentation changes.
 
-The separate dependency-release workflow verifies successful complete CI for the
-exact current `main` push, a genuinely merged Dependabot PR and dependency-only
-files. Only root npm changes qualify for application publication. Service-only
-and workflow-action changes retain their separate release scope. MCP dependency
-changes, including lockfile-only upgrades, also require the
-existing synchronized application/plugin/archive release procedure; it is reported
-as requiring synchronization before publication. A dedicated
-application release token is mandatory; the scanner credential is insufficient.
-The dedicated credential was installed on 29 October. The workflow remains a
-source candidate until authorized merge, current-main checks and its first hosted
-publication are qualified; credential storage alone is no release proof.
+Dependency updates share the canonical main release pipeline. The dependency
+preflight compares MCP runtime packages with the exact PR base or previous main
+commit. A changed SDK resolution requires a higher shared version, including
+when only the lockfile changed. The synchronized package check validates the
+reviewed dependency digest before a build can ship. Private service and marketplace
+releases follow their own procedures. The [dependency maintenance contract](https://github.com/nclsppr/guteneo/blob/main/docs/DEPENDENCY_UPDATES.md)
+records the compatibility holds and their review process.
 
-Publication is serialized, rechecks current `main` and calls the existing clean
-main release command. Exact anonymous served-byte verification follows publication;
-the scheduled public browser monitor remains separate. Failure remains failure; no automatic merge, schema
-migration, provider send or retry is introduced. The
-[maintenance contract](https://github.com/nclsppr/guteneo/blob/main/docs/DEPENDENCY_UPDATES.md)
-owns the observed failures, compatibility holds, activation and recovery steps.
+## Automatic canonical application publication
 
-## Manual application publication
+A completed `Guteneo checks` run triggers `manual-application-release.yml`.
+Only successful same-repository pushes to current `main` qualify. The publisher
+rereads the canonical workflow, SHA, run ID, attempt and complete job inventory
+through GitHub. A full run and an independently requalified identical-tree PR
+proof are both valid. A superseded revision, failed check or unexpected skipped
+job stops publication. Release credentials are confined to the publishing
+workflow. Application and Gare publishers share a queue so a started production
+operation can finish.
 
-`manual-application-release.yml` is a separate `workflow_dispatch` operation;
-`dependency-release.yml` retains its existing bot-only contract. The operator
-supplies the exact current-main commit and canonical successful checks run/attempt
-after creating the matching remote version tag, readable release notes and portable
-release proof. The dispatcher reuses the canonical complete full/reused-job guards,
-requires fresh main/source/tag agreement and shares production concurrency with
-dependency publication. Its GitHub permission remains contents/actions read.
+The immutable push SHA and successful CI attempt identify each deployment.
+The package version still requires an authored release note. A later green
+commit can deploy with the same version and its own SHA. Named GitHub Releases
+retain their immutable version tags and portable test reports.
 
-### Price continuity schema and recovery
-
-The schema phase uses the separately authorized D1 credential for the configured
-database. Publication uses the application token. A release may start from any
-complete ledger prefix ending at 0080 through 0087. The runner verifies the
-original index definitions for 0081 and 0082. For each of 0083–0087, it also
-hashes the complete ordered SQL batch, including its migration-ledger insert,
-and checks the pinned transport digest in the [manual release runner](https://github.com/nclsppr/guteneo/blob/main/scripts/ci/manual-application-release.mjs).
-
-| Migration | Runtime dependency |
+| Step | What the release run verifies |
 | --- | --- |
-| 0083 | Scoped worldwide fax catalog, immutable revisions and indexed route buckets |
-| 0084 | Worldwide fax estimates, retained historical quotes and verified usage settlement under the approved ceiling |
-| 0085 | Email and postal quote continuity, including superseded email policy references |
-| 0086 | Scoped Pingen price observations and refresh leases |
-| 0087 | Independent Resend capacity observations and revised public-price validation |
+| Inspect D1 | Qualify the local source/transport equivalence, compare the hosted ledger and schema at the current prefix, check constraints and global integrity, then record a Time Travel bookmark. |
+| Apply pending SQL | Submit each reviewed missing batch with its ledger row and record its in-flight name. An up-to-date ledger needs only verification. |
+| Publish | Bind the D1 receipt to the release run, original CI attempt, commit and version. Rebuild clean main, check source and assets, recheck qualification, then invoke Wrangler on the canonical application Worker. |
+| Verify the origin | Read the canonical release manifest and compare served file bytes and headers. Retain the receipt and the public manifest under the release run and attempt. |
 
-For the 28 November candidate the local D1 qualification builds the complete
-schema at each prefix. Before the first write the runner compares the remote
-ledger and schema against that prefix, verifies enabled foreign keys and CHECK
-constraints, and records a Time Travel bookmark. Before each subsequent batch
-it verifies current source, CI, tag and the exact expected prefix again. The
-in-flight receipt names the batch before submission. D1 commits its schema
-statements and ledger row together.
+For a new migration, commit its SQL and the reviewed source and transport
+digests together. Test the batch against the Worker already serving requests
+and any supported rollback version. The workflow uses separate D1 and application
+credentials. The 29 November 2026 preflight confirmed the existing application
+secret. Check the D1 credential and the hosted release receipt when qualifying
+the first deployment in your environment.
 
-If a response is lost, inspect the in-flight receipt, the last bookmark and the
-remote ledger and schema. An operator can start a fresh authorized run from the
-verified prefix. Resolve any unexpected prefix, schema drift or credential
-failure before retrying. After 0087 the runner requires the exact complete
-schema, a successful global quick check and zero foreign-key violations, then
-records a second bookmark. A runtime rollback must remain compatible with any
-already-applied schema and retained quotes. Local prefix qualification and
-populated migration tests establish compatibility; the production receipt and
-served checks establish what actually ran.
-
-Only that workflow's successful commit/version-bound schema receipt permits a
-fresh CI/main/tag recheck and the existing guarded application publisher. Served
-verification follows publication; a failed step may have partially applied schema
-or runtime and must be inspected before a deliberate new attempt. The workflow
-retains sanitized hashes/statuses/bookmarks, never customer rows or credentials.
-It performs no rollback, private-service publication, paid provisioning, callback
-activation or business send. Source tests do not qualify hosted authorization or
-production outcomes. The
-[manual publication contract](https://github.com/nclsppr/guteneo/blob/main/docs/MAIN_RELEASE.md#operator-triggered-application-publication)
-owns the precise sequence, maintenance and recovery obligations.
+A lost migration response requires inspection of its in-flight record, bookmark,
+remote schema and ledger. A failed served check requires inspection of the
+currently active Worker and its public manifest. After reconciliation, the
+workflow's manual dispatch accepts the current SHA, successful main CI run ID
+and latest attempt, and repeats the complete qualification. The [application
+release runbook](https://github.com/nclsppr/guteneo/blob/main/docs/MAIN_RELEASE.md#automatic-application-publication)
+owns setup, migration authoring and recovery.
 
 ### An explicitly authorized local operator
 
@@ -263,11 +233,12 @@ Keep `GH_CONFIG_DIR` pointed at the existing GitHub CLI configuration when a
 separate `XDG_CONFIG_HOME` isolates Wrangler; both tools otherwise follow that
 same environment variable.
 
-The same fresh main, complete canonical CI, version tag, local transport proof,
-hosted schema/ledger and constraint gates still apply. Global integrity and foreign
-keys must pass both before and after the two reviewed indexes. Each index and
-ledger INSERT uses the exact Wrangler SQL path used by its documented transactional
-migrations command; a runtime guard requires the exact reviewed Wrangler version
+The local path also requires the exact remote version tag. It checks fresh main,
+complete canonical CI, the local transport proof, hosted schema, ledger and
+constraints. Global integrity and foreign keys must pass before and after the
+reviewed migrations. Each SQL batch and ledger INSERT go through the Wrangler
+path used by its transactional migrations command. A runtime guard requires the
+exact reviewed Wrangler version
 (4.152.0), including the locally installed package used by the operator.
 The SQL is passed as one `--command=<SQL>` argument, preserving leading comments
 without letting the CLI parser interpret them as options. A read-only check on
@@ -726,8 +697,8 @@ Repository variable `CI_FORCE_FULL` provides an explicit full requalification.
 The four common CI actions are pinned to reviewed immutable commits. Update their
 pins with the normal CI-policy qualification and retain Node/runner fingerprints;
 these records are not an attestation of every network service or Ubuntu mirror.
-The dependency release selector accepts only the canonical independently verified
-main gate shape and still publishes through clean-main/served-byte guards.
+The application publisher accepts only the canonical independently verified
+main job inventory and requires a clean checkout and matching served bytes.
 
 The [dated measurements](https://github.com/nclsppr/guteneo/blob/main/docs/CI.md#timing-and-qualification--30-october-2026)
 separate roughly fifteen minutes of normal validation from runner queues and
@@ -795,8 +766,8 @@ attempt into a successful qualification.
 
 The manual Gare release workflow runs on Linux with the reviewed full main
 commit and its successful CI run/attempt as explicit inputs. Locked dependencies
-are installed before qualification, including for the existing manual canonical
-publisher: its qualification imports the TypeScript-backed release checks.
+are installed before qualification, including for the canonical application
+publisher, because its qualification imports the TypeScript-backed release checks.
 Gare additionally requires a matching remote version tag and the same clean
 production source already served by the canonical backend. It rebuilds the
 static artifact, runs desktop/mobile fixtures against those production bytes
@@ -805,7 +776,7 @@ Wrangler publication and served-byte verification.
 
 The existing `CLOUDFLARE_APP_RELEASE_API_TOKEN` is the only release credential;
 its permission to publish this new static Worker/domain must be observed, not
-assumed or expanded automatically. Both manual publishers share the canonical
+assumed or expanded automatically. Gare and the application publisher share the canonical
 production concurrency group. No database migration or provider activation is
 part of the Gare workflow. Its retained run/attempt artifact separates
 qualification, publication started and served verification, with synthetic

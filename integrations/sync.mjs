@@ -3,6 +3,12 @@ import { readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import {
+  isNewer,
+  runtimeDependencyDigest,
+  runtimeFile,
+  versionParts,
+} from "./runtime-dependencies.mjs";
 import { packageFiles } from "./package-files.mjs";
 import { buildSkillCatalog, skillCatalogFile } from "./mcp-skills.mjs";
 
@@ -22,23 +28,6 @@ const json = async (path) => JSON.parse(await readFile(path, "utf8"));
 const guidance =
   "Review the ChatGPT plugin instructions/configuration, increase the application release and all plugin manifest versions, " +
   "run npm run sync:integrations, then rebuild the downloadable archive.";
-
-function versionParts(version) {
-  if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version))
-    throw new Error(
-      "Integration versions must use stable SemVer (major.minor.patch).",
-    );
-  return version.split(".").map(BigInt);
-}
-
-function isNewer(version, previous) {
-  const next = versionParts(version);
-  const prior = versionParts(previous);
-  for (let i = 0; i < next.length; i++) {
-    if (next[i] !== prior[i]) return next[i] > prior[i];
-  }
-  return false;
-}
 
 // Track the MCP entrypoint and every direct local import, including newly added
 // shared schemas and handlers. This intentionally does not traverse the whole
@@ -148,7 +137,14 @@ async function integrationSnapshot(projectRoot) {
     packageSha256: digest(JSON.stringify(packageHashes)),
     sources,
   };
-  return { contract, skillCatalog, updatedManifest };
+  const runtime = {
+    pluginVersion: versions[0],
+    sha256: runtimeDependencyDigest(
+      await json(join(projectRoot, "package.json")),
+      await json(join(projectRoot, "package-lock.json")),
+    ),
+  };
+  return { contract, runtime, skillCatalog, updatedManifest };
 }
 
 export async function integrationState(projectRoot = root) {
@@ -158,6 +154,7 @@ export async function integrationState(projectRoot = root) {
 export async function validateIntegrationSync(projectRoot = root) {
   const {
     contract: current,
+    runtime,
     skillCatalog,
     updatedManifest,
   } = await integrationSnapshot(projectRoot);
@@ -170,6 +167,13 @@ export async function validateIntegrationSync(projectRoot = root) {
       `ChatGPT plugin synchronization record is missing. ${guidance}`,
     );
   }
+  if (
+    JSON.stringify(await json(join(projectRoot, runtimeFile))) !==
+    JSON.stringify(runtime)
+  )
+    throw new Error(
+      `MCP runtime dependency synchronization record is stale. ${guidance}`,
+    );
   if (updatedManifest !== null)
     throw new Error(
       "ChatGPT publication notes are stale. Run npm run sync:integrations.",
@@ -189,6 +193,7 @@ export async function validateIntegrationSync(projectRoot = root) {
 export async function syncIntegrationPackage(projectRoot = root) {
   const {
     contract: current,
+    runtime,
     skillCatalog,
     updatedManifest,
   } = await integrationSnapshot(projectRoot);
@@ -198,9 +203,17 @@ export async function syncIntegrationPackage(projectRoot = root) {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
+  let priorRuntime;
+  try {
+    priorRuntime = await json(join(projectRoot, runtimeFile));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
   if (
     previous &&
-    JSON.stringify(previous) !== JSON.stringify(current) &&
+    (JSON.stringify(previous) !== JSON.stringify(current) ||
+      (priorRuntime &&
+        JSON.stringify(priorRuntime) !== JSON.stringify(runtime))) &&
     !isNewer(current.pluginVersion, previous.pluginVersion)
   )
     throw new Error(
@@ -208,6 +221,10 @@ export async function syncIntegrationPackage(projectRoot = root) {
     );
   if (updatedManifest !== null)
     await writeFile(join(projectRoot, pluginFile), updatedManifest);
+  await writeFile(
+    join(projectRoot, runtimeFile),
+    `${JSON.stringify(runtime, null, 2)}\n`,
+  );
   await writeFile(join(projectRoot, skillCatalogFile), skillCatalog);
   await writeFile(
     join(projectRoot, syncFile),

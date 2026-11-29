@@ -60,8 +60,7 @@ export function verifyMainSource(root) {
   return head;
 }
 
-/** Require a published, exact version anchor; cached local tags are insufficient. */
-export async function verifyReleaseTag(root, sourceCommit) {
+export async function readReleaseVersion(root) {
   let version;
   try {
     version = JSON.parse(
@@ -90,6 +89,12 @@ export async function verifyReleaseTag(root, sourceCommit) {
     !notes.startsWith(`# Guteneo ${version} — `)
   )
     fail("RELEASE_NOTES_VERSION_MISMATCH");
+  return version;
+}
+
+/** Named production releases require the exact remote version tag. */
+export async function verifyReleaseTag(root, sourceCommit) {
+  const version = await readReleaseVersion(root);
   const ref = `refs/tags/v${version}`;
   const rows = git(root, ["ls-remote", "--tags", "origin", ref, `${ref}^{}`])
     .split("\n")
@@ -179,13 +184,14 @@ export async function verifyLocalRelease(root, target, sourceCommit) {
   return manifest;
 }
 
-/** Public publishing only. Dependency injection is for local tests, not CLI flags. */
+/** Only the canonical Actions publisher supplies a qualified push as its release anchor. */
 export async function deployPublic(
   target,
   {
     root = fileURLToPath(new URL("../", import.meta.url)),
     execute = (command, args, options) => execFileSync(command, args, options),
     beforePublish = async () => {},
+    qualifyApplication,
   } = {},
 ) {
   if (!Object.hasOwn(releaseProfiles, target)) fail("RELEASE_TARGET_INVALID");
@@ -202,7 +208,13 @@ export async function deployPublic(
     }
   }
   const sourceCommit = verifyMainSource(root);
-  const anchor = production ? await verifyReleaseTag(root, sourceCommit) : null;
+  const verifyAnchor =
+    target === "live" && qualifyApplication
+      ? qualifyApplication
+      : verifyReleaseTag;
+  const anchor = production ? await verifyAnchor(root, sourceCommit) : null;
+  if (production && anchor?.sourceCommit !== sourceCommit)
+    fail("RELEASE_SOURCE_CHANGED");
   await execute(process.execPath, [join(root, profile.build)], {
     cwd: root,
     stdio: "inherit",
@@ -211,15 +223,21 @@ export async function deployPublic(
   const manifest = await verifyLocalRelease(root, target, sourceCommit);
   if (anchor && manifest.version !== anchor.version)
     fail("RELEASE_MANIFEST_MISMATCH");
-  if (production) await verifyReleaseTag(root, sourceCommit);
   await beforePublish();
   if (
     JSON.stringify(await verifyLocalRelease(root, target, sourceCommit)) !==
     JSON.stringify(manifest)
   )
     fail("RELEASE_ASSETS_CHANGED");
-  // Recheck after reading artifacts too. Do not edit the checkout during publication.
-  if (cleanMain(root) !== sourceCommit) fail("RELEASE_SOURCE_CHANGED");
+  if (production) {
+    const current = await verifyAnchor(root, sourceCommit);
+    if (
+      current?.sourceCommit !== sourceCommit ||
+      current.version !== manifest.version
+    )
+      fail("RELEASE_SOURCE_CHANGED");
+  }
+  if (verifyMainSource(root) !== sourceCommit) fail("RELEASE_SOURCE_CHANGED");
   await execute(
     process.execPath,
     [
