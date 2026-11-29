@@ -133,7 +133,7 @@ test("the splash keeps the full post office legible in the first viewport", asyn
   }
 });
 
-test("films open on VBS posters without loading the canonical artwork", async ({
+test("films open on perforated VBS posters without loading the canonical artwork", async ({
   page,
 }) => {
   const posters: string[] = [];
@@ -150,6 +150,16 @@ test("films open on VBS posters without loading the canonical artwork", async ({
   await poster.scrollIntoViewIfNeeded();
   await expect(poster).toBeVisible();
   await expect(page.locator(".homepage-film-play")).toBeVisible();
+  // The poster is a stamp cut by a perforation mask; the footer keeps the
+  // page's only postmark.
+  expect(
+    await poster.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return style.maskImage || style.webkitMaskImage;
+    }),
+  ).toContain("radial-gradient");
+  await expect(poster.locator("textPath")).toHaveCount(0);
+  await expect(page.locator("svg.vbs-footer-postmark")).toHaveCount(1);
   expect(posters).toEqual([]);
 });
 
@@ -212,7 +222,7 @@ test("edition copy follows the selected language", async ({ page }) => {
   await expect(page.locator("#home-title")).toContainText("Dokumente");
 });
 
-test("dark appearance uses the white VBS logo on the dark surface", async ({
+test("dark appearance uses the white VBS logo, white stamp paper and ivory postmark ink", async ({
   page,
   isMobile,
 }) => {
@@ -223,6 +233,16 @@ test("dark appearance uses the white VBS logo on the dark surface", async ({
     .locator(".public-header .edition-signature img")
     .evaluate((image: HTMLImageElement) => image.currentSrc);
   expect(source).toMatch(/victor-buck-services-logo-white\.svg$/);
+  // The stamp keeps its paper; the postmark follows the wordmark's ivory.
+  const paper = await page
+    .locator("svg.vbs-closing-stamp > path")
+    .first()
+    .evaluate((path) => getComputedStyle(path).fill);
+  expect(paper).toBe("rgb(255, 255, 255)");
+  await expect(page.locator("svg.vbs-footer-postmark")).toHaveCSS(
+    "color",
+    "rgb(246, 245, 239)",
+  );
 });
 
 test("reduced motion shows every sketch still", async ({ page }) => {

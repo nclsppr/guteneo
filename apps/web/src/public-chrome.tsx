@@ -18,11 +18,8 @@ import { publicSiteLabel } from "./public-site-metadata";
 import { useDarkImageMedia } from "./theme-media";
 import { EditionSignature } from "./vbs-brand";
 import { VbsEndorsement } from "./vbs-public";
-import {
-  PostmarkSketch,
-  StampSketch,
-  WorkshopScene,
-} from "./blueprint-sketches";
+import { WorkshopScene } from "./blueprint-sketches";
+import { PostmarkSketch, StampSketch } from "./vbs-philately";
 import "./public-chrome.css";
 
 type PublicPage =

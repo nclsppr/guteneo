@@ -7,13 +7,16 @@ The repository owner approved a separately built co-branded edition for
 edition only: the guteneo portrait and lowercase wordmark keep every rule below;
 the official Victor Buck Services logo appears unaltered beside them, once per
 page; the homepage panorama is replaced by a drafting-room and post office
-scene; the swallows and the printed stamps are absent, a drawn postage stamp
-closing the homepage and a line-art postmark signing the footer; and film
-posters are VBS postage-stamp drawings. The edition plays its own versions of
-the public films: they keep the canonical narration and end on the edition's
-drawn stamp, postmark, `guteneo.com` and Victor Buck Services logo. guteneo.com,
-its emails, Auth0 pages, status, engineering site, native app and its films keep
-the canonical identity.
+scene; the swallows and the printed stamps are absent. An engraved postage
+stamp closes the homepage: its white paper stays white in both themes, with
+transparent perforation and exterior. A date postmark signs the footer in the
+wordmark's ink, ivory on dark, so its guteneo lettering keeps the ink rule.
+Film posters are perforated navy stamps without a postmark, and each postage
+motif appears once on a page. The edition plays its own versions of the public
+films: they keep the canonical narration and end on the edition's drawn stamp,
+postmark, `guteneo.com` and Victor Buck Services logo. guteneo.com, its emails,
+Auth0 pages, status, engineering site, native app and its films keep the
+canonical identity.
 
 The user clarified these rules on 17 September 2026 and subsequently explicitly
 authorized publication. This note describes local candidate validation;

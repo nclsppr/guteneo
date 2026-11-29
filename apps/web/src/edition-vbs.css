@@ -1127,45 +1127,32 @@
   color: var(--vbs-ink-strong);
   --sketch-tone: light-dark(#7cc4f72e, #6cc6ff1f);
 }
-.vbs-workshop-scene .bs-postmark {
-  fill: var(--vbs-sky);
-  font: 600 7.5px/1 var(--font-display);
-  letter-spacing: 0.14em;
-  opacity: 1;
-}
-.vbs-workshop-scene .bs-postmark-center {
-  font: 500 12px/1 var(--font-brand);
-  letter-spacing: 0;
-}
-
-
-/* Line art replaces the printed stamp in this edition: a large stamp closes
-   the homepage and a postmark signs the footer, two different motifs. */
-:is(.vbs-closing-stamp, .vbs-footer-postmark) {
-  display: block;
-  height: auto;
-  color: var(--vbs-ink-strong);
-  --sketch-accent: var(--vbs-sky);
-}
+/* Postage in this edition (apps/web/src/vbs-philately.tsx): one engraved
+   stamp closes the homepage and one postmark signs the shared footer. The
+   stamp keeps its white paper and navy engraving in both themes, lifted by a
+   shadow that follows its perforation; the postmark is struck in the
+   wordmark's ink, ivory on dark. */
 .vbs-closing-stamp {
-  width: clamp(190px, 18vw, 270px);
+  display: block;
+  width: clamp(176px, 15vw, 232px);
+  height: auto;
+  rotate: -3deg;
+  filter: drop-shadow(0 1px 1px light-dark(#0a1b4a29, #00000080))
+    drop-shadow(0 10px 18px light-dark(#0a1b4a1f, #0000008c));
 }
 .vbs-footer-postmark {
-  width: 190px;
-}
-:is(.vbs-footer-postmark, .vbs-film-poster) .bs-postmark {
-  fill: var(--vbs-sky);
-  font: 600 9px/1 var(--font-display);
-  letter-spacing: 0.16em;
-  opacity: 1;
-}
-.vbs-footer-postmark .bs-postmark-center {
-  font: 500 15px/1 var(--font-brand);
-  letter-spacing: 0;
+  display: block;
+  width: 236px;
+  height: auto;
+  color: var(--brand-ink);
+  opacity: 0.92;
+  rotate: -6deg;
 }
 
-/* Film posters: a postage stamp on navy, its perforation on the frame. */
+/* Film posters: a navy stamp perforated at any size. The holes are cut by
+   a mask, so they show the page behind the poster. */
 .vbs-film-poster {
+  --perforation: clamp(4px, 0.55vw, 8px);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -1174,6 +1161,21 @@
   --vbs-sky: var(--vbs-cyan);
   --sketch-accent: var(--vbs-cyan);
   --sketch-tone: #06e1ff1f;
+  -webkit-mask:
+    radial-gradient(var(--perforation), #0000 96%, #000) round
+      calc(-1.5 * var(--perforation)) calc(-1.5 * var(--perforation)) /
+      calc(3 * var(--perforation)) calc(3 * var(--perforation)),
+    linear-gradient(#000 0 0) no-repeat 50% /
+      calc(100% - 3 * var(--perforation)) calc(100% - 3 * var(--perforation));
+  mask:
+    radial-gradient(var(--perforation), #0000 96%, #000) round
+      calc(-1.5 * var(--perforation)) calc(-1.5 * var(--perforation)) /
+      calc(3 * var(--perforation)) calc(3 * var(--perforation)),
+    linear-gradient(#000 0 0) no-repeat 50% /
+      calc(100% - 3 * var(--perforation)) calc(100% - 3 * var(--perforation));
+}
+:root[data-edition="vbs"] .homepage-film-frame:has(> .vbs-film-poster) {
+  background: transparent;
 }
 .vbs-film-poster::before {
   content: "";
@@ -1185,39 +1187,21 @@
   background-size: 28px 28px;
   opacity: 0.4;
 }
+/* The frame rule keeps the same margin on every side, landscape or
+   portrait: a strong outer rule and a fine inner one. */
 .vbs-film-poster-frame {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.vbs-film-perforation {
-  fill: none;
-  stroke: #ffffffb3;
-  stroke-width: 7px;
-  stroke-dasharray: 0 15px;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.vbs-film-rule {
-  fill: none;
-  stroke: #ffffff59;
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+  inset: calc(3 * var(--perforation) + clamp(6px, 1.2vw, 16px));
+  border: 1.5px solid #ffffffb3;
+  outline: 1px solid #ffffff59;
+  outline-offset: -7px;
+  pointer-events: none;
 }
 .vbs-film-poster-art {
   position: absolute;
   inset: 9% 6%;
   width: 88%;
   height: 82%;
-}
-.vbs-film-poster .bs-postmark {
-  fill: var(--vbs-cyan);
-  font-size: 15px;
-}
-.vbs-film-poster .bs-postmark-center {
-  font: 500 26px/1 var(--font-brand);
-  letter-spacing: 0;
 }
 :root[data-edition="vbs"] .homepage-film-play-icon {
   background: var(--vbs-pink-action);

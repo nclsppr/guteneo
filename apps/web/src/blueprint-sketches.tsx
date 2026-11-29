@@ -149,42 +149,13 @@ function Sketch({
   );
 }
 
-/** A postage stamp outline with perforated, scalloped edges. */
-function perforated(x: number, y: number, w: number, h: number, r = 2.2) {
-  const step = r * 3;
-  const edge = (
-    length: number,
-    move: (distance: number) => [number, number],
-  ) => {
-    const count = Math.max(1, Math.floor(length / step));
-    const pad = (length - count * step) / 2;
-    let path = "";
-    for (let index = 0; index < count; index += 1) {
-      const start = pad + index * step + r / 2;
-      const [x1, y1] = move(start);
-      const [x2, y2] = move(start + 2 * r);
-      path += `L${round(x1)} ${round(y1)}A${r} ${r} 0 0 0 ${round(x2)} ${round(y2)}`;
-    }
-    return path;
-  };
-  return `M${x} ${y}${edge(w, (d) => [x + d, y])}L${x + w} ${y}${edge(h, (d) => [x + w, y + d])}L${x + w} ${y + h}${edge(w, (d) => [x + w - d, y + h])}L${x} ${y + h}${edge(h, (d) => [x, y + h - d])}Z`;
-}
-
-/** Wavy cancellation lines struck beside a postmark. */
-function cancellation(x: number, y: number, width: number, rows: number) {
-  let path = "";
-  for (let row = 0; row < rows; row += 1) {
-    path += `M${x} ${y + row * 11}`;
-    for (let wave = 0; wave < width / 24; wave += 1) path += "q6-6 12 0t12 0";
-  }
-  return path;
-}
-
 /**
  * The drafting room and the post office in one wide elevation: sorting
- * cabinet, drawing board with T-square, set square, compass and lamp, a
- * franked envelope under a Luxembourg postmark, framed stamps and the rubber
- * stamp on its pad. It replaces the city panorama in the VBS edition only.
+ * cabinet, drawing board with T-square, set square, compass and lamp, the
+ * letters waiting beside the rubber stamp on its pad, and a globe on the
+ * shelf. It replaces the city panorama in the VBS edition only. The stamp
+ * closing the homepage and the footer's postmark are the page's only postage
+ * motifs, so the scene draws neither.
  */
 export function WorkshopScene(props: SketchProps) {
   const cells = [115, 170, 225].map((x) => `M${x} 70V300`).join("");
@@ -223,22 +194,20 @@ export function WorkshopScene(props: SketchProps) {
       />
       <Line d="M694 24L660 34L672 62Z" />
       <Accent d="M666 48l-4 2" />
-      {/* Franked envelope, postmark and cancellation waves */}
+      {/* Letters waiting on their pile, the top one sealed */}
       <Line d={`${box(770, 258, 130, 26, 4)}${box(780, 234, 130, 24, 4)}`} />
       <Tone d="M800 150h150v84H800z" />
       <Line d={`${box(800, 150, 150, 84, 5)}M800 150L875 198L950 150`} />
-      <Line d={perforated(912, 160, 30, 36)} />
-      {/* A plain cancellation: the footer below carries the lettered
-          postmark, so the scene does not repeat it. */}
-      <Accent d={`${ring(938, 110, 40)}${ring(938, 110, 34)}`} />
-      <Guide d={ring(938, 110, 22)} />
-      <Accent d={cancellation(984, 88, 96, 5)} />
-      {/* Framed stamps on the wall */}
+      <Accent d={ring(875, 198, 6)} />
+      {/* Shelf with a globe on its stand and three ledgers */}
+      <Line d="M990 150H1176M990 156H1176M1010 156v16l16-16M1156 156v16l-16-16" />
+      <Tone d={ring(1066, 85, 44)} />
       <Line
-        d={`${perforated(1020, 58, 42, 52)}${perforated(1076, 52, 42, 52)}${perforated(1132, 60, 42, 52)}`}
+        d={`${ring(1066, 85, 44)}M1022 85H1110M1027.9 63H1104.1M1027.9 107H1104.1M1066 35A50 50 0 0 1 1066 135V143M1046 150h40l-5-7h-30z`}
       />
-      <Tone d="M1026 64h30v40h-30zM1082 58h30v40h-30zM1138 66h30v40h-30z" />
-      <Line d="M1030 92c6-8 12-8 16-2 4-8 10-8 14-4M1086 66h22v16h-22zM1086 66l11 8 11-8M1146 98V76l7-6 7 6v22M1150 98v-8h6v8" />
+      <Guide d="M1066 41a18 44 0 1 0 0 88a18 44 0 1 0 0-88M1066 41V129" />
+      <Accent d={`M1038 98Q1060 52 1094 70${ring(1038, 98, 2.5)}`} />
+      <Line d="M1124 150V104h13v46M1139 150V112h11v38M1152 150l9-36 10 2.5-9 33.5" />
       {/* Rubber stamp and ink pad */}
       <Line d={`${box(1020, 282, 76, 18, 4)}M1028 288h60`} />
       <Line
@@ -624,9 +593,10 @@ export function KeySketch(props: SketchProps) {
 
 /**
  * The homepage splash of the VBS edition: an architect's elevation of a post
- * office, its pediment franked with a perforated stamp, between the drafting
- * table where it is being drawn and the sorting room. Three dispatch routes
- * leave its door: email, fax and the letterbox.
+ * office, an oculus in its pediment, between the drafting table where it is
+ * being drawn and the sorting room. Three dispatch routes leave its door:
+ * email, fax and the letterbox. The stamp closing the homepage engraves the
+ * same building, so the splash carries no stamp of its own.
  *
  * Everything shares one scale so the building keeps its proportions; the
  * splash sizes the drawing to the room it has and never stretches it. The
@@ -693,8 +663,9 @@ export function SplashScene(props: SketchProps) {
         <Line d="M792 330L1200 206L1608 330M845 330L1200 222L1555 330" />
         {/* The winged envelope carved into the frieze identifies the post office. */}
         <Line d="M1178 344h44v24h-44zM1178 344l22 14 22-14M1178 349h-34l10 7h24m0 5h-16l8 6h8M1222 349h34l-10 7h-24m0 5h16l-8 6h-8" />
-        <Line d={`${perforated(1175, 256, 50, 58, 2.4)}M1185 266h30v38h-30z`} />
-        <Accent d="M1189 296l6-9 5 6 5-5 6 8" />
+        <Line
+          d={`${ring(1200, 284, 26)}${ring(1200, 284, 20)}M1180 284H1220M1200 264V304`}
+        />
         {/* Arched door with its keystone, and four tall windows */}
         <Line d="M1128 680V520a72 72 0 0 1 144 0V680M1144 680V524a56 56 0 0 1 112 0V680M1200 468V680M1144 524H1256M1192 448l-3-12h22l-3 12" />
         <Line d={windows} />
@@ -748,117 +719,21 @@ export function SplashScene(props: SketchProps) {
 }
 
 /**
- * A line-art postmark: double ring, place, signature, date and cancellation
- * waves. The VBS edition uses it in the shared footer, where guteneo.com
- * shows its printed stamp. The footer's endorsement names Victor Buck
- * Services, so the postmark does not repeat it.
- */
-export function PostmarkSketch({
-  className,
-  date = "28.11.2026",
-}: {
-  className?: string;
-  date?: string;
-}) {
-  return (
-    <svg
-      className={className ? `blueprint-sketch ${className}` : "blueprint-sketch"}
-      viewBox="0 0 300 150"
-      data-draw="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <path id="postmark-top" d="M30 75a45 45 0 0 1 90 0" />
-      </defs>
-      <path className="bs-line" d={`${ring(75, 75, 58)}${ring(75, 75, 51)}`} />
-      <path className="bs-guide" d={ring(75, 75, 36)} />
-      <path className="bs-accent" d={cancellation(140, 50, 144, 5)} />
-      <text className="bs-postmark">
-        <textPath href="#postmark-top" startOffset="50%" textAnchor="middle">
-          LUXEMBOURG
-        </textPath>
-      </text>
-      <text
-        className="bs-postmark bs-postmark-center"
-        x="75"
-        y="76"
-        textAnchor="middle"
-      >
-        guteneo
-      </text>
-      <text className="bs-postmark" x="75" y="92" textAnchor="middle">
-        {date}
-      </text>
-    </svg>
-  );
-}
-
-/**
- * The large stamp closing the VBS homepage: the splash's post office engraved
- * in a perforated frame and franked with cancellation waves. The footer just
- * below keeps the postmark, so the two motifs never repeat each other.
- */
-export function StampSketch({ className }: { className?: string }) {
-  const columns = [84, 100, 116, 140, 156, 172];
-  const shafts = columns
-    .map((x) => `M${x - 3} 140V198M${x + 3} 140V198`)
-    .join("");
-  const capitals = columns
-    .map((x) => `M${x - 5} 134h10v6h-10zM${x - 5} 198h10v4h-10z`)
-    .join("");
-  const windows = [92, 108, 148, 164]
-    .map((x) => `M${x - 4} 160h8v24h-8z`)
-    .join("");
-  return (
-    <svg
-      className={className ? `blueprint-sketch ${className}` : "blueprint-sketch"}
-      viewBox="0 0 280 290"
-      data-draw="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path className="bs-tone" d="M40 40h176v206H40z" />
-      <path className="bs-line" d={perforated(24, 24, 208, 238, 3)} />
-      <path className="bs-line" d="M40 40h176v206H40z" />
-      <path
-        className="bs-guide"
-        d={`${ring(128, 156, 66)}M128 84V232M52 222H204`}
-      />
-      <path
-        className="bs-line"
-        d={`M66 216H190M72 210H184M76 202H180${shafts}${capitals}${box(78, 120, 100, 14, 3)}M72 120L128 103L184 120M120 202V172a8 8 0 0 1 16 0V202${windows}${ring(128, 112, 4)}`}
-      />
-      <path className="bs-accent" d="M122 123h12v8h-12zM122 123l6 4 6-4" />
-      <path className="bs-accent" d={cancellation(150, 30, 108, 4)} />
-    </svg>
-  );
-}
-
-/**
- * Film posters of the VBS edition: a large postage stamp on navy, its
- * perforation hugging the frame at any aspect ratio, with the dispatch
- * routes (introduction film) or the four roles (roles film) and a Luxembourg
- * postmark. The centre stays open for the shared play control.
+ * Film posters of the VBS edition: a large navy postage stamp whose
+ * stylesheet cuts the perforation and draws the double frame rule at any
+ * size and orientation, around the whole dispatch routes (introduction film)
+ * or the four roles (roles film). The footer carries the page's postmark, so
+ * the poster has none. The centre stays open for the shared play control.
  */
 export function FilmPoster({ film }: { film: "introduction" | "roles" }) {
   const person = (x: number, y: number) =>
     `${ring(x, y - 16, 16)}M${x - 32} ${y + 38}a32 32 0 0 1 64 0`;
   return (
     <div className="vbs-film-poster" aria-hidden="true">
-      <svg
-        className="vbs-film-poster-frame"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        focusable="false"
-      >
-        <rect x="2.2" y="3.6" width="95.6" height="92.8" className="vbs-film-perforation" />
-        <rect x="4.6" y="8.2" width="90.8" height="83.6" className="vbs-film-rule" />
-      </svg>
+      <span className="vbs-film-poster-frame" />
       <svg
         className="blueprint-sketch vbs-film-poster-art"
         viewBox="0 0 1600 900"
-        preserveAspectRatio="xMidYMid slice"
         data-draw="none"
         focusable="false"
       >
@@ -892,28 +767,6 @@ export function FilmPoster({ film }: { film: "introduction" | "roles" }) {
             <Accent d="M1450 520l9 24 24 9-24 9-9 24-9-24-24-9 24-9z" />
           </>
         )}
-        <Accent d={`${ring(1360, 205, 78)}${ring(1360, 205, 68)}`} />
-        <Accent d={cancellation(1046, 170, 216, 5)} />
-        <defs>
-          <path id={`film-postmark-${film}`} d="M1305 205a55 55 0 0 1 110 0" />
-        </defs>
-        <text className="bs-postmark">
-          <textPath
-            href={`#film-postmark-${film}`}
-            startOffset="50%"
-            textAnchor="middle"
-          >
-            LUXEMBOURG
-          </textPath>
-        </text>
-        <text
-          className="bs-postmark bs-postmark-center"
-          x="1360"
-          y="222"
-          textAnchor="middle"
-        >
-          guteneo
-        </text>
       </svg>
     </div>
   );
