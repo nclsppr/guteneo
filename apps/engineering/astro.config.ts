@@ -66,7 +66,7 @@ export default defineConfig({
             render: () => diagramMarkdown("freshness"),
           },
           ServiceRelease: {
-            revision: "guteneo-service-release-diagram-v1",
+            revision: "guteneo-service-release-diagram-v2",
             render: () => serviceReleaseMarkdown(),
           },
           DataModelDiagram: {

@@ -1,5 +1,8 @@
 # Remote D1 migration proof
 
+Production application releases apply missing reviewed SQL in GitHub Actions before
+publishing the Worker. Follow the [migration authoring and recovery procedure](MAIN_RELEASE.md#add-a-migration).
+
 ## Local source/transport integrity protocol — 1 November 2026 candidate
 
 `node scripts/migrate-remote.mjs --verify` qualifies the complete source and

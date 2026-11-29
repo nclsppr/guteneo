@@ -117,9 +117,13 @@ no authority and does not activate a channel.
    note. The sync command copies it into `extensions.com.openai.publication.release_notes`
    and includes the package version automatically.
 3. Run `npm run sync:integrations` to record the reviewed version, package digest
-   and MCP source digests in `integrations/guteneo/mcp-contract.json`, then
-   `npm run check:integrations`. Changed recorded content requires a higher
-   release version. The check also runs in CI and during package builds.
+   and MCP source digests in `integrations/guteneo/mcp-contract.json`. The same
+   command records the `agents` and `@modelcontextprotocol/*` dependency digest
+   in `integrations/mcp-runtime-dependencies.json`. It includes the root manifest
+   and lockfile declarations plus nested matching package entries, so a lockfile-only
+   SDK update also needs a higher synchronized version. Run
+   `npm run check:integrations` to verify the records. CI and package builds run
+   the synchronization check.
 4. Run the changed contract/package tests and `npm run build:integrations`.
    Application and preview builds regenerate their downloadable ZIP and manifest
    from those same sources. Do not copy an old ZIP into a fresh release.

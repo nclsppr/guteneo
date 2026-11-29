@@ -1,11 +1,12 @@
 flowchart TB
   accTitle: Separate source, service and provider qualification
-  accDescr: Exact-source tests precede authorized releases. Private scanner, renderer and validator qualification and external-provider readiness are separate gates. Enabled configuration is not permission to send.
-  source["Reviewed source and dependency locks"] --> ci["Required CI for the exact commit"]
-  ci --> main["Authorized merge: clean main equals fresh origin/main"]
-  main --> assets["Application build and asset fingerprint"]
-  assets --> app["Separately authorized application release"]
-  app --> proof["Canonical release, assets and browser proof"]
+  accDescr: A successful main push triggers the canonical application deployment. The workflow qualifies D1, applies missing migrations and verifies the served Worker. Private scanner, renderer and validator qualification and external-provider readiness are separate gates. Enabled configuration is not permission to send.
+  source["Reviewed source and dependency locks"] --> ci["Full or verified identical-tree PR checks"]
+  ci --> main["Successful push CI on exact current main"]
+  main --> db["Verify D1 and apply reviewed missing migrations"]
+  db --> assets["Rebuild checked source and fingerprint assets"]
+  assets --> app["GitHub Actions publishes Worker with Wrangler"]
+  app --> proof["Verify canonical manifest and served bytes"]
   main --> private["Private service release and qualification"]
   private --> scanner["Scanner: exact bytes and fresh signatures"]
   private --> renderer["Renderer: isolated processing and bounded outputs"]
@@ -21,4 +22,4 @@ flowchart TB
   classDef blue fill:#2450db,color:#ffffff,stroke:#2450db
   classDef paper fill:#fffdf8,color:#181b22,stroke:#9a9da4
   class ci,main,capability,accepted blue
-  class source,assets,app,proof,private,scanner,renderer,validator,operators,providers,authority paper
+  class source,db,assets,app,proof,private,scanner,renderer,validator,operators,providers,authority paper

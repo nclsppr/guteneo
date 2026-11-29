@@ -4,6 +4,7 @@ import test from "node:test";
 import { fullValidationJobs } from "../../scripts/ci/validation-proof.mjs";
 import { migrationPlan } from "../../scripts/migrate-remote.mjs";
 import {
+  applicationReleaseContext,
   createD1Client,
   manualContext,
   migrateReviewedSchema,
@@ -44,9 +45,12 @@ const jobs = fullValidationJobs.map((name, index) => ({
 }));
 function github(changes = {}) {
   let reads = 0;
+  let refReads = 0;
   return async (path) => {
     if (path === "git/ref/heads/main")
-      return { object: { sha: changes.main ?? context.sourceCommit } };
+      return {
+        object: { sha: changes.mainRefs?.[refReads++] ?? context.sourceCommit },
+      };
     if (path === `actions/runs/${context.runId}`)
       return changes.runs?.[reads++] ?? changes.run ?? run;
     if (path.includes("/jobs?"))
@@ -57,11 +61,12 @@ function github(changes = {}) {
     throw new Error("Unexpected fixture read");
   };
 }
-test("manual workflow accepts only exact current main canonical complete successful CI", async () => {
+test("application release accepts only exact current main canonical complete successful CI", async () => {
   const proof = await qualifyManualRelease(context, github());
   assert.equal(proof.validationMode, "full");
   for (const change of [
-    { main: "b".repeat(40) },
+    { mainRefs: ["b".repeat(40)] },
+    { mainRefs: [context.sourceCommit, "b".repeat(40)] },
     { run: { ...run, event: "pull_request" } },
     { run: { ...run, run_attempt: 1 } },
     { jobs: jobs.slice(1) },
@@ -71,20 +76,22 @@ test("manual workflow accepts only exact current main canonical complete success
       ),
     },
     { runs: [run, { ...run, status: "in_progress" }] },
+    { runs: [run, { ...run, run_attempt: run.run_attempt + 1 }] },
   ])
     await assert.rejects(qualifyManualRelease(context, github(change)));
 });
+const releaseEnv = {
+  GITHUB_ACTIONS: "true",
+  GITHUB_EVENT_NAME: "workflow_dispatch",
+  GITHUB_REF: "refs/heads/main",
+  GITHUB_REPOSITORY: context.repository,
+  GITHUB_REPOSITORY_ID: "123",
+  GITHUB_SHA: context.sourceCommit,
+  GH_TOKEN: "fixture",
+  MANUAL_RELEASE_EVIDENCE_DIR: "/tmp/evidence",
+};
 test("manual input cannot select a foreign workflow event, checkout or injected numeric id", () => {
-  const env = {
-    GITHUB_ACTIONS: "true",
-    GITHUB_EVENT_NAME: "workflow_dispatch",
-    GITHUB_REF: "refs/heads/main",
-    GITHUB_REPOSITORY: context.repository,
-    GITHUB_REPOSITORY_ID: "123",
-    GITHUB_SHA: context.sourceCommit,
-    GH_TOKEN: "fixture",
-    MANUAL_RELEASE_EVIDENCE_DIR: "/tmp/evidence",
-  };
+  const env = releaseEnv;
   const event = {
     inputs: {
       source_commit: context.sourceCommit,
@@ -93,8 +100,10 @@ test("manual input cannot select a foreign workflow event, checkout or injected 
     },
   };
   assert.deepEqual(manualContext(env, event), context);
+  assert.deepEqual(applicationReleaseContext(env, event), context);
   for (const changes of [
     { GITHUB_EVENT_NAME: "pull_request" },
+    { GITHUB_EVENT_NAME: "workflow_run" },
     { GITHUB_REF: "refs/heads/feature" },
     { GITHUB_SHA: "b".repeat(40) },
   ])
@@ -102,6 +111,80 @@ test("manual input cannot select a foreign workflow event, checkout or injected 
   for (const value of ["456;echo secret", "0456", "1e3", "9007199254740992"])
     assert.throws(() =>
       manualContext(env, { inputs: { ...event.inputs, ci_run_id: value } }),
+    );
+});
+
+test("automatic publication qualifies the triggering main push and its full or reused gate inventory", async () => {
+  const env = {
+    ...releaseEnv,
+    GITHUB_EVENT_NAME: "workflow_run",
+    GITHUB_SHA: "b".repeat(40),
+  };
+  const event = { action: "completed", repository, workflow_run: run };
+  const selected = applicationReleaseContext(env, event);
+  assert.deepEqual(selected, context);
+  assert.equal(
+    (await qualifyManualRelease(selected, github())).validationMode,
+    "full",
+  );
+  const reusedJobs = jobs.map((job) =>
+    ["dependencies", "qualification", "scanner", "verify"].includes(job.name)
+      ? job
+      : { ...job, conclusion: "skipped" },
+  );
+  assert.equal(
+    (await qualifyManualRelease(selected, github({ jobs: reusedJobs })))
+      .validationMode,
+    "reused",
+  );
+  await assert.rejects(
+    qualifyManualRelease(
+      selected,
+      github({ run: { ...run, head_sha: env.GITHUB_SHA } }),
+    ),
+  );
+});
+
+test("automatic publication rejects untrusted or incomplete upstream events before requesting credentials", () => {
+  const env = { ...releaseEnv, GITHUB_EVENT_NAME: "workflow_run" };
+  const event = { action: "completed", repository, workflow_run: run };
+  for (const changes of [
+    { GITHUB_ACTIONS: "false" },
+    { GITHUB_EVENT_NAME: "pull_request_target" },
+    { GITHUB_REPOSITORY: "unrelated/guteneo" },
+    { GITHUB_REPOSITORY_ID: "234" },
+    { GITHUB_REF: "refs/heads/other" },
+  ])
+    assert.throws(() =>
+      applicationReleaseContext({ ...env, ...changes }, event),
+    );
+  assert.throws(() =>
+    applicationReleaseContext(env, { ...event, action: "requested" }),
+  );
+  assert.throws(() =>
+    applicationReleaseContext(env, {
+      ...event,
+      repository: { ...repository, full_name: "unrelated/guteneo" },
+    }),
+  );
+  for (const changes of [
+    { event: "pull_request" },
+    { repository: { ...repository, id: 789 } },
+    { head_repository: { ...repository, id: 789 } },
+    { head_branch: "feature" },
+    { head_sha: "invalid" },
+    { name: "Other checks" },
+    { path: ".github/workflows/other.yml" },
+    { status: "in_progress" },
+    { conclusion: "cancelled" },
+    { id: "456" },
+    { run_attempt: 0 },
+  ])
+    assert.throws(() =>
+      applicationReleaseContext(env, {
+        ...event,
+        workflow_run: { ...run, ...changes },
+      }),
     );
 });
 
@@ -129,6 +212,8 @@ function d1Fixture({
   applied = 80,
   drift = false,
   quick = "ok",
+  failIntegrityAfterWrite = false,
+  foreignKeys = [],
   loseResponse = false,
 } = {}) {
   const calls = [];
@@ -157,9 +242,16 @@ function d1Fixture({
             : sql === "PRAGMA ignore_check_constraints"
               ? [{ ignore_check_constraints: 0 }]
               : sql === "PRAGMA quick_check"
-                ? [{ quick_check: quick }]
+                ? [
+                    {
+                      quick_check:
+                        failIntegrityAfterWrite && count > applied
+                          ? "corrupt"
+                          : quick,
+                    },
+                  ]
                 : sql === "PRAGMA foreign_key_check"
-                  ? []
+                  ? foreignKeys
                   : assert.fail("Unexpected SQL"),
     }));
   };
@@ -176,7 +268,13 @@ test("source boundary permits exactly the reviewed migrations and exact ledger p
   );
   for (const altered of [
     plan.slice(0, 81),
-    [...plan, { name: "0088_unreviewed.sql" }],
+    [
+      ...plan,
+      { name: `${String(plan.length + 1).padStart(4, "0")}_unreviewed.sql` },
+    ],
+    plan.map((entry, index) =>
+      index === 80 ? { ...entry, sourceSha256: "0".repeat(64) } : entry,
+    ),
     plan.map((entry, index) =>
       index === 83
         ? {
@@ -237,6 +335,14 @@ test("schema first applies each missing migration and ledger row in one batch th
     assert.equal(proof.after.applied, plan.length);
     assert.equal(fixture.count(), plan.length);
     assert.equal(proof.migrations.length, plan.length - applied);
+    const writes = fixture.calls.filter(({ batch }) =>
+      batch?.at(-1).sql.startsWith("INSERT INTO d1_migrations("),
+    );
+    assert.equal(writes.length, plan.length - applied);
+    assert.deepEqual(proof.preMigrationIntegrity, {
+      quickCheck: "ok",
+      foreignKeyViolations: 0,
+    });
     assert.equal(proof.quickCheck, "ok");
     assert.equal(proof.foreignKeyViolations, 0);
     assert.equal(checks, 2 + plan.length - applied);
@@ -268,7 +374,11 @@ test("unknown mutation outcome stops without retry; schema drift and integrity f
     ).length,
     1,
   );
-  for (const change of [{ drift: true }, { quick: "corrupt" }]) {
+  for (const change of [
+    { drift: true },
+    { quick: "corrupt" },
+    { foreignKeys: [{ table: "audit_log", rowid: 1 }] },
+  ]) {
     const failed = d1Fixture(change);
     await assert.rejects(
       migrateReviewedSchema({
@@ -278,8 +388,31 @@ test("unknown mutation outcome stops without retry; schema drift and integrity f
         ensureCurrent: async () => {},
       }),
     );
-    if (change.drift) assert.equal(failed.count(), 80);
+    assert.equal(failed.count(), 80);
   }
+});
+test("post-migration integrity failure retains the attempted work and withholds schema verification", async () => {
+  const fixture = d1Fixture({
+    applied: plan.length - 1,
+    failIntegrityAfterWrite: true,
+  });
+  const recorded = [];
+  await assert.rejects(
+    migrateReviewedSchema({
+      plan,
+      expectedSchema: schema,
+      request: fixture.request,
+      ensureCurrent: async () => {},
+      record: async (entry) => recorded.push(structuredClone(entry)),
+    }),
+    /GLOBAL_INTEGRITY_REQUIRED/,
+  );
+  assert.equal(fixture.count(), plan.length);
+  assert.deepEqual(
+    recorded.at(-1).migrations.map(({ name }) => name),
+    [plan.at(-1).name],
+  );
+  assert.ok(recorded.every(({ status }) => status !== "schema-verified"));
 });
 test("source advancement before a mutation stops with no schema write", async () => {
   const fixture = d1Fixture();
@@ -326,6 +459,7 @@ test("publication consumes only matching successful same-dispatch schema evidenc
     ...context,
     ...qualification,
     status: "schema-verified",
+    preMigrationIntegrity: { quickCheck: "ok", foreignKeyViolations: 0 },
     after: { applied: plan.length, schemaSha256: "a".repeat(64) },
     quickCheck: "ok",
     foreignKeyViolations: 0,
@@ -338,6 +472,7 @@ test("publication consumes only matching successful same-dispatch schema evidenc
     { runAttempt: 1 },
     { version: "1.2.2" },
     { after: { applied: 81 } },
+    { preMigrationIntegrity: undefined },
     { quickCheck: "resource_limit" },
   ])
     assert.throws(
@@ -350,32 +485,54 @@ test("publication consumes only matching successful same-dispatch schema evidenc
       /SAME_RUN_SCHEMA_PROOF_REQUIRED/,
     );
 });
-test("manual workflow stays isolated from dependency release and scopes credentials to each operation", async () => {
+test("a single read-only publisher gates and serializes D1 and Wrangler for verified main", async () => {
+  const workflows = new URL("../../.github/workflows/", import.meta.url);
   const workflow = await readFile(
-    new URL(
-      "../../.github/workflows/manual-application-release.yml",
-      import.meta.url,
-    ),
+    new URL("manual-application-release.yml", workflows),
     "utf8",
   );
   assert.match(workflow, /workflow_dispatch:/);
-  assert.doesNotMatch(
+  assert.match(
     workflow,
-    /workflow_run:|pull_request:|contents: write|actions: write|CLOUDFLARE_SCANNER_API_TOKEN/,
+    /workflow_run:\s+workflows: \[Guteneo checks\]\s+branches: \[main\]\s+types: \[completed\]/,
+  );
+  assert.match(workflow, /github\.event\.workflow_run\.event == 'push'/);
+  assert.match(
+    workflow,
+    /github\.event\.workflow_run\.conclusion == 'success'/,
   );
   assert.match(
     workflow,
-    /group: guteneo-production-application\n  cancel-in-progress: false/,
-  );
-  assert.match(workflow, /CLOUDFLARE_D1_MIGRATION_API_TOKEN/);
-  assert.match(workflow, /manual-application-release\.mjs schema/);
-  assert.match(workflow, /manual-application-release\.mjs publish/);
-  const automatic = await readFile(
-    new URL("../../.github/workflows/dependency-release.yml", import.meta.url),
-    "utf8",
+    /group: guteneo-production-application\s+cancel-in-progress: false/,
   );
   assert.doesNotMatch(
-    automatic,
-    /manual-application-release|D1_MIGRATION|workflow_dispatch/,
+    workflow,
+    /pull_request_target|contents: write|actions: write|CLOUDFLARE_SCANNER_API_TOKEN|actions\/download-artifact/,
   );
+  assert.match(workflow, /ref: main/);
+  const schema = workflow.indexOf("manual-application-release.mjs schema");
+  const publish = workflow.indexOf("manual-application-release.mjs publish");
+  assert.ok(
+    schema > workflow.indexOf("manual-application-release.mjs qualify") &&
+      publish > schema,
+  );
+  assert.match(
+    workflow.slice(schema, publish),
+    /secrets\.CLOUDFLARE_D1_MIGRATION_API_TOKEN/,
+  );
+  assert.doesNotMatch(
+    workflow.slice(schema, publish),
+    /secrets\.CLOUDFLARE_APP_RELEASE_API_TOKEN/,
+  );
+  assert.match(
+    workflow.slice(publish),
+    /secrets\.CLOUDFLARE_APP_RELEASE_API_TOKEN/,
+  );
+  assert.doesNotMatch(
+    workflow.slice(publish),
+    /secrets\.CLOUDFLARE_D1_MIGRATION_API_TOKEN/,
+  );
+  await assert.rejects(readFile(new URL("dependency-release.yml", workflows)), {
+    code: "ENOENT",
+  });
 });

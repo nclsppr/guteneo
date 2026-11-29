@@ -4,10 +4,10 @@ export const serviceReleaseDiagram = {
   asset: "service-release",
   title: "Source, service and provider qualification",
   caption:
-    "A dependency map of separate gates, not an automatic deployment workflow. Each operation uses its applicable dependencies; the optional PDF validator is not required for every dispatch. CI success, hosted-service qualification, provider readiness and authority for one exact communication are distinct evidence.",
+    "The canonical application deploys automatically after current-main checks and D1 qualification. Private services, external providers and permission for one exact communication each have their own gates.",
   width: 1100,
   text: [
-    "Required CI checks the exact reviewed source. An authorized merge and clean main matching a fresh origin/main precede the application build, fingerprint, separately authorized release and canonical asset/browser checks.",
+    "GitHub Actions confirms the successful push's exact SHA and CI attempt, checks D1, applies any missing reviewed migrations, rebuilds the application, publishes the Worker and verifies its served manifest and asset bytes.",
     "Private service releases require their own source and runtime qualification: scanner freshness and exact bytes, isolated renderer outputs and validator profiles/reports. External Telnyx, Pingen and Resend/SES provider readiness is a separate boundary; provider systems do not run inside the Cloudflare private services.",
     "Current capability gates do not approve a dispatch. The current actor, immutable approval, credit and quota must still permit the exact operation before atomic acceptance and durable outbox insertion. Nothing in this diagram authorizes activation, a real send, or automatic retry after an unknown provider outcome.",
   ],

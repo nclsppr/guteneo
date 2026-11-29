@@ -59,19 +59,19 @@ validation and remaining limits in ordinary language. A commit list is not a
 release explanation. The CI verifier requires the matching note and generates
 the [portable test report](CI.md#portable-release-test-evidence).
 
-After exact-current-main CI succeeds, an authorized operator creates the remote
-`v<package-version>` tag on that exact main commit and its GitHub Release. Do not
-move an existing version tag to a newer commit: choose a new synchronized version.
-Mark the release as a candidate until the separate served verification succeeds.
-The live publisher's `verifyReleaseTag` guard queries the remote tag directly
-before building and again immediately before deployment; it accepts lightweight
-or annotated tags only when their resolved commit is the checked clean main.
-Missing, stale, malformed or unreachable tags, mismatched note versions and a
-different manifest version stop publication. Local cached tags cannot satisfy it.
-The VBS production frontend uses the same version anchor and publishes on its
-own Worker after the canonical API grant. Its [release contract](VBS_EDITION.md#build-qualify-and-publish)
-covers local fixture and connected client qualification. The fictional public
-preview retains its own release profile.
+GitHub Actions identifies each canonical application deployment by its exact
+`main` commit and the successful `Guteneo checks` run ID and attempt. Two commits
+with the same package version can both deploy. Each has its own source, CI and
+served-byte evidence. The workflow checks the version and its authored note.
+See [automatic application publication](#automatic-application-publication).
+
+For a **named GitHub Release**, an authorized operator creates the immutable
+`v<package-version>` tag on the checked main commit and publishes its release
+record. Keep each existing tag on its original commit. Local production commands
+and the separate VBS publisher still require an exact remote tag. They resolve
+the lightweight or annotated tag against the remote before building and before
+deployment. The [VBS release contract](VBS_EDITION.md#build-qualify-and-publish)
+covers its separate Worker and canonical API grant.
 
 Download the successful exact-source verification artifact, preserve its run and
 attempt provenance, and attach `test-proof.html` and `test-proof.json` to the
@@ -121,8 +121,8 @@ verification: an unexpected redirect fails the release proof. Remove an obsolete
 alias file from source and rebuild through normal review/CI gates instead of
 following the redirect or excluding the file from verification.
 
-After an authorized merge, fast-forward `main`, verify merged-commit CI and publish
-from a clean checkout of that commit. Retain Cloudflare version/traffic, health
+After an authorized merge, the application publisher qualifies merged-commit CI
+and builds from a clean checkout of that commit. Retain Cloudflare version/traffic, health
 and public `scripts/verify-release.mjs` evidence. Review and preserve test-modified
 tracked reports according to the task; never automatically delete them to bypass
 the guard. Compare release manifest/assets only at the canonical origin:
@@ -153,69 +153,102 @@ prove neither current provider state nor a real signed callback. Retain inspecti
 results separately; see [TELNYX_READINESS.md](TELNYX_READINESS.md) and
 [telnyx-readiness.test.ts](../tests/unit/telnyx-readiness.test.ts).
 
-## Operator-triggered application publication
+## Automatic application publication
 
-The separate [`manual-application-release.yml`](../.github/workflows/manual-application-release.yml)
-workflow is an explicitly dispatched production operation. It does not change
-`dependency-release.yml`, widen bot eligibility, create credentials or publish
-from a pull request. Its read-only GitHub token cannot merge, create a tag or
-attach release assets. Complete the version/tag, readable notes and portable
-release-proof steps above before dispatching it.
+After a push to `main` passes `Guteneo checks`, the [application release
+workflow](../.github/workflows/manual-application-release.yml) starts on its
+`workflow_run: completed` event. This is the release path for every qualified
+main push, including dependency updates. The workflow publishes the canonical
+application Worker at `guteneo.com`. Gare, the VBS frontend, the engineering
+site, private services and native distribution have their own release procedures.
 
-Supply the exact forty-character current `main` commit and the successful
-`Guteneo checks` push run ID and current attempt. The dispatch revision, fresh
-remote `main`, checkout, canonical CI workflow, full or strictly rechecked reused
-job inventory and exact remote version tag must agree. A changed main or concurrent
-CI retry fails qualification. Both manual and eligible dependency publications
-share `guteneo-production-application` concurrency without cancelling a started
-operation. Repository administrators must still avoid advancing main while a
-publication is in progress; Git and Cloudflare operations are not atomic together.
+1. **Qualify the revision.** Read the triggering push's repository, CI workflow
+   path, run ID, latest successful attempt, branch and SHA from GitHub. Require
+   the canonical [full or qualified identical-tree job inventory](CI.md#validate-once-and-qualify-an-identical-main-merge).
+   Compare that SHA to the clean checkout and freshly fetched remote `main`.
+   Validate the package version and its authored release note. The workflow has
+   read access to GitHub Actions and repository contents.
+2. **Reconcile D1.** Rebuild the local source/transport proof. Compare the fixed
+   production database's ledger and schema to the expected schema at that
+   exact prefix. Check foreign-key and CHECK enforcement and global integrity.
+   Save a Time Travel bookmark before mutation. For each missing reviewed file,
+   requalify the source and current ledger, record the in-flight filename, then
+   submit its SQL and ledger insert in one D1 batch. An up-to-date database
+   skips all migration writes.
+3. **Publish the Worker.** Require the complete target schema and ledger,
+   global `quick_check=ok`, zero foreign-key violations, and a receipt bound to
+   this release run, attempt, CI proof, source and version. The locked Wrangler
+   publisher rebuilds the application, checks its source and asset fingerprints
+   and requalifies current main and CI immediately before publication.
+4. **Verify production.** Compare the canonical site's release manifest and
+   served asset bytes with this build. The release run records success only
+   after that comparison. The 30-day `manual-application-release-<run>-<attempt>`
+   artifact retains qualification, schema hashes,
+   bookmarks, any in-flight migration, publication status and the public build
+   manifest. Use the SHA to distinguish deployments of the same version.
 
-The workflow requires the existing `CLOUDFLARE_APP_RELEASE_API_TOKEN` solely for
-application publication and a separate, already authorized
-`CLOUDFLARE_D1_MIGRATION_API_TOKEN` for the fixed production database. No secret
-value is an input or artifact. The documented application token has no D1
-permission. A missing/refused D1 credential fails before schema mutation or
-publication; this workflow has no fallback to scanner credentials, personal OAuth,
-operator-supplied proof or a wider token. Creating or expanding access remains a
-separate explicitly authorized operator action. A read-only D1 credential can
-qualify an already-current schema; a pending migration also needs the provider's
-actual write authorization.
+Application publication and the Gare release share the
+`guteneo-production-application` concurrency group. A release in progress
+finishes before the next starts. A superseded main commit cannot qualify for the
+next write. GitHub and Cloudflare have independent clocks and operations, so a
+failure after a write requires reading the actual state.
 
-The manual schema runner accepts an exact source-prefix ledger from 0080 through 0087. It verifies the two index definitions and the complete pinned SQL batches for the five price migrations. Before and after each batch it compares the remote schema with the locally qualified schema for that exact prefix. Foreign-key and CHECK constraints must be enabled. Divergent schemas require reconciliation.
+### Configure GitHub Actions
 
-Before any write, it retains a Time Travel bookmark and rechecks current source,
-CI and tag. Each reviewed migration and its ledger row use one atomic D1 API batch;
-an in-flight marker is retained before invocation. There is no automatic retry
-of an unknown response. Afterward the exact ledger and complete schema must match,
-with global `quick_check=ok`, no foreign-key violations and enabled constraints.
-The global check's resource refusal is a failure, never a partial-table substitute
-or a passing integrity claim. The existing
-[migration transport protocol](D1_MIGRATION.md) owns its equivalence proof.
+Configure repository Actions secrets in **Settings → Secrets and variables →
+Actions**. `CLOUDFLARE_APP_RELEASE_API_TOKEN` authorizes Wrangler to publish the
+existing application Worker, its assets and routes. `CLOUDFLARE_D1_MIGRATION_API_TOKEN`
+is the independent credential used for D1 ledger/schema reads, bookmarks and
+reviewed migration writes on the fixed production database. Both credentials
+must be present even when there is no pending SQL. The workflow stops on
+missing or refused access. Set and rotate credentials using a secure channel.
+[Cloudflare's GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+describes Wrangler authentication and account/zone scoping.
 
-Only a successful schema receipt generated within that same workflow run/attempt,
-for the same commit and version, permits the publication step. It freshly rechecks
-main/CI/tag and calls the unchanged guarded `deployPublic("live")` implementation.
-This rebuilds exact clean main and verifies canonical served assets afterward.
-The D1 token is absent from that publication step. Runtime publication does not
-activate future schedules or customer callbacks, authorize a real communication,
-provision infrastructure or publish private services.
+On 29 November 2026 the account token `guteneo-d1-migrations-github` was
+created with the single `D1 Write` permission for account Pieper Atlas and
+stored as the D1 repository secret. Cloudflare grants this permission across
+the account's D1 databases. The workflow independently checks the account,
+Worker name and exact production database binding before using the credential.
+The token has no automatic expiration. To rotate it, create a replacement
+with the same scope, verify a Time Travel bookmark read against the production
+database, update the repository secret, and revoke the old token in Cloudflare
+after a successful release. The application token has its own
+[rotation date](DEPENDENCY_UPDATES.md#dated-credential-and-test-evidence).
 
-The `manual-application-release-<run>-<attempt>` artifact retains sanitized
-qualification, schema hashes/ledger names/bookmarks, in-flight state, publication
-status, build log and public release manifest. It contains no document rows,
-recipients, content, tokens or signed URLs. A failed schema/publication step can
-already have changed production; inspect the actual ledger and served release
-before another deliberate dispatch. Do not automatically restore a bookmark or
-roll back runtime. Attach the separately verified public receipt and update the
-GitHub Release status under the existing procedure above.
+The initial bookmark read verified access. The release run and its served-byte
+receipt establish which commit reached production.
 
-The local guard tests use synthetic GitHub/D1 responses and real reviewed migration
-files. They establish refusal, ordering and no-retry behavior, not hosted
-permissions, schema integrity or a deployed release. Run
-`node --test tests/security/manual-application-release.test.mjs` and the unchanged
-main-only/dependency-release guard suites; exact-source hosted CI and the actual
-manual run remain separate required evidence.
+### Add a migration
+
+Commit the next numbered SQL file under `migrations/` and its reviewed
+`sourceSha256` and `transportSha256` entry in
+[`scripts/ci/reviewed-d1-migrations.json`](../scripts/ci/reviewed-d1-migrations.json)
+together. Obtain the digests locally with `node scripts/migrate-remote.mjs`.
+The transport digest covers the final ledger insert. Run
+`node scripts/migrate-remote.mjs --verify` and test the migration on relevant
+populated fixtures. The publisher accepts exact ledger prefixes from migration
+0080 through the last reviewed entry. Existing applied files are immutable.
+Design each batch to work with the Worker still serving traffic and the version
+that might be used for rollback. Split changes requiring a backfill or later
+removal across compatible releases. The [D1 migration protocol](D1_MIGRATION.md)
+owns the SQL equivalence and integrity checks.
+
+### Recover a failed publication
+
+Open the release run and its evidence artifact. If D1 reported an uncertain
+response, inspect the recorded in-flight filename, bookmark, remote ledger and
+actual schema. If Wrangler started, inspect the active Worker and compare the
+served manifest and bytes with the intended source. Resolve drift or credential
+errors before starting another run. A bookmark is a recovery reference.
+Restoring a database or rolling back a Worker requires a separate decision.
+
+Use **Run workflow** on `main` for deliberate recovery. Supply the exact current
+`source_commit`, successful main push `ci_run_id` and latest `ci_run_attempt`.
+The dispatch uses the same qualification, D1 and publication steps. CI for a
+newer main commit must pass before that commit can deploy. Local fixtures test
+these guards. A production release is evidenced by the successful release run
+and its matching served verification.
 
 ### Explicit local operator publication with existing OAuth
 
@@ -296,11 +329,8 @@ profiles with three independent shards each, and aggregate `verify`. `/api/mobil
 dependencies receive complete PR coverage. Main may qualify an identical-source
 full PR proof under [the CI contract](CI.md#validate-once-and-qualify-an-identical-main-merge),
 or execute the full suite; an unavailable proof never bypasses validation. Required `verify`/`scanner` and branch policy are
-unchanged. A separate credential-gated dependency release workflow may publish a
-genuine merged Dependabot root npm update after successful exact-current-main CI.
-It retains the clean-main and served-verification gates below; see
-[the dependency maintenance contract](DEPENDENCY_UPDATES.md) for eligibility,
-dedicated credentials and activation evidence.
+unchanged. Successful push CI triggers [automatic application publication](#automatic-application-publication).
+The [dependency maintenance contract](DEPENDENCY_UPDATES.md) owns package compatibility.
 
 ### Parallel browser execution — 25 October 2026 follow-up
 

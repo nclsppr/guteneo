@@ -51,11 +51,11 @@ source. It neither applies remote migrations nor proves a hosted backup. The
 transport keeps each migration and its ledger insertion in one batch; unsupported
 SQL transformations stop for review rather than silently weakening a guard.
 
-Before an authorized application update, establish which unapplied migrations are
-actually required and whether old/new code can coexist with the schema. An
-authorized operator must verify the remote ledger and recovery position under the
-private release procedure. Applying a migration alone enables no channel and is
-not application publication.
+Review new SQL and its source/transport digests with the application change.
+The release workflow compares the remote ledger and schema to the reviewed
+migration plan, records a recovery bookmark, and applies only the missing
+batches before deploying the Worker. The schema must allow the old Worker to
+keep serving requests throughout the change and after a runtime rollback.
 
 ## Check the exact revision in CI
 
@@ -84,13 +84,12 @@ and produces a portable HTML/JSON report after the existing test inventory gate.
 The [pipeline guide](/engineering/ci-and-release/#portable-release-proof) explains
 the report's inputs and limits.
 
-After exact-current-main CI succeeds, an authorized operator creates
-`v<package-version>` on that main commit and prepares its GitHub Release. The
-live publisher queries the remote tag before the build and before deployment;
-the tag must resolve to the same clean main, the authored note must match the
-version and the built manifest must agree. Cached local tags are insufficient.
-Never move a version tag to publish a later commit. A new source release needs
-its own synchronized version and note. Preview remains a separate surface.
+GitHub Actions anchors the canonical deployment to the immutable main SHA and
+successful CI run/attempt. Consecutive green commits can share a package version.
+For a named GitHub Release, an authorized operator creates the immutable
+`v<package-version>` tag on the exact checked commit and publishes its note and
+evidence. Local production commands and other production surfaces retain their
+own exact remote tag requirements.
 
 Attach the generated `test-proof.html` and `test-proof.json` directly to the
 GitHub Release and link **Download test proof (HTML)** in its body. The HTML opens
@@ -121,10 +120,10 @@ tracked/untracked source and a stale or changed commit. It rebuilds, compares th
 source fingerprint and every generated asset, then repeats its source checks
 before submission.
 
-Reviewing merged-commit CI is a separate release responsibility: the local Git/
-artifact guard does not itself query GitHub job results. Direct platform access
-can also bypass project scripts, so their existence is not a replacement for
-operator authorization or access policy.
+The application release workflow rereads GitHub's merged-commit CI results and
+the current remote main before publication. The local Git and artifact checks
+verify the bytes supplied to Wrangler. Cloudflare authorization controls who can
+submit that build.
 
 Engineering publication uses the same fresh, clean-main guard and requires the
 explicitly reviewed full commit. Its static-only configuration rejects business

@@ -1,0 +1,30 @@
+{
+  "0081_approval_request_lookup.sql": {
+    "sourceSha256": "7eb010de71d07a8af498bd8b7fc1653a03015f2b3bf785b66a45b11aced576da",
+    "transportSha256": "2e9c1ae584bb33fa443c2a09db07ad98bfd105de190e7d06c1df7ed4c6894cee"
+  },
+  "0082_pdf_validation_history.sql": {
+    "sourceSha256": "e9877d8ff3188781f0949c752bd42527bc96a31b08f4d15e91be6ee3bf7f6dcd",
+    "transportSha256": "16f8361351af9adeab6cd1b51a13b018ded5f6609c9d645c20da160e665d6977"
+  },
+  "0083_worldwide_fax_catalog.sql": {
+    "sourceSha256": "f8c4e9ffd1f0cfb16feb32f1ba05ff8637dad8680198c7b4d1ed9bcce717e227",
+    "transportSha256": "f13822d8861af157dc7c5d43ebb7c18daf2842659c74a2f32967a0bae0a625f7"
+  },
+  "0084_fax_price_continuity.sql": {
+    "sourceSha256": "74ebd4dc978b8bc180a5bb77f30816d1d12b2ff079009657abe94fce958bcabb",
+    "transportSha256": "509208a37c5218c53fa3c5a4fac625670756db9991843afe27de67a56609cc60"
+  },
+  "0085_delivery_price_continuity.sql": {
+    "sourceSha256": "9403c8518b03fec5f06eb64dbcefbb7069342715da6a260793233cc07c12101a",
+    "transportSha256": "9f0fe8281b71da163952338fad0119f483f70fc3e7710d327c7c3a1eba68f9da"
+  },
+  "0086_postal_price_references.sql": {
+    "sourceSha256": "0caa2eff78b3112cbf8a19b6ac1a65099c41a2c9ed35167a148d1ed9781d780e",
+    "transportSha256": "a223760476549ff4e1f52c6b971353304786a1bce0d9d5c9da85e3b7b43ceb86"
+  },
+  "0087_resend_price_refresh.sql": {
+    "sourceSha256": "84ba8124c2c842ba71a16df5a6bafc1dbb890783f3d339b74fda9c0051de051a",
+    "transportSha256": "f7644e457f1b5b86678edd13962d29456734cee7a85137ef711a0be2538c5773"
+  }
+}

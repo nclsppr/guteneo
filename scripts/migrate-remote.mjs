@@ -37,10 +37,14 @@ const digest = (text) => createHash("sha256").update(text).digest("hex");
 export async function migrationPlan() {
   const directory = new URL("../migrations/", import.meta.url);
   const names = (await readdir(directory))
-    .filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/.test(name))
+    .filter((name) => name.toLowerCase().endsWith(".sql"))
     .sort();
   const plan = [];
   for (const name of names) {
+    if (!/^\d{4}_[a-z0-9_]+\.sql$/.test(name))
+      throw new Error(
+        "Invalid migration filename: expected NNNN_lowercase_name.sql",
+      );
     const source = await readFile(new URL(name, directory), "utf8");
     const transformed = normalizeD1TriggerGuards(source);
     const statements = unstable_splitSqlQuery(transformed.sql)
