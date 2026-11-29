@@ -205,9 +205,19 @@ missing or refused access. Set and rotate credentials using a secure channel.
 [Cloudflare's GitHub Actions guide](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 describes Wrangler authentication and account/zone scoping.
 
-The 29 November 2026 preflight found the application secret already configured.
-Check both secret names and their rotation dates before activation. The
-successful release run and its served-byte receipt establish the deployed SHA.
+On 29 November 2026 the account token `guteneo-d1-migrations-github` was
+created with the single `D1 Write` permission for account Pieper Atlas and
+stored as the D1 repository secret. Cloudflare grants this permission across
+the account's D1 databases. The workflow independently checks the account,
+Worker name and exact production database binding before using the credential.
+The token has no automatic expiration. To rotate it, create a replacement
+with the same scope, verify a Time Travel bookmark read against the production
+database, update the repository secret, and revoke the old token in Cloudflare
+after a successful release. The application token has its own
+[rotation date](DEPENDENCY_UPDATES.md#dated-credential-and-test-evidence).
+
+The initial bookmark read verified access. The release run and its served-byte
+receipt establish which commit reached production.
 
 ### Add a migration
 
