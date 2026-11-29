@@ -22,9 +22,9 @@ Version 1.4.0 includes the connected edition and its separate fixture. Availabil
 <li id="feature-b6be9f717790">Exact VBS origin grant for credentialed browser API reads and writes using the canonical host-only session, tenant membership and CSRF protections</li>
 <li id="feature-ed71f844faf7">Canonical Auth0 login and signup return to a bounded VBS workspace route with filtered navigation parameters, including personal document entries</li>
 <li id="feature-a7e147c3a146">Stripe portal return to the initiating edition’s billing screen with separate retry keys for distinct return destinations</li>
-<li id="feature-790628db142e">Full-screen homepage for businesses and individuals with the architectural elevation on its own row, space around the drawing and an adapted portrait composition</li>
-<li id="feature-53e3ceaea671">Self-hosted official Victor Buck Services logos, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark</li>
-<li id="feature-7d96cefacd88">Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, responsive article illustrations, drafting-room footer and postage-stamp film posters</li>
+<li id="feature-464de1f316d4">Full-screen homepage for businesses and individuals with a post office elevation drawn at one scale, sized to the first screen without distortion and enlarged on narrow screens</li>
+<li id="feature-56d1d3c488f1">Self-hosted official Victor Buck Services logos shown once per page, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark</li>
+<li id="feature-ba4c7d65eea3">Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, navy page bands including assistant guides, responsive article illustrations, a drawn closing stamp, footer postmark and postage-stamp film posters</li>
 <li id="feature-9a8aa38f9f56">Prerendered public copy, keyboard navigation and reduced-motion support across decorative sketches and transitions</li>
 <li id="feature-1f964e4a98dc">Production assets-only frontend with a noindex policy, a separately built local fictional workspace and independent release-manifest verification</li>
 </ol>

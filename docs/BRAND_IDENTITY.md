@@ -5,10 +5,11 @@
 The repository owner approved a separately built co-branded edition for
 `vbs.guteneo.com`; [VBS_EDITION.md](VBS_EDITION.md) owns it. Inside that
 edition only: the guteneo portrait and lowercase wordmark keep every rule below;
-the official Victor Buck Services logo appears unaltered beside them; the
-homepage panorama is replaced by a drafting-room and post office scene; the
-swallows and the printed footer stamp are absent, with line-art postmarks in
-their place; and film posters are VBS postage-stamp drawings. guteneo.com, its
+the official Victor Buck Services logo appears unaltered beside them, once per
+page; the homepage panorama is replaced by a drafting-room and post office
+scene; the swallows and the printed stamps are absent, a drawn postage stamp
+closing the homepage and a line-art postmark signing the footer; and film
+posters are VBS postage-stamp drawings. guteneo.com, its
 emails, Auth0 pages, status, engineering site, native app and films keep the
 canonical identity.
 

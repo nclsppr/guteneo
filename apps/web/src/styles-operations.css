@@ -5,7 +5,7 @@
   gap: 24px;
 }
 .campaign-layout > .form-panel {
-  align-self: start;
+  align-self: stretch;
 }
 .csv-result {
   margin-top: 27px;

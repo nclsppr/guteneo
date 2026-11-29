@@ -356,6 +356,9 @@ export function DataTable<T>({
                   scope="col"
                   key={column.id}
                   className={column.className}
+                  // Headers share their column's alignment, e.g. the
+                  // right-aligned row actions.
+                  data-column={column.id}
                   aria-sort={
                     sort?.column === column.id
                       ? sort.direction === "asc"

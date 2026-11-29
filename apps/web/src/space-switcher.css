@@ -163,6 +163,17 @@ button.space-switcher-trigger:hover,
   height: 24px;
   font-size: 15px;
 }
+/* In the desktop sidebar both switchers start on the navigation icons'
+   edge and their names on the navigation labels' line. */
+@media (min-width: 1025px) {
+  .sidebar-context .space-switcher-trigger {
+    gap: 9px;
+  }
+  .sidebar-context .application-switcher .space-switcher-mark {
+    width: 24px;
+    height: 24px;
+  }
+}
 @media (max-width: 1024px) {
   /* Its own row in every application header, grid or wrapping flex. */
   .sidebar-context {

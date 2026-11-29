@@ -586,11 +586,13 @@
   }
 }
 
+/* Side-by-side cards share one height so the next block starts level. */
 .account-card-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
+  margin-bottom: 24px;
 }
 .account-card-grid > .form-panel {
   margin: 0;
@@ -636,9 +638,10 @@
 .sender-empty {
   color: var(--muted);
 }
+/* The three steps read as one row of equal columns. */
 .campaign-layout {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
 }
 .campaign-step h2 {
   display: flex;

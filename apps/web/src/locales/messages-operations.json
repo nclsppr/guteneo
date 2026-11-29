@@ -3350,10 +3350,10 @@
     "Prüfen Sie dieses Feld.",
     "Iwwerpréift dëst Feld."
   ],
-  "Prix indicatif": [
-    "Indicative price",
-    "Unverbindlicher Preis",
-    "Onverbindleche Präis"
+  "Prix indicatif : {0}": [
+    "Indicative price: {0}",
+    "Unverbindlicher Preis: {0}",
+    "Onverbindleche Präis: {0}"
   ],
   "jusqu’à {0}": ["up to {0}", "bis zu {0}", "bis zu {0}"],
   "Copier la référence {0}": [

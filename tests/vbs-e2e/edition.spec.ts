@@ -25,7 +25,7 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
-test("the homepage carries the edition, the VBS endorsement and the workshop scene", async ({
+test("the homepage carries the edition, the VBS backing and the workshop scene once", async ({
   page,
   isMobile,
 }) => {
@@ -39,9 +39,9 @@ test("the homepage carries the edition, the VBS endorsement and the workshop sce
     ).toBeVisible();
   await expect(page.locator(".vbs-backing")).toContainText("POST Luxembourg");
   await expect(page.locator(".vbs-credentials li")).toHaveCount(4);
-  await expect(page.locator(".vbs-endorsement")).toContainText(
-    "groupe POST Luxembourg",
-  );
+  // The backing section is this page's endorsement; the footer does not
+  // repeat it here.
+  await expect(page.locator(".vbs-endorsement")).toHaveCount(0);
   // The closing keeps its invitation; the edition keeps only the guteneo
   // logo from the canonical motifs: no city view, swallows or printed stamp.
   await expect(page.locator("#home-closing-title")).toBeVisible();
@@ -50,9 +50,19 @@ test("the homepage carries the edition, the VBS endorsement and the workshop sce
   await expect(
     page.locator(".footer-bird, .public-margin-swallow, .founding-stamp"),
   ).toHaveCount(0);
-  await expect(
-    page.locator("svg.vbs-closing-postmark, svg.vbs-footer-postmark"),
-  ).toHaveCount(2);
+  // One stamp closes the page and one postmark signs the footer: the
+  // homepage never repeats a motif or the VBS logo.
+  await expect(page.locator("svg.vbs-closing-stamp")).toHaveCount(1);
+  await expect(page.locator("svg.vbs-footer-postmark")).toHaveCount(1);
+  await expect(page.locator(".vbs-splash-proof")).toHaveCount(0);
+  const visibleLogos = await page
+    .locator("img.vbs-logo")
+    .evaluateAll(
+      (images) =>
+        images.filter((image) => image.getBoundingClientRect().width > 0)
+          .length,
+    );
+  expect(visibleLogos).toBe(1);
   const logo = await page.request.get(
     "/brand/vbs/victor-buck-services-logo-blue.svg",
   );
@@ -86,7 +96,7 @@ test("the splash keeps the full post office legible in the first viewport", asyn
         document.querySelector(selector)!.getBoundingClientRect().toJSON();
       return {
         box: bounds(".vbs-splash"),
-        scene: bounds(".vbs-splash-scene"),
+        stage: bounds(".vbs-splash-stage"),
         portico: bounds(".vbs-splash-portico"),
         heading: bounds(".vbs-splash-heading"),
         actions: [
@@ -100,12 +110,17 @@ test("the splash keeps the full post office legible in the first viewport", asyn
     expect(splash.box.left).toBe(0);
     expect(splash.box.width).toBeCloseTo(viewport.width, 0);
     expect(splash.box.bottom).toBeGreaterThanOrEqual(viewport.height - 1);
-    expect(splash.scene.width).toBeCloseTo(viewport.width, 0);
-    // Measure the actual building from the roof to its last step. A wide
-    // SVG with its drawing compressed or clipped must also fail this check.
+    expect(splash.stage.width).toBeCloseTo(viewport.width, 0);
+    // Measure the actual building from the roof to its last step: it must
+    // stay large, keep its proportions (a flattened elevation fails the
+    // ratio) and remain whole inside the first screen.
     expect(splash.portico.width / viewport.width).toBeGreaterThan(
-      isMobile ? 0.8 : 0.5,
+      isMobile ? 0.8 : 0.33,
     );
+    expect(splash.portico.height / viewport.height).toBeGreaterThan(
+      isMobile ? 0.2 : 0.3,
+    );
+    expect(splash.portico.height / splash.portico.width).toBeGreaterThan(0.45);
     expect(splash.portico.left).toBeGreaterThan(12);
     expect(splash.portico.right).toBeLessThan(viewport.width - 12);
     expect(splash.portico.top).toBeGreaterThan(splash.heading.bottom + 12);
@@ -147,8 +162,9 @@ for (const path of site.paths.filter((path) => path !== "/"))
     await expect(page.locator("html")).toHaveAttribute("data-edition", "vbs");
     await expect(page.locator(".vbs-endorsement")).toHaveCount(1);
     await expect(page.locator(".public-site-footer-navigation")).toBeVisible();
-    // Article guides keep their own layout; the others show the band sketch.
-    if (!/^\/(assistants|journal)\/.+/.test(path)) {
+    // Journal articles keep their editorial layout; every other page,
+    // assistant guides included, shows the band sketch.
+    if (!/^\/journal\/.+/.test(path)) {
       const sketch = page.locator(".vbs-intro-sketch svg.blueprint-sketch");
       await expect(sketch).toHaveCount(1);
       if (!isMobile) await expect(sketch).toBeVisible();
@@ -159,7 +175,7 @@ for (const path of site.paths.filter((path) => path !== "/"))
 test("edition copy follows the selected language", async ({ page }) => {
   await page.goto("/?lang=lb");
   await expect(page.locator("#home-title")).toContainText("Dokumenter");
-  await expect(page.locator(".vbs-endorsement")).toContainText(
+  await expect(page.locator(".vbs-splash-badge")).toContainText(
     "POST Luxembourg Grupp",
   );
   await page.goto("/?lang=de");

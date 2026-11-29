@@ -19,16 +19,6 @@
     "Privatpersonen",
     "Privatpersounen"
   ],
-  "Entre entreprises": [
-    "Business to business",
-    "Zwischen Unternehmen",
-    "Tëscht Betriber"
-  ],
-  "Des entreprises vers les particuliers": [
-    "Business to consumer",
-    "Von Unternehmen an Privatpersonen",
-    "Vu Betriber u Privatpersounen"
-  ],
   "Un service, deux publics.": [
     "One service, two audiences.",
     "Ein Service, zwei Zielgruppen.",
@@ -148,10 +138,5 @@
     "A 100% subsidiary of the POST Luxembourg group",
     "100-prozentige Tochter der POST Luxembourg Gruppe",
     "100-prozenteg Duechter vum POST Luxembourg Grupp"
-  ],
-  "Références de Victor Buck Services": [
-    "Credentials of Victor Buck Services",
-    "Nachweise von Victor Buck Services",
-    "Referenze vu Victor Buck Services"
   ]
 }

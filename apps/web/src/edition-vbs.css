@@ -335,13 +335,13 @@
   font-size: 14px;
 }
 @media (min-width: 2400px) {
-  /* Declared before the base rule: the doubled class keeps it winning. */
+  /* Declared before the base rule: the doubled class keeps it winning. The
+     header and the splash copy leave the 1440 px frame together. */
   :root[data-edition="vbs"] .public-site.vbs-home.vbs-home {
     --vbs-header: 132px;
+    --vbs-splash-frame: 100vw;
   }
   :root[data-edition="vbs"] .vbs-home > .public-header {
-    width: calc(100% - 2 * var(--vbs-gutter));
-    max-width: none;
     min-height: 132px;
   }
   html[data-edition="vbs"] .vbs-home .public-header .brand {
@@ -422,7 +422,8 @@
     .legal-intro,
     .developer-intro,
     .assistants-intro,
-    .journal-intro
+    .journal-intro,
+    .assistant-guide-public > .assistant-guide-heading
   ) {
   position: relative;
   isolation: isolate;
@@ -457,7 +458,8 @@
     .legal-intro,
     .developer-intro,
     .assistants-intro,
-    .journal-intro
+    .journal-intro,
+    .assistant-guide-public > .assistant-guide-heading
   )::before {
   content: "";
   position: absolute;
@@ -475,7 +477,8 @@
     .legal-intro,
     .developer-intro,
     .assistants-intro,
-    .journal-intro
+    .journal-intro,
+    .assistant-guide-public > .assistant-guide-heading
   )
   :is(h1, h1 em) {
   color: var(--vbs-band-ink);
@@ -486,7 +489,8 @@
     .legal-intro,
     .developer-intro,
     .assistants-intro,
-    .journal-intro
+    .journal-intro,
+    .assistant-guide-public > .assistant-guide-heading
   )
   h1 {
   margin-bottom: 18px;
@@ -499,7 +503,8 @@
     .legal-intro,
     .developer-intro,
     .assistants-intro,
-    .journal-intro
+    .journal-intro,
+    .assistant-guide-public > .assistant-guide-heading
   )
   h1
   em {
@@ -514,7 +519,8 @@
     .legal-intro,
     .developer-intro,
     .assistants-intro,
-    .journal-intro
+    .journal-intro,
+    .assistant-guide-public > .assistant-guide-heading
   )
   :is(p, .legal-date, .editorial-kicker, .assistants-intro-note) {
   color: var(--vbs-band-muted);
@@ -530,6 +536,45 @@
 }
 :root[data-edition="vbs"] .developer-intro .button:hover {
   background: #ffffff1a;
+}
+/* Assistant guides open on the band too, their mark above the title;
+   monochrome marks turn white to stay legible on navy. */
+:root[data-edition="vbs"] .assistant-guide-public > .assistant-guide-heading {
+  align-items: flex-start;
+  gap: 18px;
+  --assistant-monochrome-filter: invert(1);
+}
+:root[data-edition="vbs"]
+  .assistant-guide-public
+  > .assistant-guide-heading
+  > :is(.assistant-brand-mark, .assistant-brand-wordmark) {
+  margin-top: 0;
+}
+/* Guide sections take the edition's display face, not the canonical serif. */
+:root[data-edition="vbs"]
+  :is(
+    .assistant-guide-before,
+    .assistant-guide-instructions,
+    .assistant-guide-verification,
+    .assistant-guide-plugins,
+    .assistant-guide-help,
+    .assistant-guide-sources
+  )
+  > :is(h2, h3) {
+  font: 400 clamp(24px, 2.2vw, 30px) / 1.2 var(--font-display);
+  letter-spacing: -0.02em;
+}
+/* The guide's way into the workspace is its primary action: VBS pink. */
+:root[data-edition="vbs"] .assistant-guide-public .assistant-guide-account-link {
+  border-color: var(--vbs-pink-action);
+  background: var(--vbs-pink-action);
+  color: #ffffff;
+}
+:root[data-edition="vbs"]
+  .assistant-guide-public
+  .assistant-guide-account-link:hover {
+  border-color: var(--vbs-pink-hover);
+  background: var(--vbs-pink-hover);
 }
 :root[data-edition="vbs"] .vbs-intro-sketch {
   position: absolute;
@@ -566,6 +611,9 @@
 :root[data-edition="vbs"] .public-site.vbs-home {
   --vbs-gutter: clamp(22px, 5.7vw, 82px);
   --vbs-header: 98px;
+  /* The header and the splash copy share one frame, so the logo and the
+     title start on the same line at every width. */
+  --vbs-splash-frame: 1440px;
   max-width: none;
   padding-inline: 0;
 }
@@ -575,17 +623,30 @@
   max-width: calc(1440px - 2 * var(--vbs-gutter));
   margin-inline: auto;
 }
+:root[data-edition="vbs"] .vbs-home > .public-header {
+  max-width: calc(var(--vbs-splash-frame) - 2 * var(--vbs-gutter));
+}
 
 /* A full-screen splash at every size, up to 4K: type, controls and the
    drawing all scale with the viewport. */
 .vbs-splash {
   position: relative;
   isolation: isolate;
+  /* Its width aligns the copy with the header frame (cqw below). */
+  container-type: inline-size;
+  --vbs-splash-inset: max(
+    var(--vbs-gutter),
+    (100cqw - var(--vbs-splash-frame)) / 2 + var(--vbs-gutter)
+  );
+  /* Copy sizes follow the frame width, so the title keeps its three lines
+     inside the frame from laptops to 4K. */
+  --vbs-splash-copy: calc(100cqw - 2 * var(--vbs-splash-inset));
+  --vbs-stage-min: clamp(200px, 17vw, 760px);
   display: grid;
   grid-template:
     "heading details" auto
-    "stage stage" minmax(auto, 1fr)
-    "proof proof" auto / minmax(0, 1.65fr) minmax(0, 1fr);
+    "stage stage" minmax(var(--vbs-stage-min), 1fr)
+    / minmax(0, 1.65fr) minmax(0, 1fr);
   column-gap: clamp(26px, 3.6vw, 144px);
   min-height: calc(100svh - var(--vbs-header));
   overflow: hidden;
@@ -622,12 +683,14 @@
 }
 .vbs-splash-heading {
   grid-area: heading;
-  padding: clamp(24px, 4svh, 86px) 0 0 var(--vbs-gutter);
+  padding: clamp(24px, 4svh, 86px) 0 0 var(--vbs-splash-inset);
 }
 .vbs-splash-details {
   grid-area: details;
   align-self: end;
-  padding: 0 var(--vbs-gutter) 0 0;
+  /* The same top margin as the title, so a tall column never touches the
+     header. */
+  padding: clamp(24px, 4svh, 86px) var(--vbs-splash-inset) 0 0;
 }
 .vbs-splash-badge {
   display: inline-flex;
@@ -641,7 +704,8 @@
   border-radius: 999px;
   background: #ffffff14;
   color: var(--vbs-band-ink);
-  font: 500 clamp(13px, min(0.78vw, 1.4vh), 26px) / 1.25 var(--font-display);
+  font: 500 clamp(13px, min(var(--vbs-splash-copy) * 0.0085, 1.4vh), 26px) /
+    1.25 var(--font-display);
   text-decoration: none;
   backdrop-filter: blur(6px);
 }
@@ -672,7 +736,8 @@
   max-width: none;
   margin: 0;
   color: var(--vbs-band-ink);
-  font: 250 clamp(38px, min(4.2vw, 7.2vh), 200px) / 1.02 var(--font-display);
+  font: 250 clamp(38px, min(var(--vbs-splash-copy) * 0.048, 7.2vh), 200px) /
+    1.02 var(--font-display);
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -692,7 +757,7 @@
   max-width: 62ch;
   margin: 0 0 clamp(22px, 3.2vh, 80px);
   color: var(--vbs-band-muted);
-  font-size: clamp(17px, min(1.3vw, 2.3vh), 44px);
+  font-size: clamp(17px, min(var(--vbs-splash-copy) * 0.0145, 2.3vh), 44px);
   line-height: 1.6;
 }
 .vbs-splash-actions {
@@ -701,7 +766,9 @@
   justify-content: flex-start;
   gap: clamp(10px, 0.8vw, 28px);
 }
-@media (min-width: 901px) and (max-width: 1600px) {
+/* Inside the 1440 px frame the details column is narrow: stack the two
+   actions at one width rather than wrapping them unevenly. */
+@media (min-width: 901px) and (max-width: 2399px) {
   .vbs-splash-actions {
     display: grid;
     width: fit-content;
@@ -709,11 +776,11 @@
 }
 /* Large, high-contrast controls: white on pink 4.85:1, white on navy 10:1. */
 .vbs-splash-actions .button {
-  min-height: clamp(52px, min(3.2vw, 5.8vh), 116px);
-  padding-inline: clamp(18px, 1.3vw, 55px);
+  min-height: clamp(52px, min(var(--vbs-splash-copy) * 0.036, 5.8vh), 116px);
+  padding-inline: clamp(18px, var(--vbs-splash-copy) * 0.0145, 55px);
   border-width: clamp(1px, 0.08vw, 3px);
   border-radius: 999px;
-  font-size: clamp(16px, min(0.95vw, 1.75vh), 32px);
+  font-size: clamp(16px, min(var(--vbs-splash-copy) * 0.0106, 1.75vh), 32px);
   font-weight: 600;
   letter-spacing: 0.005em;
 }
@@ -731,60 +798,47 @@
   border-color: #ffffff;
   background: #1d4fb8;
 }
-/* Give the architectural elevation its own row. The drawing and its paper
-   margins scale together, even when translated text wraps above it. */
+/* The elevation fills the room left under the copy, so the whole building
+   stays in the first screen whatever the language. Its box keeps the
+   viewBox proportions (2400 × 620): wide rooms show at least its central
+   2080 units, where every station sits; tall rooms enlarge its central
+   1240 units and leave out the workshop stations. The ground line runs on
+   to both edges. */
 .vbs-splash-stage {
   grid-area: stage;
-  align-self: center;
-  width: 100%;
-  margin: clamp(8px, 2svh, 48px) 0;
+  position: relative;
+  container: vbs-splash-stage / size;
+  margin: clamp(10px, 2svh, 48px) 0 clamp(14px, 2.6svh, 64px);
   pointer-events: none;
 }
 .vbs-splash-scene {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2400 / 628;
-  overflow: hidden;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100cqw * 2400 / 2080, 100cqh * 2400 / 620);
+  height: min(100cqh, 100cqw * 620 / 2080);
+  overflow: visible;
+  translate: -50% 0;
   color: #fff;
 }
+@container vbs-splash-stage (aspect-ratio < 2.4) or (width < 720px) {
+  .vbs-splash-scene {
+    width: min(100cqw * 2400 / 1240, 100cqh * 2400 / 620);
+    height: min(100cqh, 100cqw * 620 / 1240);
+  }
+  .vbs-splash-wings {
+    display: none;
+  }
+}
 .vbs-splash-scene .bs-line {
-  stroke-width: 1.85;
+  stroke-width: 2;
 }
-.vbs-splash .bs-postmark {
-  fill: var(--vbs-cyan);
-  font: 600 13px/1 var(--font-display);
-  letter-spacing: 0.16em;
+.vbs-splash-scene .bs-accent {
+  stroke-width: 2.6;
 }
-.vbs-splash .bs-postmark-center {
-  font: 500 19px/1 var(--font-brand);
-  letter-spacing: 0;
+.vbs-splash-scene .bs-guide {
+  stroke-width: 1;
 }
-.vbs-splash-proof {
-  grid-area: proof;
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(10px, 1vw, 36px) clamp(18px, 2.6vw, 96px);
-  margin: 0;
-  padding: clamp(16px, 1.6vw, 52px) var(--vbs-gutter, 22px);
-  border-top: 1px solid var(--vbs-band-line);
-  background: #00123f80;
-  list-style: none;
-  color: var(--vbs-band-muted);
-  font: 500 clamp(12px, min(0.74vw, 1.3vh), 24px) / 1.3 var(--font-display);
-  letter-spacing: 0.06em;
-}
-.vbs-splash-proof abbr {
-  text-decoration: none;
-}
-.vbs-splash-proof-brand .vbs-logo {
-  height: clamp(36px, min(2.5vw, 4.4vh), 90px);
-}
-
 .vbs-section {
   padding: clamp(56px, 6vw, 92px) 0;
   border-bottom: 1px solid var(--line);
@@ -1085,26 +1139,27 @@
 }
 
 
-/* Line-art postmarks replace the printed stamp in this edition. */
-:is(.vbs-closing-postmark, .vbs-footer-postmark) {
+/* Line art replaces the printed stamp in this edition: a large stamp closes
+   the homepage and a postmark signs the footer, two different motifs. */
+:is(.vbs-closing-stamp, .vbs-footer-postmark) {
   display: block;
   height: auto;
   color: var(--vbs-ink-strong);
   --sketch-accent: var(--vbs-sky);
 }
-.vbs-closing-postmark {
-  width: clamp(240px, 26vw, 380px);
+.vbs-closing-stamp {
+  width: clamp(190px, 18vw, 270px);
 }
 .vbs-footer-postmark {
   width: 190px;
 }
-:is(.vbs-closing-postmark, .vbs-footer-postmark, .vbs-film-poster) .bs-postmark {
+:is(.vbs-footer-postmark, .vbs-film-poster) .bs-postmark {
   fill: var(--vbs-sky);
   font: 600 9px/1 var(--font-display);
   letter-spacing: 0.16em;
   opacity: 1;
 }
-:is(.vbs-closing-postmark, .vbs-footer-postmark) .bs-postmark-center {
+.vbs-footer-postmark .bs-postmark-center {
   font: 500 15px/1 var(--font-brand);
   letter-spacing: 0;
 }
@@ -1235,6 +1290,18 @@
 .vbs-endorsement-link:hover {
   background: #ffffff1a;
 }
+/* One VBS logo per page. The header signature shows it from 721 px; below,
+   where the header hides it, the footer endorsement (or the homepage's
+   backing section) takes it over. */
+@media (min-width: 721px) {
+  .vbs-endorsement-logo,
+  .vbs-backing-logo {
+    display: none;
+  }
+  .vbs-endorsement {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
 :root[data-edition="vbs"] .public-site-footer-navigation h2 {
   color: var(--vbs-ink-strong);
   font-family: var(--font-display);
@@ -1354,6 +1421,35 @@
   color: var(--vbs-band-ink);
   font-weight: 300;
   font-size: clamp(32px, 3.2vw, 44px);
+}
+/* The sketch holds the band's right side, so its actions line up under the
+   title instead of floating between the two. */
+:root[data-edition="vbs"] .page-heading.page-heading-band {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+}
+:root[data-edition="vbs"] .page-heading.page-heading-band > div:first-child {
+  flex: none;
+  max-width: 100%;
+}
+:root[data-edition="vbs"] .page-heading.page-heading-band h1 {
+  margin-bottom: 0;
+}
+:root[data-edition="vbs"] .page-heading-band .page-heading-actions {
+  margin-top: 0;
+}
+:root[data-edition="vbs"]
+  .page-heading-band
+  :is(.administration-heading-controls, .administration-period) {
+  align-items: center;
+  justify-content: flex-start;
+}
+/* Custom dates follow the presets on their line while folded. */
+:root[data-edition="vbs"] .page-heading-band .administration-custom:not([open]) {
+  flex: 0 1 auto;
 }
 :root[data-edition="vbs"] .page-heading.page-heading-band p {
   color: var(--vbs-band-muted);
@@ -1501,12 +1597,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :root[data-edition="vbs"]
-    :is(
-      .vbs-splash-badge,
-      .vbs-splash-lead,
-      .vbs-splash-actions,
-      .vbs-splash-proof
-    ) {
+    :is(.vbs-splash-badge, .vbs-splash-lead, .vbs-splash-actions) {
     animation: vbs-rise var(--motion-enter) var(--motion-ease-out) both;
   }
   :root[data-edition="vbs"] .vbs-splash-lead {
@@ -1514,9 +1605,6 @@
   }
   :root[data-edition="vbs"] .vbs-splash-actions {
     animation-delay: 110ms;
-  }
-  :root[data-edition="vbs"] .vbs-splash-proof {
-    animation-delay: 1s;
   }
   /* Sections below the fold rise once, children 0/50/90/120/150 ms apart. */
   [data-reveal="pending"] > * {
@@ -1593,16 +1681,36 @@
     --vbs-header: 86px;
   }
 }
+@media (max-width: 1024px) {
+  /* In the phone and tablet header the signature follows the wordmark on
+     its line, centred, behind the public header's thin rule. */
+  :root[data-edition="vbs"] .workspace-v2 .sidebar-brand {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  :root[data-edition="vbs"] .workspace-v2 .edition-signature-compact {
+    align-self: center;
+    margin: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--line);
+  }
+}
 @media (max-width: 900px) {
   .vbs-backing {
     grid-template-columns: minmax(0, 1fr);
   }
   .vbs-splash {
+    /* Room for the building at full width: its central 1240 units take
+       half the width in height, plus the stage margins. A landscape phone
+       keeps most of its short screen for the copy. */
+    --vbs-stage-min: min(50vw + 44px, 60svh);
     grid-template:
       "heading" auto
-      "stage" minmax(auto, 1fr)
-      "details" auto
-      "proof" auto / minmax(0, 1fr);
+      "stage" minmax(var(--vbs-stage-min), 1fr)
+      "details" auto / minmax(0, 1fr);
   }
   .vbs-splash-heading,
   .vbs-splash-details {
@@ -1619,16 +1727,16 @@
   .vbs-splash-actions {
     justify-content: center;
   }
-  /* Show one complete elevation with paper on every side on a portrait
-     sheet. The two separate workshop stations rejoin it on wide screens. */
-  .vbs-splash-scene {
-    aspect-ratio: 1460 / 628;
-  }
+  /* The drawing is smaller here: thicker strokes keep it legible. */
   .vbs-splash-scene .bs-line {
-    stroke-width: 2.25;
+    stroke-width: 3.4;
   }
-  .vbs-splash-wings {
-    display: none;
+  .vbs-splash-scene .bs-accent {
+    stroke-width: 4;
+  }
+  .vbs-splash-scene .bs-guide {
+    stroke-width: 1.6;
+    stroke-dasharray: 8 10;
   }
   .vbs-backing-sketch {
     display: none;
@@ -1643,7 +1751,8 @@
       .legal-intro,
       .developer-intro,
       .assistants-intro,
-      .journal-intro
+      .journal-intro,
+      .assistant-guide-public > .assistant-guide-heading
     ) {
     padding-inline-end: clamp(24px, 5vw, 72px);
     min-height: 0;
@@ -1663,7 +1772,8 @@
       .legal-intro,
       .developer-intro,
       .assistants-intro,
-      .journal-intro
+      .journal-intro,
+      .assistant-guide-public > .assistant-guide-heading
     )::before {
     display: none;
   }
@@ -1687,9 +1797,6 @@
   .vbs-splash-actions .button {
     width: 100%;
   }
-  .vbs-splash-proof li:not(.vbs-splash-proof-brand) {
-    font-size: 12px;
-  }
   .vbs-group-figures {
     gap: 12px 32px;
   }
@@ -1705,7 +1812,8 @@
       .legal-intro,
       .developer-intro,
       .assistants-intro,
-      .journal-intro
+      .journal-intro,
+      .assistant-guide-public > .assistant-guide-heading
     ) {
     border: 1px solid CanvasText;
   }

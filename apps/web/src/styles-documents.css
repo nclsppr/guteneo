@@ -278,13 +278,18 @@
   margin: 0;
   cursor: pointer;
 }
+/* The three choices share one height, with their icons, names and prices
+   on the same lines whatever the length of each price. */
 .channel-selector span {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  height: 100%;
   min-height: 76px;
+  padding: 12px 10px;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  text-align: center;
   border: 1px solid var(--line);
   font-size: 14px;
   border-radius: var(--radius);

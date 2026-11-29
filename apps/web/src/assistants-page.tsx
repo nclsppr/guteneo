@@ -22,7 +22,14 @@ export function AssistantsPage({ assistantId }: { assistantId?: string }) {
               <ArrowLeft size={18} aria-hidden="true" />
               {msg("All assistants")}
             </a>
-            <AssistantGuide assistantId={assistant.id} />
+            <AssistantGuide
+              assistantId={assistant.id}
+              decoration={
+                __VBS_EDITION__ ? (
+                  <VbsPageSketch path={`/assistants/${assistant.id}/`} />
+                ) : undefined
+              }
+            />
           </>
         ) : assistantId ? (
           <section className="assistants-intro">

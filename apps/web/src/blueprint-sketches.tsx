@@ -228,41 +228,11 @@ export function WorkshopScene(props: SketchProps) {
       <Tone d="M800 150h150v84H800z" />
       <Line d={`${box(800, 150, 150, 84, 5)}M800 150L875 198L950 150`} />
       <Line d={perforated(912, 160, 30, 36)} />
+      {/* A plain cancellation: the footer below carries the lettered
+          postmark, so the scene does not repeat it. */}
       <Accent d={`${ring(938, 110, 40)}${ring(938, 110, 34)}`} />
+      <Guide d={ring(938, 110, 22)} />
       <Accent d={cancellation(984, 88, 96, 5)} />
-      <defs>
-        <path id="workshop-postmark-top" d="M906 110a32 32 0 0 1 64 0" />
-        <path id="workshop-postmark-bottom" d="M903 112a35 35 0 0 0 70 0" />
-      </defs>
-      <text className="bs-postmark">
-        <textPath
-          href="#workshop-postmark-top"
-          startOffset="50%"
-          textAnchor="middle"
-        >
-          LUXEMBOURG
-        </textPath>
-      </text>
-      <text className="bs-postmark">
-        <textPath
-          href="#workshop-postmark-bottom"
-          startOffset="50%"
-          textAnchor="middle"
-        >
-          victor buck services
-        </textPath>
-      </text>
-      <text
-        className="bs-postmark bs-postmark-center"
-        x="938"
-        y="110"
-        textAnchor="middle"
-      >
-        guteneo
-      </text>
-      <text className="bs-postmark" x="938" y="123" textAnchor="middle">
-        28.11.2026
-      </text>
       {/* Framed stamps on the wall */}
       <Line
         d={`${perforated(1020, 58, 42, 52)}${perforated(1076, 52, 42, 52)}${perforated(1132, 60, 42, 52)}`}
@@ -654,112 +624,122 @@ export function KeySketch(props: SketchProps) {
 
 /**
  * The homepage splash of the VBS edition: an architect's elevation of a post
- * office portico, its pediment franked with a perforated stamp, flanked by
- * the drawing board and the letterbox, with the three dispatch routes rising
- * from its door. Drawn to fill the whole width, from phones to 4K screens.
+ * office, its pediment franked with a perforated stamp, between the drafting
+ * table where it is being drawn and the sorting room. Three dispatch routes
+ * leave its door: email, fax and the letterbox.
+ *
+ * Everything shares one scale so the building keeps its proportions; the
+ * splash sizes the drawing to the room it has and never stretches it. The
+ * viewBox (2400 × 620) is mirrored in `.vbs-splash-scene` in edition-vbs.css.
+ * Every station sits within the central 2080 units, so wide screens may
+ * trim the empty margins; the central 1240 units (building, email and fax)
+ * are the part narrow screens keep, `.vbs-splash-wings` holding the rest.
  */
 export function SplashScene(props: SketchProps) {
-  const columns = [892, 1000, 1108, 1292, 1400, 1508];
+  // Six columns with a wider central bay for the door.
+  const columns = [836, 964, 1092, 1308, 1436, 1564];
   const shafts = columns
-    .map((x) => `M${x - 14} 482V672M${x + 14} 482V672`)
+    .map((x) => `M${x - 16} 402V666M${x + 16} 402V666`)
     .join("");
   const capitals = columns
-    .map((x) => `M${x - 24} 472h48v10h-48zM${x - 22} 672h44v8h-44z`)
+    .map((x) => `M${x - 28} 388h56v14h-56zM${x - 19} 409h38`)
     .join("");
-  const flutes = columns.map((x) => `M${x} 492V662`).join("");
+  const bases = columns.map((x) => `M${x - 26} 666h52v14h-52z`).join("");
+  const flutes = columns.map((x) => `M${x} 416V656`).join("");
+  const windows = [900, 1028, 1372, 1500]
+    .map(
+      (x) =>
+        `M${x - 24} 486h48v130h-48zM${x} 486V616M${x - 24} 528h48M${x - 32} 476h64M${x - 30} 622h60`,
+    )
+    .join("");
   const steps = [0, 1, 2, 3]
-    .map((i) => `M${790 - i * 34} ${712 + i * 12}H${1610 + i * 34}`)
+    .map((i) => {
+      const y = 712 + i * 12;
+      const left = 770 - i * 34;
+      const right = 1630 + i * 34;
+      return `M${left} ${y}H${right}M${left} ${y}V${y + 12}M${right} ${y}V${y + 12}`;
+    })
     .join("");
-  const pigeonholes = [1770, 1830, 1890, 1950]
+  const pigeonholes = [2018, 2066, 2114, 2162]
     .map((x) => `M${x} 520V700`)
     .join("");
-  const shelves = [556, 592, 628, 664].map((y) => `M1740 ${y}H1980`).join("");
+  const shelves = [556, 592, 628, 664].map((y) => `M1970 ${y}H2210`).join("");
+  // The wall clock's twelve hour marks, longer at the quarters.
+  const clockTicks = Array.from({ length: 12 }, (_, hour) => {
+    const angle = (hour * Math.PI) / 6;
+    const inner = hour % 3 === 0 ? 30 : 35;
+    const x = Math.sin(angle);
+    const y = -Math.cos(angle);
+    return `M${round(2090 + x * inner)} ${round(432 + y * inner)}L${round(2090 + x * 40)} ${round(432 + y * 40)}`;
+  }).join("");
   return (
-    <Sketch {...props} viewBox="0 166 2400 628" align="xMidYMax slice">
-      {/* Ground line shared by the elevation and both workshop stations. */}
-      <Line d="M0 760H2400M0 768H2400" />
-      <g transform="translate(1200 760) scale(1.28) translate(-1200 -760)">
-        <Guide d="M1200 308V779M560 470H1840" />
-        <Guide d={`${ring(1200, 520, 230)}M760 760L1200 330L1640 760`} />
-        <g className="vbs-splash-portico">
-          {/* Portico: stairs, plinth, columns, entablature and pediment */}
-          <Line d={steps} />
-          <Line d={box(830, 680, 740, 32)} />
-          <Tone d="M840 472h720v200H840z" />
-          <Line d={`${shafts}${capitals}`} />
-          <Guide d={flutes} />
-          <Line d={`${box(820, 430, 760, 42)}M806 422H1594`} />
-          <Line d="M790 422L1200 330L1610 422" />
-          {/* The winged envelope carved into the frieze identifies the post office. */}
-          <Line d="M1177 437h46v28h-46zM1177 437l23 16 23-16M1177 442h-36l11 8h25m0 5h-17l9 7h8M1223 442h36l-11 8h-25m0 5h17l-9 7h-8" />
-          <Line
-            d={`${perforated(1172, 356, 56, 60, 2.6)}M1184 368h32v36h-32z`}
-          />
-          <Accent d="M1189 397l6-10 6 7 5-5 5 8" />
-          {/* Door and windows */}
-          <Line d="M1146 672V580a54 54 0 0 1 108 0V672M1200 526V672" />
-          <Line d="M922 560h56v92h-56zM1030 560h56v92h-56zM1314 560h56v92h-56zM1422 560h56v92h-56zM950 560v92M1058 560v92M1342 560v92M1450 560v92" />
-        </g>
-        {/* Dispatch routes leaving the door: email, fax and post */}
-        <Accent d="M1146 696H812C752 696 716 640 709 478M1254 696H1588C1648 696 1684 640 1691 476" />
+    <Sketch {...props} viewBox="0 170 2400 620" align="xMidYMax slice">
+      {/* Ground line, long enough to reach both edges of any screen. */}
+      <Line d="M-2400 760H4800M-2400 768H4800" />
+      {/* Regulating lines: axis, circle and triangle on the roof's apex. */}
+      <Guide
+        d={`M1200 176V788${ring(1200, 476, 270)}M668 760L1200 206L1732 760M600 438H1800`}
+      />
+      <g className="vbs-splash-portico">
+        <Tone d="M824 388h752v292H824zM845 330L1200 222L1555 330z" />
+        {/* Steps, podium, columns, entablature and pediment */}
+        <Line d={steps} />
+        <Line d={box(800, 680, 800, 32)} />
+        <Line d={`${shafts}${capitals}${bases}`} />
+        <Guide d={flutes} />
         <Line
-          d={`${box(682, 438, 54, 36, 4)}M682 438L709 458L736 438${box(1664, 440, 54, 32, 4)}M1672 440V426h26l7 7v7M1676 456h14M1676 463h10`}
+          d={`${box(820, 340, 760, 48)}M820 372H1580M792 330H1608M804 340H1596`}
         />
+        <Line d="M792 330L1200 206L1608 330M845 330L1200 222L1555 330" />
+        {/* The winged envelope carved into the frieze identifies the post office. */}
+        <Line d="M1178 344h44v24h-44zM1178 344l22 14 22-14M1178 349h-34l10 7h24m0 5h-16l8 6h8M1222 349h34l-10 7h-24m0 5h16l-8 6h-8" />
+        <Line d={`${perforated(1175, 256, 50, 58, 2.4)}M1185 266h30v38h-30z`} />
+        <Accent d="M1189 296l6-9 5 6 5-5 6 8" />
+        {/* Arched door with its keystone, and four tall windows */}
+        <Line d="M1128 680V520a72 72 0 0 1 144 0V680M1144 680V524a56 56 0 0 1 112 0V680M1200 468V680M1144 524H1256M1192 448l-3-12h22l-3 12" />
+        <Line d={windows} />
       </g>
+      {/* Email rises on the left of the door, fax on the right. */}
+      <Accent d="M1144 696H824C760 696 696 650 688 468M680 478l8-10 8 10M1256 696H1576C1640 696 1704 650 1712 468M1704 478l8-10 8 10" />
+      <Line
+        d={`${box(658, 416, 60, 40, 4)}M658 416L688 440L718 416M622 426h22M614 436h26M626 446h14`}
+      />
+      <Line
+        d={`${box(1684, 424, 56, 32, 4)}M1692 424V406h30l8 8v10M1698 414h18M1698 420h12M1694 440h16M1694 447h10M1724 440h8M1724 447h8`}
+      />
       <g className="vbs-splash-wings">
-        <Accent d="M1269 689C1480 730 1820 753 2070 701Q2194 674 2194 644" />
-        <g transform="translate(-163 0)">
-          {/* Drawing board, lamp and stool on the left */}
-          <Tone d="M300 520h330v190H300z" />
-          <Line
-            d={`${box(300, 520, 330, 190)}M320 540h180v120H320zM336 556h60v32h-60zM336 604h140M336 620h120M336 636h150`}
-          />
-          <Line d="M286 610h12v34h-12zM298 624H612M298 634H612M540 700L600 700L540 640Z" />
-          <Line
-            d={`M640 520L700 452L626 418${ring(640, 520, 6)}${ring(700, 452, 5)}M626 418L590 430L604 462Z`}
-          />
-          <Guide d="M598 456L520 530M612 460L590 530" />
-          <Line d="M420 710V760M520 710V760M380 760h180" />
-          <DimensionH x1={300} x2={630} y={500} label="841" />
-        </g>
-        <g transform="translate(76 0)">
-          {/* Sorting cabinet, letterbox and postmark on the right */}
-          <Line d={`${box(1740, 520, 240, 180)}${pigeonholes}${shelves}`} />
-          <Accent d="M1778 527h42v23h-42zM1778 527l21 14 21-14M1898 600h43v23h-43zM1898 600l22 14 21-14" />
-          <Line d="M1748 548h18M1810 584h14M1868 548h16M1928 620h18M1748 656h16M1872 692h14" />
-          <Tone d="M2070 560h96v84h-96z" />
-          <Line d="M2118 760V644M2070 644V586a48 34 0 0 1 96 0V644zM2092 600h52M2166 600h16v-20h-16" />
-        </g>
-        <g transform="translate(-42 -66)">
-          <Accent d={`${ring(2186, 470, 52)}${ring(2186, 470, 45)}`} />
-          <Accent d={cancellation(2244, 446, 120, 4)} />
-          <defs>
-            <path id="splash-postmark-top" d="M2147 470a39 39 0 0 1 78 0" />
-          </defs>
-          <text className="bs-postmark">
-            <textPath
-              href="#splash-postmark-top"
-              startOffset="50%"
-              textAnchor="middle"
-            >
-              LUXEMBOURG
-            </textPath>
-          </text>
-          <text
-            className="bs-postmark bs-postmark-center"
-            x="2186"
-            y="484"
-            textAnchor="middle"
-          >
-            guteneo
-          </text>
-        </g>
-        {/* Title block, as in the corner of every drawing */}
-        <Line d={`${box(2214, 694, 146, 46, 4)}M2290 694V740`} />
-        <Label x={2252} y={721}>
+        {/* The post route walks down the steps to the letterbox. */}
+        <Accent d="M1262 702C1420 712 1520 752 1660 752C1748 752 1770 616 1818 616M1810 608l8 8-8 8" />
+        <Tone d="M1830 560h96v84h-96z" />
+        <Line d="M1878 760V644M1830 644V586a48 34 0 0 1 96 0V644zM1852 600h52M1926 600h16v-20h-16" />
+        {/* Drafting table: the same elevation on the sheet, parallel rule,
+            set square and lamp. */}
+        <Tone d="M190 500h340v200H190z" />
+        <Line
+          d={`${box(190, 500, 340, 200)}${box(214, 522, 240, 150, 4)}M244 574L334 548L424 574M240 574H428M244 580H424M256 584V636M286 584V636M316 584V636M352 584V636M382 584V636M412 584V636M322 642V616a12 12 0 0 1 24 0V642M240 642H428M236 648H432`}
+        />
+        <Line d="M176 646h12v36h-12zM188 656H512M188 666H512M466 650L522 650L466 594Z" />
+        <Line
+          d={`M530 500L590 440L562 410${ring(530, 500, 6)}${ring(590, 440, 5)}M562 410L526 422L540 454Z`}
+        />
+        <Guide d="M534 448L456 522M548 452L526 522" />
+        <Line d="M262 700L246 760M458 700L474 760M254 730H466" />
+        <DimensionH x1={190} x2={530} y={482} label="841" />
+        {/* Sorting cabinet under the post office clock. The lettered
+            postmark stays the footer's: the page shows it once. */}
+        <Line d={`${box(1970, 520, 240, 180)}${pigeonholes}${shelves}`} />
+        <Accent d="M1978 528h32v20h-32zM1978 528l16 11 16-11M2170 600h32v20h-32zM2170 600l16 11 16-11" />
+        <Line d="M2026 548h18M2074 584h14M2122 548h16M2074 656h16M1982 620h18M2122 692h14M2170 548h16M2026 692h12M1986 700V760M2194 700V760" />
+        <Line
+          d={`M2090 386V366M2076 366H2104${ring(2090, 432, 46)}${ring(2090, 432, 41)}${clockTicks}M2090 432L2073.6 420.5${ring(2090, 432, 3)}`}
+        />
+        <Accent d="M2090 432L2116 417" />
+        {/* Title block in the sheet's corner */}
+        <Line d={`${box(2096, 206, 132, 44, 4)}M2162 206V250`} />
+        <Label x={2129} y={233}>
           1:200
         </Label>
-        <Label x={2325} y={721}>
+        <Label x={2195} y={233}>
           A1
         </Label>
       </g>
@@ -769,7 +749,9 @@ export function SplashScene(props: SketchProps) {
 
 /**
  * A line-art postmark: double ring, place, signature, date and cancellation
- * waves. The VBS edition uses it where guteneo.com shows its printed stamp.
+ * waves. The VBS edition uses it in the shared footer, where guteneo.com
+ * shows its printed stamp. The footer's endorsement names Victor Buck
+ * Services, so the postmark does not repeat it.
  */
 export function PostmarkSketch({
   className,
@@ -788,7 +770,6 @@ export function PostmarkSketch({
     >
       <defs>
         <path id="postmark-top" d="M30 75a45 45 0 0 1 90 0" />
-        <path id="postmark-bottom" d="M26 77a49 49 0 0 0 98 0" />
       </defs>
       <path className="bs-line" d={`${ring(75, 75, 58)}${ring(75, 75, 51)}`} />
       <path className="bs-guide" d={ring(75, 75, 36)} />
@@ -796,11 +777,6 @@ export function PostmarkSketch({
       <text className="bs-postmark">
         <textPath href="#postmark-top" startOffset="50%" textAnchor="middle">
           LUXEMBOURG
-        </textPath>
-      </text>
-      <text className="bs-postmark">
-        <textPath href="#postmark-bottom" startOffset="50%" textAnchor="middle">
-          victor buck services
         </textPath>
       </text>
       <text
@@ -814,6 +790,47 @@ export function PostmarkSketch({
       <text className="bs-postmark" x="75" y="92" textAnchor="middle">
         {date}
       </text>
+    </svg>
+  );
+}
+
+/**
+ * The large stamp closing the VBS homepage: the splash's post office engraved
+ * in a perforated frame and franked with cancellation waves. The footer just
+ * below keeps the postmark, so the two motifs never repeat each other.
+ */
+export function StampSketch({ className }: { className?: string }) {
+  const columns = [84, 100, 116, 140, 156, 172];
+  const shafts = columns
+    .map((x) => `M${x - 3} 140V198M${x + 3} 140V198`)
+    .join("");
+  const capitals = columns
+    .map((x) => `M${x - 5} 134h10v6h-10zM${x - 5} 198h10v4h-10z`)
+    .join("");
+  const windows = [92, 108, 148, 164]
+    .map((x) => `M${x - 4} 160h8v24h-8z`)
+    .join("");
+  return (
+    <svg
+      className={className ? `blueprint-sketch ${className}` : "blueprint-sketch"}
+      viewBox="0 0 280 290"
+      data-draw="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path className="bs-tone" d="M40 40h176v206H40z" />
+      <path className="bs-line" d={perforated(24, 24, 208, 238, 3)} />
+      <path className="bs-line" d="M40 40h176v206H40z" />
+      <path
+        className="bs-guide"
+        d={`${ring(128, 156, 66)}M128 84V232M52 222H204`}
+      />
+      <path
+        className="bs-line"
+        d={`M66 216H190M72 210H184M76 202H180${shafts}${capitals}${box(78, 120, 100, 14, 3)}M72 120L128 103L184 120M120 202V172a8 8 0 0 1 16 0V202${windows}${ring(128, 112, 4)}`}
+      />
+      <path className="bs-accent" d="M122 123h12v8h-12zM122 123l6 4 6-4" />
+      <path className="bs-accent" d={cancellation(150, 30, 108, 4)} />
     </svg>
   );
 }
