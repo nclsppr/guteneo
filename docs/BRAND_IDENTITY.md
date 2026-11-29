@@ -9,9 +9,11 @@ the official Victor Buck Services logo appears unaltered beside them, once per
 page; the homepage panorama is replaced by a drafting-room and post office
 scene; the swallows and the printed stamps are absent, a drawn postage stamp
 closing the homepage and a line-art postmark signing the footer; and film
-posters are VBS postage-stamp drawings. guteneo.com, its
-emails, Auth0 pages, status, engineering site, native app and films keep the
-canonical identity.
+posters are VBS postage-stamp drawings. The edition plays its own versions of
+the public films: they keep the canonical narration and end on the edition's
+drawn stamp, postmark, `guteneo.com` and Victor Buck Services logo. guteneo.com,
+its emails, Auth0 pages, status, engineering site, native app and its films keep
+the canonical identity.
 
 The user clarified these rules on 17 September 2026 and subsequently explicitly
 authorized publication. This note describes local candidate validation;
@@ -169,7 +171,8 @@ Preserve the official source images and the distinct roles of portrait,
 stamp and emblem. This clarification does not require recoloring historical
 sources. Promotional and role films retain the approved ending card with
 the official V5 halftone stamp, postmark and `guteneo.com`, and the approved
-montage. Revisions follow the repository's Remotion sources and locked
+montage. The VBS edition's separately rendered films follow
+[VBS_EDITION.md](VBS_EDITION.md). Revisions follow the repository's Remotion sources and locked
 dependencies. Historical evidence below is not renewed validation or
 publication of those media.
 

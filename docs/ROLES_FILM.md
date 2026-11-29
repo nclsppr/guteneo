@@ -3,7 +3,8 @@
 Public `/roles/` has FR/EN/DE/LB **Manon Eleven v4** films. Player/poster/captions
 follow site/account language; displayed actual catalog duration varies by natural
 speech. All screens use landscape and the shared homepage click/native/fullscreen/
-error-recovery player.
+error-recovery player. The VBS edition plays its redrawn roles films over the same
+narration and captions ([VBS edition](VBS_EDITION.md)).
 
 Wording follows `packages/contracts/src/roles.ts`/[WORKSPACE_ROLES.md](WORKSPACE_ROLES.md):
 administrator manages/approves; supervisor prepares with independent default-off

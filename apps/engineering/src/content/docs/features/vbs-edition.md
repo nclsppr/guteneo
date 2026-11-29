@@ -1,6 +1,6 @@
 ---
 title: "guteneo by victor buck services web edition"
-description: "9 capabilities in the web branch of Guteneo."
+description: "10 capabilities in the web branch of Guteneo."
 sidebar:
   order: 30
 ---
@@ -25,6 +25,7 @@ Version 1.4.0 includes the connected edition and its separate fixture. Availabil
 <li id="feature-464de1f316d4">Full-screen homepage for businesses and individuals with a post office elevation drawn at one scale, sized to the first screen without distortion and enlarged on narrow screens</li>
 <li id="feature-56d1d3c488f1">Self-hosted official Victor Buck Services logos shown once per page, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark</li>
 <li id="feature-ba4c7d65eea3">Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, navy page bands including assistant guides, responsive article illustrations, a drawn closing stamp, footer postmark and postage-stamp film posters</li>
+<li id="feature-7499bbfa579b">Twelve edition films in four languages: introduction in landscape and iPhone formats and the roles overview, redrawn in the edition's art direction over the canonical narration, captions and durations, ending on the drawn stamp card</li>
 <li id="feature-9a8aa38f9f56">Prerendered public copy, keyboard navigation and reduced-motion support across decorative sketches and transitions</li>
 <li id="feature-1f964e4a98dc">Production assets-only frontend with a noindex policy, a separately built local fictional workspace and independent release-manifest verification</li>
 </ol>

@@ -16,6 +16,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
   ".png": "image/png",
+  ".mp4": "video/mp4",
 };
 
 /** An unknown edition fails the build rather than falling back silently. */

@@ -11,7 +11,11 @@ import {
   localizedPublicPath,
   resolvePublicRequestLocale,
 } from "../../../packages/contracts/src/public-locales";
+import canonicalVideoManifest from "../../api/src/public-video-manifest.json" with { type: "json" };
 import { withPublicVideoRange } from "../../api/src/public-video-range";
+import { publicVideoPaths } from "../../../packages/contracts/src/public-videos";
+import { vbsVideoPaths } from "../../../packages/contracts/src/public-videos-vbs";
+import vbsVideoManifest from "./vbs-video-manifest.json" with { type: "json" };
 
 const backendPaths = site.privatePrefixes.map((prefix) => `/${prefix}`);
 
@@ -25,6 +29,10 @@ const privateHeaders = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 const publicPages = new Set(site.paths);
+// Both static Workers serve exact catalogued films with byte ranges: the
+// canonical films and the VBS edition's films over the same narration.
+const staticVideoManifest = { ...canonicalVideoManifest, ...vbsVideoManifest };
+const staticVideoPaths = new Set([...publicVideoPaths, ...vbsVideoPaths()]);
 
 export async function serveStaticSite(
   request: Request,
@@ -142,6 +150,8 @@ export async function serveStaticSite(
   const response = await withPublicVideoRange(
     assetRequest,
     await env.ASSETS.fetch(assetRequest),
+    staticVideoManifest,
+    staticVideoPaths,
   );
   const headers = new Headers(response.headers);
   if (

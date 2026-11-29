@@ -11,6 +11,7 @@ import { FILM_LOCALES } from "./localization";
 import { RolesFilm, type RolesFilmProps } from "./roles/RolesFilm";
 import { NATURAL_ROLES_FR_TIMELINE } from "./roles/natural-timeline";
 import { validateIntroductionTimeline, type IntroductionFilmProps } from "./natural-timing";
+import { VbsCompositions } from "./vbs/compositions";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -157,6 +158,7 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
       />
+      <VbsCompositions />
       <Folder name="Scenes">
         <Composition
           id="Opening"

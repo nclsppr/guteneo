@@ -1,7 +1,7 @@
 <!-- Generated from feature-map.json by node docs/build-feature-map.mjs -->
 # Guteneo feature tree and developer atlas
 
-**30 domains · 528 features · 59 journeys · 97 documented REST operations · 92 MCP tools**
+**30 domains · 529 features · 59 journeys · 97 documented REST operations · 92 MCP tools**
 Updated 2026-11-29.
 
 Repository implementation inventory. Availability depends on current capabilities and authority; implementation, activation and deployed proof are distinct.
@@ -49,7 +49,7 @@ mindmap
       Consumed provider freshness and preventive deadline actions (17)
     Web
       Gare browser experience (9)
-      guteneo by victor buck services web edition (9)
+      guteneo by victor buck services web edition (10)
 ```
 
 ### Access
@@ -101,7 +101,7 @@ mindmap
 ### Web
 
 - [Gare browser experience](#experience) — 9 features; browser-session.
-- [guteneo by victor buck services web edition](#vbs-edition) — 9 features; browser-session.
+- [guteneo by victor buck services web edition](#vbs-edition) — 10 features; browser-session.
 
 ## Availability and evidence
 
@@ -1378,12 +1378,13 @@ Supervisor approval/reporting options are independent and off by default. Resour
 - Full-screen homepage for businesses and individuals with a post office elevation drawn at one scale, sized to the first screen without distortion and enlarged on narrow screens
 - Self-hosted official Victor Buck Services logos shown once per page, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark
 - Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, navy page bands including assistant guides, responsive article illustrations, a drawn closing stamp, footer postmark and postage-stamp film posters
+- Twelve edition films in four languages: introduction in landscape and iPhone formats and the roles overview, redrawn in the edition's art direction over the canonical narration, captions and durations, ending on the drawn stamp card
 - Prerendered public copy, keyboard navigation and reduced-motion support across decorative sketches and transitions
 - Production assets-only frontend with a noindex policy, a separately built local fictional workspace and independent release-manifest verification
 
 **Contract:** [VBS_EDITION.md](VBS_EDITION.md) · **Implementation:** [apps/web/edition-plugin.mjs](../apps/web/edition-plugin.mjs)
 
-**Tests:** [tests/unit/vbs-edition.test.ts](../tests/unit/vbs-edition.test.ts), [tests/vbs-e2e/edition.spec.ts](../tests/vbs-e2e/edition.spec.ts), [tests/security/main-only-release.test.mjs](../tests/security/main-only-release.test.mjs), [tests/security/public-pages.test.mjs](../tests/security/public-pages.test.mjs), [tests/unit/experience-origin.test.ts](../tests/unit/experience-origin.test.ts), [tests/unit/auth.test.ts](../tests/unit/auth.test.ts), [tests/unit/billing.test.ts](../tests/unit/billing.test.ts), [tests/vbs-live-e2e/bundle.spec.ts](../tests/vbs-live-e2e/bundle.spec.ts)
+**Tests:** [tests/unit/vbs-edition.test.ts](../tests/unit/vbs-edition.test.ts), [tests/vbs-e2e/edition.spec.ts](../tests/vbs-e2e/edition.spec.ts), [tests/security/main-only-release.test.mjs](../tests/security/main-only-release.test.mjs), [tests/security/public-pages.test.mjs](../tests/security/public-pages.test.mjs), [tests/unit/experience-origin.test.ts](../tests/unit/experience-origin.test.ts), [tests/unit/auth.test.ts](../tests/unit/auth.test.ts), [tests/unit/billing.test.ts](../tests/unit/billing.test.ts), [tests/vbs-live-e2e/bundle.spec.ts](../tests/vbs-live-e2e/bundle.spec.ts), [tests/security/public-video-assets.test.mjs](../tests/security/public-video-assets.test.mjs), [tests/unit/public-video-range.test.ts](../tests/unit/public-video-range.test.ts), [videos/guteneo-film/tests/vbs-catalog.test.mjs](../videos/guteneo-film/tests/vbs-catalog.test.mjs)
 
 
 

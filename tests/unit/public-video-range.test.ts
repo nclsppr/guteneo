@@ -46,6 +46,26 @@ function request(
 }
 
 describe("bounded public film byte ranges", () => {
+  it("serves an edition's own catalogued film only when its catalogue is passed", async () => {
+    const editionFilm = "/videos/guteneo-vbs-horizontal-v1-fr.mp4";
+    const editionManifest = { [editionFilm]: { bytes: 10, sha256: "fixture" } };
+    const ranged = await withPublicVideoRange(
+      request("bytes=2-3", {}, "GET", editionFilm),
+      fixture().response,
+      editionManifest,
+      new Set([editionFilm]),
+    );
+    expect(ranged.status).toBe(206);
+    expect(await ranged.text()).toBe("23");
+    const unlisted = await withPublicVideoRange(
+      request("bytes=2-3", {}, "GET", editionFilm),
+      fixture().response,
+      editionManifest,
+    );
+    expect(unlisted.status).toBe(200);
+    expect(unlisted.headers.has("Content-Range")).toBe(false);
+  });
+
   it.each(publicVideoPaths)(
     "serves an exact range for the catalogued localized film %s",
     async (pathname) => {

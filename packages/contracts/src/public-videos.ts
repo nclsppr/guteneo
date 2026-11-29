@@ -3,7 +3,7 @@ import type { SupportedLocale } from "./locale";
 
 export type FilmFormat = "horizontal" | "vertical";
 export type PublicFilm = "introduction" | "roles";
-type FilmAsset = {
+export type FilmAsset = {
   movie: string;
   poster: string;
   captions?: string;

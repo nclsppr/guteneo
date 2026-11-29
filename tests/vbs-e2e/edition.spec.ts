@@ -153,6 +153,36 @@ test("films open on VBS posters without loading the canonical artwork", async ({
   expect(posters).toEqual([]);
 });
 
+test("the play control starts the edition's own film with the canonical captions", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/how-it-works/");
+  await page
+    .locator('.public-header[data-render-state="interactive"]')
+    .waitFor();
+  const film = page.locator(".homepage-film");
+  await film.locator(".homepage-film-play").click();
+  const video = film.locator("video");
+  // Phones receive the vertical cut; both keep the published narration track.
+  await expect(video).toHaveAttribute(
+    "src",
+    isMobile
+      ? "/videos/guteneo-vbs-vertical-v1-fr.mp4"
+      : "/videos/guteneo-vbs-horizontal-v1-fr.mp4",
+  );
+  await expect(video.locator("track")).toHaveAttribute(
+    "src",
+    "/videos/guteneo-v8.fr.vtt",
+  );
+  const range = await page.request.get(
+    "/videos/guteneo-vbs-horizontal-v1-fr.mp4",
+    { headers: { Range: "bytes=0-7" } },
+  );
+  expect(range.status()).toBe(206);
+  expect((await range.body()).toString("ascii", 4, 8)).toBe("ftyp");
+});
+
 for (const path of site.paths.filter((path) => path !== "/"))
   test(`${path} opens on its drafting band with the shared footer`, async ({
     page,

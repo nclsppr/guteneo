@@ -1,0 +1,86 @@
+{
+  "introduction": {
+    "fr": {
+      "horizontal": {
+        "movie": "/videos/guteneo-vbs-horizontal-v1-fr.mp4",
+        "poster": "/videos/guteneo-vbs-horizontal-v1-fr.webp",
+        "captions": "/videos/guteneo-v8.fr.vtt",
+        "durationSeconds": 66.5
+      },
+      "vertical": {
+        "movie": "/videos/guteneo-vbs-vertical-v1-fr.mp4",
+        "poster": "/videos/guteneo-vbs-vertical-v1-fr.webp",
+        "captions": "/videos/guteneo-v8.fr.vtt",
+        "durationSeconds": 66.5
+      }
+    },
+    "en": {
+      "horizontal": {
+        "movie": "/videos/guteneo-vbs-horizontal-v1-en.mp4",
+        "poster": "/videos/guteneo-vbs-horizontal-v1-en.webp",
+        "captions": "/videos/guteneo-v8.en.vtt",
+        "durationSeconds": 65.8
+      },
+      "vertical": {
+        "movie": "/videos/guteneo-vbs-vertical-v1-en.mp4",
+        "poster": "/videos/guteneo-vbs-vertical-v1-en.webp",
+        "captions": "/videos/guteneo-v8.en.vtt",
+        "durationSeconds": 65.8
+      }
+    },
+    "de": {
+      "horizontal": {
+        "movie": "/videos/guteneo-vbs-horizontal-v1-de.mp4",
+        "poster": "/videos/guteneo-vbs-horizontal-v1-de.webp",
+        "captions": "/videos/guteneo-v8.de.vtt",
+        "durationSeconds": 64.86666666666666
+      },
+      "vertical": {
+        "movie": "/videos/guteneo-vbs-vertical-v1-de.mp4",
+        "poster": "/videos/guteneo-vbs-vertical-v1-de.webp",
+        "captions": "/videos/guteneo-v8.de.vtt",
+        "durationSeconds": 64.86666666666666
+      }
+    },
+    "lb": {
+      "horizontal": {
+        "movie": "/videos/guteneo-vbs-horizontal-v1-lb.mp4",
+        "poster": "/videos/guteneo-vbs-horizontal-v1-lb.webp",
+        "captions": "/videos/guteneo-v8.lb.vtt",
+        "durationSeconds": 67.46666666666667
+      },
+      "vertical": {
+        "movie": "/videos/guteneo-vbs-vertical-v1-lb.mp4",
+        "poster": "/videos/guteneo-vbs-vertical-v1-lb.webp",
+        "captions": "/videos/guteneo-v8.lb.vtt",
+        "durationSeconds": 67.46666666666667
+      }
+    }
+  },
+  "roles": {
+    "fr": {
+      "movie": "/videos/guteneo-vbs-roles-v1-fr.mp4",
+      "poster": "/videos/guteneo-vbs-roles-v1-fr.webp",
+      "captions": "/videos/guteneo-roles-v3.fr.vtt",
+      "durationSeconds": 44.86666666666667
+    },
+    "en": {
+      "movie": "/videos/guteneo-vbs-roles-v1-en.mp4",
+      "poster": "/videos/guteneo-vbs-roles-v1-en.webp",
+      "captions": "/videos/guteneo-roles-v4.en.vtt",
+      "durationSeconds": 47.3
+    },
+    "de": {
+      "movie": "/videos/guteneo-vbs-roles-v1-de.mp4",
+      "poster": "/videos/guteneo-vbs-roles-v1-de.webp",
+      "captions": "/videos/guteneo-roles-v4.de.vtt",
+      "durationSeconds": 49.13333333333333
+    },
+    "lb": {
+      "movie": "/videos/guteneo-vbs-roles-v1-lb.mp4",
+      "poster": "/videos/guteneo-vbs-roles-v1-lb.webp",
+      "captions": "/videos/guteneo-roles-v4.lb.vtt",
+      "durationSeconds": 50.4
+    }
+  }
+}

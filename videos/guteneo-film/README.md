@@ -21,6 +21,14 @@ npm run test:narration
 npm run render:localized
 ```
 
+The VBS edition's twelve films (`src/vbs/`, Studio folder **VBS-Edition**) redraw
+these films in the guteneo by victor buck services art direction on the same
+timelines ([VBS edition](../../docs/VBS_EDITION.md)). `npm run render:vbs` renders
+them and copies each published canonical soundtrack unchanged, without any speech
+provider. Montserrat is local under OFL (`public/fonts/LICENSE-montserrat.txt`);
+`public/brand/vbs/` holds unchanged copies of the official logos recorded in
+`assets/brand/vbs/victor-buck-services-logos.json`.
+
 Requires FFmpeg/ffprobe/cwebp. Inputs qualify before public writes. Historical
 `narration/source-videos.json` preserves V5/V1; natural libraries bind their own music
 bases. `scripts/render-natural-sources.mjs` initializes sources only in ignored

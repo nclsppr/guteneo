@@ -7,6 +7,7 @@ import {
   type FilmFormat as Format,
   type PublicFilm,
 } from "../../../packages/contracts/src/public-videos";
+import { vbsFilmAsset } from "../../../packages/contracts/src/public-videos-vbs";
 import { rolesFilmCopy } from "./roles-film-copy";
 import { FilmPoster } from "./blueprint-sketches";
 import "./homepage-film.css";
@@ -39,10 +40,11 @@ function LocalizedFilm({
     film === "roles"
       ? { ...t.homepage.film, ...rolesFilmCopy[locale] }
       : t.homepage.film;
-  const movie = (format: Format) => publicFilmAsset(film, locale, format).movie;
-  const poster = (format: Format) =>
-    publicFilmAsset(film, locale, format).poster;
-  const asset = publicFilmAsset(film, locale);
+  // The VBS edition plays its own pictures over the same narration.
+  const filmAsset = __VBS_EDITION__ ? vbsFilmAsset : publicFilmAsset;
+  const movie = (format: Format) => filmAsset(film, locale, format).movie;
+  const poster = (format: Format) => filmAsset(film, locale, format).poster;
+  const asset = filmAsset(film, locale);
   const captions = asset.captions;
   const duration = copy.duration.replace(
     "{duration}",

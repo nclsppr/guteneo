@@ -1595,6 +1595,7 @@
         "Full-screen homepage for businesses and individuals with a post office elevation drawn at one scale, sized to the first screen without distortion and enlarged on narrow screens",
         "Self-hosted official Victor Buck Services logos shown once per page, attributed company credentials and POST Group ownership, with the established Guteneo portrait and wordmark",
         "Navy, pink and cyan themes, Montserrat headings, duotone navigation glyphs, navy page bands including assistant guides, responsive article illustrations, a drawn closing stamp, footer postmark and postage-stamp film posters",
+        "Twelve edition films in four languages: introduction in landscape and iPhone formats and the roles overview, redrawn in the edition's art direction over the canonical narration, captions and durations, ending on the drawn stamp card",
         "Prerendered public copy, keyboard navigation and reduced-motion support across decorative sketches and transitions",
         "Production assets-only frontend with a noindex policy, a separately built local fictional workspace and independent release-manifest verification"
       ],
@@ -1607,7 +1608,10 @@
         "tests/unit/experience-origin.test.ts",
         "tests/unit/auth.test.ts",
         "tests/unit/billing.test.ts",
-        "tests/vbs-live-e2e/bundle.spec.ts"
+        "tests/vbs-live-e2e/bundle.spec.ts",
+        "tests/security/public-video-assets.test.mjs",
+        "tests/unit/public-video-range.test.ts",
+        "videos/guteneo-film/tests/vbs-catalog.test.mjs"
       ],
       "surfaces": "Public reading and authenticated customer web applications using the canonical REST browser session. MCP, recipient links, native clients, Auth0 and Belvédère retain their respective origins and authority.",
       "id": "vbs-edition",
