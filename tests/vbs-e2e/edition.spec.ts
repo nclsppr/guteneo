@@ -226,13 +226,15 @@ test("dark appearance uses the white VBS logo, white stamp paper and ivory postm
   page,
   isMobile,
 }) => {
-  test.skip(isMobile, "The header signature is hidden on narrow screens.");
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  const source = await page
-    .locator(".public-header .edition-signature img")
-    .evaluate((image: HTMLImageElement) => image.currentSrc);
-  expect(source).toMatch(/victor-buck-services-logo-white\.svg$/);
+  // The header signature shows from 721 px; narrow screens hide it.
+  if (!isMobile) {
+    const source = await page
+      .locator(".public-header .edition-signature img")
+      .evaluate((image: HTMLImageElement) => image.currentSrc);
+    expect(source).toMatch(/victor-buck-services-logo-white\.svg$/);
+  }
   // The stamp keeps its paper; the postmark follows the wordmark's ivory.
   const paper = await page
     .locator("svg.vbs-closing-stamp > path")

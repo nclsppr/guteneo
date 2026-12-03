@@ -189,13 +189,6 @@ export const declaredBrowserSkips = [
     "vbs-fixture",
     ["iphone"],
     "edition.spec.ts",
-    "dark appearance uses the white VBS logo on the dark surface",
-    "The header signature is hidden on narrow screens.",
-  ],
-  [
-    "vbs-fixture",
-    ["iphone"],
-    "edition.spec.ts",
     "public navigation keeps working through the page transition",
     "The mobile menu has its own navigation suite.",
   ],
