@@ -72,6 +72,28 @@ async function interactive(page: Page) {
   ).toBeVisible();
 }
 
+/**
+ * Marks the current document so a later check can tell a client-side page
+ * change (same marker) from a full load (no marker). `performance.timeOrigin`
+ * cannot: WebKit coarsens it, and two reads in one document may differ by a
+ * millisecond.
+ */
+async function markDocument(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const id = crypto.randomUUID();
+    Object.defineProperty(window, "__guteneoNavigationDocument", {
+      value: id,
+    });
+    return id;
+  });
+}
+
+async function documentMarker(page: Page): Promise<unknown> {
+  return page.evaluate(() =>
+    Reflect.get(window, "__guteneoNavigationDocument"),
+  );
+}
+
 for (const [locale, pricing] of [
   ["fr", "Tarifs"],
   ["en", "Pricing"],
@@ -93,13 +115,7 @@ for (const [locale, pricing] of [
     });
     await page.goto(`/?lang=${locale}`);
     await interactive(page);
-    const documentId = await page.evaluate(() => {
-      const id = crypto.randomUUID();
-      Object.defineProperty(window, "__guteneoNavigationDocument", {
-        value: id,
-      });
-      return id;
-    });
+    const documentId = await markDocument(page);
     const documentRequests: string[] = [];
     page.on("request", (request) => {
       if (request.isNavigationRequest()) documentRequests.push(request.url());
@@ -192,11 +208,7 @@ for (const [locale, pricing] of [
     await expect(page).toHaveURL(`/assistants/?lang=${locale}`);
     await page.goForward();
     await expect(page).toHaveURL(`/assistants/cursor/?lang=${locale}`);
-    expect(
-      await page.evaluate(() =>
-        Reflect.get(window, "__guteneoNavigationDocument"),
-      ),
-    ).toBe(documentId);
+    expect(await documentMarker(page)).toBe(documentId);
     expect(documentRequests).toEqual([]);
   });
 }
@@ -207,7 +219,7 @@ test("mobile page navigation dismisses its menu and leaves the new main focused"
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=en");
   await interactive(page);
-  const origin = await page.evaluate(() => performance.timeOrigin);
+  const origin = await markDocument(page);
   await page.locator(".public-menu-toggle").click();
   const link = page.locator('.public-mobile-navigation a[href^="/pricing/"]');
   await expect(link).toBeVisible();
@@ -228,7 +240,7 @@ test("mobile page navigation dismisses its menu and leaves the new main focused"
       ),
     )
     .toBe(true);
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+  expect(await documentMarker(page)).toBe(origin);
 });
 
 test("page changes focus the new main without framing the page after a click", async ({
@@ -265,7 +277,7 @@ test("the first public page change works while subsequent code and document requ
 }) => {
   await page.goto("/?lang=en");
   await interactive(page);
-  const origin = await page.evaluate(() => performance.timeOrigin);
+  const origin = await markDocument(page);
   const blocked: string[] = [];
   await page.route("**/*", (route) => {
     const request = route.request();
@@ -281,7 +293,7 @@ test("the first public page change works while subsequent code and document requ
   await expect(page).toHaveURL("/pricing/?lang=en");
   await expect(page.locator("main h1")).toHaveText("Pricing");
   await expect(page.locator(".public-site-footer nav a")).toHaveCount(16);
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+  expect(await documentMarker(page)).toBe(origin);
   expect(blocked).toEqual([]);
 });
 
@@ -302,13 +314,13 @@ test("public server links keep working before delayed initial interaction code a
     await expect(
       page.locator('header[data-render-state="interactive"]'),
     ).toHaveCount(0);
-    const origin = await page.evaluate(() => performance.timeOrigin);
+    const origin = await markDocument(page);
     await page
       .locator('.public-site-footer a[href^="/pricing/"]')
       .evaluate((element) => (element as HTMLAnchorElement).click());
     await expect(page).toHaveURL("/pricing/?lang=en");
     await expect(page.locator("main h1")).toHaveText("Pricing");
-    expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(origin);
+    expect(await documentMarker(page)).not.toBe(origin);
     release();
     await interactive(page);
   } finally {
@@ -329,11 +341,11 @@ test("complete public content and native links survive unavailable initial inter
     "href",
     "https://guteneo.com/pricing/?lang=en",
   );
-  const origin = await page.evaluate(() => performance.timeOrigin);
+  const origin = await markDocument(page);
   await page.locator('.public-site-footer a[href^="/support/"]').click();
   await expect(page).toHaveURL("/support/?lang=en");
   await expect(page.locator("main h1")).toBeVisible();
-  expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(origin);
+  expect(await documentMarker(page)).not.toBe(origin);
 });
 
 test("automatic language survives returning to the original document path", async ({
@@ -341,7 +353,7 @@ test("automatic language survives returning to the original document path", asyn
 }) => {
   await page.goto("/?lang=en");
   await interactive(page);
-  const origin = await page.evaluate(() => performance.timeOrigin);
+  const origin = await markDocument(page);
   await (await publicLanguagePicker(page)).selectOption("auto");
   await expect(page).toHaveURL("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
@@ -357,7 +369,7 @@ test("automatic language survives returning to the original document path", asyn
   await page.goForward();
   await expect(page).toHaveURL("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+  expect(await documentMarker(page)).toBe(origin);
 });
 
 test("cross-page bookmarks focus their target and browser history restores the previous scroll", async ({
@@ -367,7 +379,7 @@ test("cross-page bookmarks focus their target and browser history restores the p
   await page.goto("/support/?lang=en");
   await interactive(page);
   await page.locator(".public-site-footer").scrollIntoViewIfNeeded();
-  const origin = await page.evaluate(() => performance.timeOrigin);
+  const origin = await markDocument(page);
   const savedScroll = await page.evaluate(() => scrollY);
   await page
     .locator('.public-site-footer a[href^="/privacy/"]')
@@ -397,7 +409,7 @@ test("cross-page bookmarks focus their target and browser history restores the p
   await expect
     .poll(() => page.evaluate(() => scrollY))
     .toBeCloseTo(destinationScroll, 0);
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+  expect(await documentMarker(page)).toBe(origin);
 });
 
 test("article and assistant destinations keep their own schema and fragment history", async ({
@@ -406,7 +418,7 @@ test("article and assistant destinations keep their own schema and fragment hist
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/journal/?lang=en");
   await interactive(page);
-  const origin = await page.evaluate(() => performance.timeOrigin);
+  const origin = await markDocument(page);
   const article = "/journal/from-gutenberg-to-digital/";
   const expected = await expectedHead(page, `${article}?lang=en`);
   await page.locator(`main a[href^="${article}"]`).first().click();
@@ -418,7 +430,7 @@ test("article and assistant destinations keep their own schema and fragment hist
   await expect
     .poll(() => publicHead(page))
     .toEqual(await expectedHead(page, "/assistants/chatgpt/?lang=en"));
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+  expect(await documentMarker(page)).toBe(origin);
 
   // A same-document bookmark keeps native history and scroll semantics.
   const heading = page.locator("main h1");
@@ -435,5 +447,5 @@ test("article and assistant destinations keep their own schema and fragment hist
   await expect(page).toHaveURL(/#navigation-bookmark$/);
   await page.goBack();
   await expect(page).toHaveURL("/assistants/chatgpt/?lang=en");
-  expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
+  expect(await documentMarker(page)).toBe(origin);
 });
