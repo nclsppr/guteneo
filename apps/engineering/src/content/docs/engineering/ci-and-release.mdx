@@ -501,12 +501,28 @@ root dependencies and `apps/engineering` dependencies; it cannot rely on a
 previous developer checkout. CI currently uses Node 24. Engineering requires
 Node 22.23.4+ or a supported Node 24+ version.
 
-Scanner and PDF-validator package-local Miniflare overrides retain Undici
-7.30.1 across Wrangler updates. The PDF validator also keeps its existing Sharp
-0.35.5 override. An override scoped to a former Miniflare version stops protecting
-a new Wrangler dependency, even when the root package has its own valid override.
-Each independent package therefore needs fresh locked install, audit and behavior
-checks; root dependency-preflight success cannot replace those service checks.
+Miniflare pins its transports exactly. The root, scanner, PDF-validator and
+engineering packages each scope Undici 7.30.1 and ws 8.23.1 to Miniflare, so
+those patched copies survive Wrangler updates; `npm run check:dependencies`
+requires both for every Miniflare in the root lockfile. The PDF validator also
+keeps its existing Sharp 0.35.5 override. An override scoped to a former
+Miniflare version stops protecting a new Wrangler dependency, even when the root
+package has its own valid override. Each independent package therefore needs
+fresh locked install, audit and behavior checks; root dependency-preflight
+success cannot replace those service checks.
+
+On 1 December 2026 two advisories failed the high-severity gate: cross-spawn
+before 7.1.0 (GHSA-ghv9-86vm-4v8m, critical) and ws before 8.23.0
+(GHSA-37g9-w4hg-h9qr, high). On 2 December the newest Miniflare, 4.20260730.0,
+still pinned ws 8.21.0, hence the ws override. Root cross-spawn moved to 7.1.2
+within its declared ranges. Nimbus Docs 0.19.0, and 0.20.2 as well, pin
+cross-spawn 7.0.6, so engineering scopes cross-spawn 7.1.2 to
+`@cloudflare/nimbus-docs`. Its lockfile also dropped Puppeteer's redundant
+ws 8.22.0, which the top-level 8.23.1 satisfies. A full engineering install
+still stops on the existing `satori` peer conflict of Nimbus Docs 0.19.0, so
+that lockfile was updated by targeted commands and verified with `npm ci`.
+Remove each exception once an adopted upstream release resolves a patched copy
+itself, after a clean install, an audit and the package's behavior checks.
 
 The private PDF-validator package typechecks with TypeScript 7. Its Node
 behavior suites strip type syntax with the supported Node runtime and parse

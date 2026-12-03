@@ -46,10 +46,14 @@
   },
   "overrides": {
     "miniflare": {
-      "undici": "7.30.1"
+      "undici": "7.30.1",
+      "ws": "8.23.1"
     },
     "@mermaid-js/mermaid-cli": {
       "katex": "0.18.10"
+    },
+    "@cloudflare/nimbus-docs": {
+      "cross-spawn": "7.1.2"
     }
   }
 }

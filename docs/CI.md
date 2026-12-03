@@ -216,12 +216,14 @@ and [Playwright's browser-cache guidance](https://playwright.dev/docs/ci#caching
 own those external constraints. Browser binaries are still installed normally;
 a cache does not remove their OS dependencies.
 
-Private scanner and PDF-validator package locks retain the patched Undici
-transport across Wrangler upgrades. Their `miniflare` overrides apply to every
-resolved Miniflare version; a selector limited to the previous version would
-silently stop applying when Wrangler changes its dependency. The PDF validator
-also preserves its reviewed Sharp override. Reinstall and audit each independent
-package after changing either toolchain.
+Private scanner and PDF-validator package locks retain the patched Undici and
+ws transports across Wrangler upgrades, like the root and engineering locks. Their
+`miniflare` overrides apply to every resolved Miniflare version; a selector limited
+to the previous version would silently stop applying when Wrangler changes its
+dependency. The PDF validator also preserves its reviewed Sharp override. Reinstall
+and audit each independent package after changing either toolchain. The
+[CI and release guide](../apps/engineering/src/content/docs/engineering/ci-and-release.mdx)
+records the advisories behind these overrides and when to remove them.
 
 The provider-maintenance candidate preserves the published Miniflare/workerd
 and Wrangler tuples plus the unrestricted Undici security floor. Adding migration
