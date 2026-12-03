@@ -6,8 +6,11 @@
  */
 
 import { Config } from "@remotion/cli/config";
+import { withFilmReact } from "./film-react-alias.mjs";
 
 Config.setRspack(true);
+// The Studio and CLI renders share render-vbs.mjs's React resolution.
+Config.overrideWebpackConfig((config) => withFilmReact(config, process.cwd()));
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
 Config.setCodec("h264");

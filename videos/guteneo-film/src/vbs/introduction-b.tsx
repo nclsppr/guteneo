@@ -36,7 +36,7 @@ function textLines(x: number, y: number, widths: number[], gap = 22) {
 }
 
 /** The post office of the edition's splash, reduced to a small elevation. */
-export function porticoPaths(x = 0, y = 0, s = 1) {
+function porticoPaths(x = 0, y = 0, s = 1) {
   const p = (px: number, py: number) => `${x + px * s} ${y + py * s}`;
   const columns = [96, 136, 194, 234];
   const shafts = columns.map((cx) => `M${p(cx - 7, 370)}V${y + 560 * s}M${p(cx + 7, 370)}V${y + 560 * s}`).join("");

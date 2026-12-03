@@ -13,10 +13,12 @@ transparent perforation and exterior. A date postmark signs the footer in the
 wordmark's ink, ivory on dark, so its guteneo lettering keeps the ink rule.
 Film posters are perforated navy stamps without a postmark, and each postage
 motif appears once on a page. The edition plays its own versions of the public
-films: they keep the canonical narration and end on the edition's drawn stamp,
-postmark, `guteneo.com` and Victor Buck Services logo. guteneo.com, its emails,
-Auth0 pages, status, engineering site, native app and its films keep the
-canonical identity.
+films: they keep the canonical narration and end on the homepage's engraved
+stamp, cancelled by the footer's date postmark, then `guteneo.com` and the
+Victor Buck Services logo. On that card the postmark leaves out its guteneo
+lettering, so the card carries one signature. guteneo.com, its emails, Auth0
+pages, status, engineering site, native app and its films keep the canonical
+identity.
 
 The user clarified these rules on 17 September 2026 and subsequently explicitly
 authorized publication. This note describes local candidate validation;

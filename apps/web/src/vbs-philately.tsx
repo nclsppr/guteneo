@@ -389,13 +389,16 @@ function postmarkGeometry() {
 /**
  * The VBS date postmark: LUXEMBOURG above, the guteneo signature below and
  * the edition's first day (28 November 2026) in its centre. The shared
- * footer shows it once per page.
+ * footer shows it once per page. A card that already signs with guteneo.com,
+ * such as the films' end card, passes `signature={null}` so the lettering
+ * appears once.
  */
 export function PostmarkSketch({
   className,
   style,
   date = "28·11·26",
-}: DrawingProps & { date?: string }) {
+  signature = "guteneo",
+}: DrawingProps & { date?: string; signature?: string | null }) {
   const id = useId();
   const art = postmarkGeometry();
   const { cx, cy } = MARK;
@@ -462,22 +465,24 @@ export function PostmarkSketch({
               LUXEMBOURG
             </textPath>
           </text>
-          <text
-            style={{
-              fontFamily: BRAND_FONT,
-              fontSize: 15,
-              fontWeight: 500,
-              letterSpacing: "0.06em",
-            }}
-          >
-            <textPath
-              href={`#${id}-bottom`}
-              startOffset="50%"
-              textAnchor="middle"
+          {signature && (
+            <text
+              style={{
+                fontFamily: BRAND_FONT,
+                fontSize: 15,
+                fontWeight: 500,
+                letterSpacing: "0.06em",
+              }}
             >
-              guteneo
-            </textPath>
-          </text>
+              <textPath
+                href={`#${id}-bottom`}
+                startOffset="50%"
+                textAnchor="middle"
+              >
+                {signature}
+              </textPath>
+            </text>
+          )}
           <text
             x={cx}
             y={cy + 4.6}

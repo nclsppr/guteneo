@@ -9,7 +9,7 @@ import { V, clamp, drawEase, easeOut, mono } from "./theme";
  * construction lines are dashed, dimensions carry neutral numerals only.
  */
 const OVERSHOOT = 8;
-export const r1 = (value: number) => Math.round(value * 10) / 10;
+const r1 = (value: number) => Math.round(value * 10) / 10;
 
 export function box(x: number, y: number, w: number, h: number, o = OVERSHOOT) {
   return `M${x - o} ${y}H${x + w + o}M${x + w} ${y - o}V${y + h + o}M${x + w + o} ${y + h}H${x - o}M${x} ${y + h + o}V${y - o}`;
@@ -45,18 +45,6 @@ export function perforated(x: number, y: number, w: number, h: number, r = 6) {
     return path;
   };
   return `M${x} ${y}${edge(w, (d) => [x + d, y])}L${x + w} ${y}${edge(h, (d) => [x + w, y + d])}L${x + w} ${y + h}${edge(w, (d) => [x + w - d, y + h])}L${x} ${y + h}${edge(h, (d) => [x, y + h - d])}Z`;
-}
-
-/** Wavy cancellation lines struck beside a postmark. */
-export function waves(x: number, y: number, width: number, rows: number, gap = 14, amplitude = 7) {
-  let path = "";
-  const period = amplitude * 4;
-  for (let row = 0; row < rows; row += 1) {
-    path += `M${x} ${y + row * gap}`;
-    for (let travelled = 0; travelled < width; travelled += period)
-      path += `q${period / 4} ${-amplitude} ${period / 2} 0t${period / 2} 0`;
-  }
-  return path;
 }
 
 /** Point on a cubic Bézier, for a letter travelling along a route. */

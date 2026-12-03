@@ -201,9 +201,15 @@ the canonical captions it reuses and removes the canonical films it never plays.
 
 The edition replaces the printed stamp with its own drawings, as the
 [brand identity](https://github.com/nclsppr/guteneo/blob/main/docs/BRAND_IDENTITY.md)
-records. Its films therefore end on the drawn stamp, a Luxembourg postmark,
-`guteneo.com` in ink black and the official Victor Buck Services logo. The
-canonical films keep the ending described next.
+records. Its films therefore end on the homepage's engraved stamp, cancelled by
+the footer's date postmark, then `guteneo.com` in ink black and the official
+Victor Buck Services logo. The card renders both drawings from
+`apps/web/src/vbs-philately.tsx`, so a change to the site's stamp reaches the
+films at their next `render:vbs`. The postmark leaves out its guteneo lettering
+there, because the card already signs with `guteneo.com`. The film package
+resolves that file's React import to its own copy (`film-react-alias.mjs` for
+Studio and rendering, `paths` in `tsconfig.json` for types). The canonical films
+keep the ending described next.
 
 ## Preserve the approved visual ending
 

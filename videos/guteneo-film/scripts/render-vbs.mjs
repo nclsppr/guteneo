@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, selectComposition } from "@remotion/renderer";
+import { withFilmReact } from "../film-react-alias.mjs";
 import { buildVbsJobs, vbsCatalogEntry } from "./vbs-catalog.mjs";
 
 const filmRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -69,6 +70,7 @@ const serveUrl = await bundle({
   publicDir: path.join(filmRoot, "public"),
   outDir: path.join(out, "bundle"),
   rspack: true,
+  webpackOverride: (config) => withFilmReact(config, filmRoot),
 });
 
 let catalog = { introduction: {}, roles: {} };
