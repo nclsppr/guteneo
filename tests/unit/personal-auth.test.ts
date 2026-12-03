@@ -183,6 +183,9 @@ describe("document access policy does not fabricate stronger authentication", ()
     const ordinary = await login({ amr: ["pwd"], "https://guteneo.com/document_authentication": null });
     const normal = { ...env, SENSITIVE_DOCUMENT_AUTHENTICATION: "verified_account" };
     await db.prepare("UPDATE secure_document_authentication_policy SET mode='verified_account' WHERE id=1").run();
+    // One frozen second for the test and the check: otherwise a second boundary
+    // between them brings `now() + 6` back inside the five-second skew tolerance.
+    vi.spyOn(Date, "now").mockReturnValue(Date.now());
     for (const change of [{ verifiedAccount: false }, { verifiedEmail: false }, { identityVerified: false }, { authenticatedAt: null }, { authenticatedAt: 0 }, { authenticatedAt: now() + 6 }, { development: true, simulation: false }])
       expect(() => requirePersonalDocumentAuthentication({ ...ordinary.principal, ...change }, normal)).toThrow();
     expect(() => requirePersonalDocumentAuthentication({ ...ordinary.principal, authenticatedAt: now() - 3600 }, normal)).not.toThrow();
