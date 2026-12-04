@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { validateVbsCatalog } from "../../videos/guteneo-film/scripts/vbs-catalog.mjs";
 
 test("public film manifest describes the exact deployed MP4 bytes and fast-start layout", async () => {
   const root = new URL("../../", import.meta.url);
@@ -92,30 +93,59 @@ test("public film manifest describes the exact deployed MP4 bytes and fast-start
       createHash("sha256").update(bytes).digest("hex"),
       `${path} manifest digest`,
     );
-    const boxes = [];
-    for (let offset = 0; offset < bytes.length;) {
-      assert.ok(offset + 8 <= bytes.length, `${path} complete MP4 box`);
-      const rawSize = bytes.readUInt32BE(offset);
-      const size =
-        rawSize === 1
-          ? Number(bytes.readBigUInt64BE(offset + 8))
-          : rawSize === 0
-            ? bytes.length - offset
-            : rawSize;
-      assert.ok(
-        Number.isSafeInteger(size) &&
-          size >= 8 &&
-          offset + size <= bytes.length,
-        `${path} bounded MP4 box`,
-      );
-      boxes.push(bytes.toString("ascii", offset + 4, offset + 8));
-      offset += size;
-    }
-    assert.equal(boxes[0], "ftyp");
+    assertFastStart(bytes, path);
+  }
+});
+
+/** Top-level MP4 boxes must be bounded, with the index before the media. */
+function assertFastStart(bytes, path) {
+  const boxes = [];
+  for (let offset = 0; offset < bytes.length;) {
+    assert.ok(offset + 8 <= bytes.length, `${path} complete MP4 box`);
+    const rawSize = bytes.readUInt32BE(offset);
+    const size =
+      rawSize === 1
+        ? Number(bytes.readBigUInt64BE(offset + 8))
+        : rawSize === 0
+          ? bytes.length - offset
+          : rawSize;
     assert.ok(
-      boxes.indexOf("moov") > 0 &&
-        boxes.indexOf("moov") < boxes.indexOf("mdat"),
-      `${path} starts playback before downloading the film`,
+      Number.isSafeInteger(size) && size >= 8 && offset + size <= bytes.length,
+      `${path} bounded MP4 box`,
     );
+    boxes.push(bytes.toString("ascii", offset + 4, offset + 8));
+    offset += size;
+  }
+  assert.equal(boxes[0], "ftyp");
+  assert.ok(
+    boxes.indexOf("moov") > 0 && boxes.indexOf("moov") < boxes.indexOf("mdat"),
+    `${path} starts playback before downloading the film`,
+  );
+}
+
+test("VBS edition films keep the canonical narration and describe their exact bytes", async () => {
+  const root = new URL("../../", import.meta.url);
+  const read = async (path) => JSON.parse(await readFile(new URL(path, root), "utf8"));
+  const canonical = await read("packages/contracts/src/public-videos.json");
+  const catalog = await read("packages/contracts/src/public-videos-vbs.json");
+  const manifest = await read("apps/preview/src/vbs-video-manifest.json");
+  // Same captions and durations as the canonical film of each language.
+  validateVbsCatalog(catalog, canonical, manifest);
+  const assets = [
+    ...Object.values(catalog.introduction).flatMap((formats) => Object.values(formats)),
+    ...Object.values(catalog.roles),
+  ];
+  for (const asset of assets) {
+    assert.match(asset.movie, /^\/videos\/guteneo-vbs-(?:horizontal|vertical|roles)-v1-(?:fr|en|de|lb)\.mp4$/);
+    const poster = await readFile(new URL(`apps/web/editions/vbs/public${asset.poster}`, root));
+    assert.equal(poster.toString("ascii", 8, 12), "WEBP", `${asset.poster} is WebP`);
+    const bytes = await readFile(new URL(`apps/web/editions/vbs/public${asset.movie}`, root));
+    assert.equal(manifest[asset.movie].bytes, bytes.length, `${asset.movie} manifest length`);
+    assert.equal(
+      manifest[asset.movie].sha256,
+      createHash("sha256").update(bytes).digest("hex"),
+      `${asset.movie} manifest digest`,
+    );
+    assertFastStart(bytes, asset.movie);
   }
 });

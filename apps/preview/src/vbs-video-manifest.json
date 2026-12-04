@@ -1,0 +1,50 @@
+{
+  "/videos/guteneo-vbs-horizontal-v1-de.mp4": {
+    "bytes": 5934214,
+    "sha256": "81f49852690dd19659e6cb5af8ad6739b831580b4f86c7d0e24b696a1e2ad800"
+  },
+  "/videos/guteneo-vbs-horizontal-v1-en.mp4": {
+    "bytes": 5609701,
+    "sha256": "50ba5de65e3e16645b220aec23c9be34070c68c8967609ecbc517757d1c8d3c5"
+  },
+  "/videos/guteneo-vbs-horizontal-v1-fr.mp4": {
+    "bytes": 5698266,
+    "sha256": "85f4153464c54cb60a2c2c6ca8e2e2b71128b5aca85fe40409633b903d16e73f"
+  },
+  "/videos/guteneo-vbs-horizontal-v1-lb.mp4": {
+    "bytes": 5917897,
+    "sha256": "cd3e76c7ec5b0ec370076dc3c98fe7b12c3b258ddca3a5b20e776571a31c381b"
+  },
+  "/videos/guteneo-vbs-roles-v1-de.mp4": {
+    "bytes": 3486274,
+    "sha256": "1cf1fe0e0e59b8fcafd008a556079fec357e8bb4bb124db06c388cabaeb1eb6e"
+  },
+  "/videos/guteneo-vbs-roles-v1-en.mp4": {
+    "bytes": 3279241,
+    "sha256": "c7f1db219d8ba20592aae6de94f9635e265b52344cbd7d70a883d073d86a4e4a"
+  },
+  "/videos/guteneo-vbs-roles-v1-fr.mp4": {
+    "bytes": 3264035,
+    "sha256": "ea2dc486c8f697f1363d42427ed5b59fef9ebcdfe1d2564bc16c5ff7921b447e"
+  },
+  "/videos/guteneo-vbs-roles-v1-lb.mp4": {
+    "bytes": 3485482,
+    "sha256": "9d6e9b3ecf892e9802998a986d48fb79e652549b41686524ce9e441c984fef8d"
+  },
+  "/videos/guteneo-vbs-vertical-v1-de.mp4": {
+    "bytes": 7740918,
+    "sha256": "869616b7d3a536c655b9f37ff9278b3888e913e40d5a4352520646624040bfda"
+  },
+  "/videos/guteneo-vbs-vertical-v1-en.mp4": {
+    "bytes": 7441969,
+    "sha256": "f56e706a3243cea51aa0742fbf4823404eb27baf5013eea7560afac7af0816bd"
+  },
+  "/videos/guteneo-vbs-vertical-v1-fr.mp4": {
+    "bytes": 7547411,
+    "sha256": "ab55775328f89d78ba73ef7e9790572cb29f6085f07ce73ad5dc7f55915611a7"
+  },
+  "/videos/guteneo-vbs-vertical-v1-lb.mp4": {
+    "bytes": 7835778,
+    "sha256": "b8b617424563bb2e3e3ec545c7e693a142822eca4f2a94b48fb4b23b3552edd3"
+  }
+}

@@ -7,6 +7,8 @@ uses official simplified logo; final halftone/postmark stamp lasts five seconds.
 Signature keeps two silent seconds. Music stays **0.22** through pauses/logo with
 score cadence/end fade. [Narration procedure](VIDEO_NARRATION.md) owns generation;
 [published evidence](VIDEO_NARRATION_PUBLISHED.md) owns exact hashes/durations.
+The VBS build selects its own catalogue (`public-videos-vbs.json`): redrawn
+pictures over the same narration, captions and durations ([VBS edition](VBS_EDITION.md)).
 
 ## Presentation and playback
 
@@ -49,7 +51,8 @@ under 25 MiB/file; posters come from new scenes.
 
 ## Serving and validation
 
-Range adapter is limited to catalog's twelve MP4s, serving Safari/seeking `bytes`
+Range adapter is limited to catalogued MP4s: the canonical twelve, plus the VBS
+edition's twelve in the static Workers. It serves Safari/seeking `bytes`
 with 206 without buffering whole files. Existing security/indexing/private-document
 storage stays unchanged. Player tests cover click loading, formats/rotation,
 fullscreen/refusal, errors/recovery. Mocked API tests differ from actual MP4 playback/

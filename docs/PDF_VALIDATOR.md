@@ -262,11 +262,13 @@ cmp /tmp/rules.json apps/pdf-validator/container/rules.json
 ## Local verification and release gates
 
 The private validator's Wrangler/Miniflare build and qualification dependencies
-use scoped `undici` 7.30.1 and `sharp` 0.35.5 overrides for the pinned Miniflare
-version. These are development/operation tools, separate from the deployed
-container's Python/Java engine. Full and runtime-only npm audits on 25 October
-2026 reported zero vulnerabilities after this update; future dependency changes
-need a fresh audit and the same qualification checks.
+use scoped `undici` 7.30.1, `sharp` 0.35.5 and `ws` 8.23.1 overrides for the
+pinned Miniflare version. These are development/operation tools, separate from
+the deployed container's Python/Java engine. Full and runtime-only npm audits on
+25 October 2026 reported zero vulnerabilities after this update. The `ws`
+override followed the 1 December 2026 advisory GHSA-37g9-w4hg-h9qr; full and
+runtime-only audits on 2 December 2026 again reported zero vulnerabilities.
+Future dependency changes need a fresh audit and the same qualification checks.
 
 The `pdf-validator` CI job runs type and unit checks. The real Docker corpus and
 hosted qualification are separate operator checks; passing CI alone does not

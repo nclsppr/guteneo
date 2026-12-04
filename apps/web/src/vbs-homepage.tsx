@@ -143,23 +143,8 @@ export function VbsHomepage() {
               </a>
             </div>
           </div>
-          <ul
-            className="vbs-splash-proof"
-            aria-label={msg("Credentials of Victor Buck Services")}
-          >
-            <li className="vbs-splash-proof-brand">
-              <VbsLogo tone="white" />
-            </li>
-            <li>{msg("Support PSF")} · CSSF</li>
-            <li>ISO/IEC 27001:2022</li>
-            <li>ISO 22301:2019</li>
-            <li>Tier IV</li>
-            <li>
-              <abbr title={msg("Business to business")}>B2B</abbr>
-              <span aria-hidden="true"> · </span>
-              <abbr title={msg("Business to consumer")}>B2C</abbr>
-            </li>
-          </ul>
+          {/* The header carries the VBS signature and the backing section
+              below its credentials: the splash repeats neither. */}
         </section>
 
         <section
@@ -302,7 +287,8 @@ export function VbsHomepage() {
         )}
         <PublicHomeClosing />
       </main>
-      <PublicFooter />
+      {/* The backing section above already is this page's endorsement. */}
+      <PublicFooter endorsement={false} />
     </div>
   );
 }

@@ -155,9 +155,19 @@
 .data-table__heading-label {
   display: none;
 }
+/* Words break only when they would overflow, so short labels such as a role
+   never split mid-word; a wide table scrolls in its frame instead. */
 .data-table__cell-value {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+/* A name and its secondary line (an email, a reference) stack. */
+.data-table__cell-value > strong + small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
 }
 .data-table__cell-value > :first-child {
   margin-top: 0;

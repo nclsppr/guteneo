@@ -18,7 +18,8 @@ import { publicSiteLabel } from "./public-site-metadata";
 import { useDarkImageMedia } from "./theme-media";
 import { EditionSignature } from "./vbs-brand";
 import { VbsEndorsement } from "./vbs-public";
-import { PostmarkSketch, WorkshopScene } from "./blueprint-sketches";
+import { WorkshopScene } from "./blueprint-sketches";
+import { PostmarkSketch, StampSketch } from "./vbs-philately";
 import "./public-chrome.css";
 
 type PublicPage =
@@ -346,7 +347,9 @@ export function PublicHomeClosing() {
           </a>
         </div>
         {__VBS_EDITION__ ? (
-          <PostmarkSketch className="vbs-closing-postmark" />
+          // A stamp here, the postmark in the footer: never the same motif
+          // twice on one screen.
+          <StampSketch className="vbs-closing-stamp" />
         ) : (
           <PublicFooterStamp />
         )}
@@ -393,11 +396,16 @@ export function PublicHomeClosing() {
   );
 }
 
-export function PublicFooter() {
+export function PublicFooter({
+  endorsement = true,
+}: {
+  /** The VBS homepage says all of it in its own backing section. */
+  endorsement?: boolean;
+} = {}) {
   const locale = useLocale();
   return (
     <footer className="public-site-footer">
-      {__VBS_EDITION__ && <VbsEndorsement />}
+      {__VBS_EDITION__ && endorsement && <VbsEndorsement />}
       {!__VBS_EDITION__ && (
         <div className="public-page-swallows" aria-hidden="true">
           <span className="public-margin-swallow">

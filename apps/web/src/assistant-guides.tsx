@@ -1,5 +1,5 @@
 import { msg } from "./messages";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -30,6 +30,8 @@ export type AssistantGuideProps = {
   assistantId: string;
   inDashboard?: boolean;
   className?: string;
+  /** Decorative drawing for the heading, e.g. a brand edition's sketch. */
+  decoration?: ReactNode;
 };
 
 function AssistantMark({ assistant }: { assistant: AssistantDefinition }) {
@@ -159,10 +161,12 @@ function GuideArticle({
   assistant,
   inDashboard,
   className,
+  decoration,
 }: {
   assistant: AssistantDefinition;
   inDashboard: boolean;
   className: string;
+  decoration?: ReactNode;
 }) {
   const [variantId, setVariantId] = useState(assistant.variants[0].id);
   const variant =
@@ -181,6 +185,7 @@ function GuideArticle({
       aria-labelledby={titleId}
     >
       <header className="assistant-guide-heading">
+        {decoration}
         <AssistantMark assistant={assistant} />
         <div>
           <Title id={titleId}>
@@ -414,6 +419,7 @@ export function AssistantGuide({
   assistantId,
   inDashboard = false,
   className = "",
+  decoration,
 }: AssistantGuideProps) {
   const assistant = getAssistant(assistantId);
   if (!assistant) {
@@ -435,6 +441,7 @@ export function AssistantGuide({
       assistant={assistant}
       inDashboard={inDashboard}
       className={className}
+      decoration={decoration}
     />
   );
 }

@@ -84,10 +84,13 @@ export function requireDependencyCompatibility(
     assert.equal(packages[`node_modules/${dependency}`]?.version, peer);
   }
 
+  // Miniflare pins its transports exactly; these scoped overrides carry the
+  // patched releases until an adopted Miniflare resolves them natively.
+  const patchedTransports = { undici: "7.30.1", ws: "8.23.1" };
   assert.deepEqual(
     manifest.overrides?.miniflare,
-    { undici: "7.30.1" },
-    "The undici security override must cover every Miniflare version, including the next Wrangler dependency",
+    patchedTransports,
+    "The undici and ws security overrides must cover every Miniflare version, including the next Wrangler dependency",
   );
   const miniflarePaths = Object.keys(packages).filter((path) =>
     /(?:^|\/)node_modules\/miniflare$/.test(path),
@@ -104,11 +107,13 @@ export function requireDependencyCompatibility(
     "The direct Miniflare dependency must match its locked version",
   );
   for (const path of miniflarePaths) {
-    assert.equal(
-      resolvedDependency(packages, path, "undici")?.version,
-      "7.30.1",
-      `${path} must resolve the qualified patched undici version; a Wrangler update cannot reintroduce the vulnerable nested copy`,
-    );
+    for (const [transport, version] of Object.entries(patchedTransports)) {
+      assert.equal(
+        resolvedDependency(packages, path, transport)?.version,
+        version,
+        `${path} must resolve the qualified patched ${transport} version; a Wrangler update cannot reintroduce the vulnerable nested copy`,
+      );
+    }
   }
 }
 

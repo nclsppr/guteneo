@@ -3,8 +3,6 @@
   "The document dispatch SaaS for businesses and individuals: email, fax and post, approved by you.": "Le SaaS d’envoi de documents pour les entreprises et les particuliers : e-mail, fax et courrier, validés par vous.",
   "Businesses": "Entreprises",
   "Individuals": "Particuliers",
-  "Business to business": "Entre entreprises",
-  "Business to consumer": "Des entreprises vers les particuliers",
   "One service, two audiences.": "Un service, deux publics.",
   "Shared workspaces with four roles, templates and data in Studio, campaigns, approvals, administration and exports. Connect your assistants or the API.": "Des espaces de travail partagés avec quatre rôles, des modèles et des données dans Studio, des campagnes, des validations, l’administration et les exports. Connectez vos assistants ou l’API.",
   "Send a letter, fax or email from a PDF, check the price before approving, and find the documents you receive in My documents.": "Envoyez une lettre, un fax ou un e-mail depuis un PDF, vérifiez le prix avant de valider et retrouvez les documents reçus dans Mes documents.",
@@ -28,6 +26,5 @@
   "Licences, certifications and figures of Victor Buck Services and the POST Luxembourg group, as published by Victor Buck Services.": "Agréments, certifications et chiffres de Victor Buck Services et du groupe POST Luxembourg, tels que publiés par Victor Buck Services.",
   "A Guteneo edition from Victor Buck Services, a 100% subsidiary of the POST Luxembourg group.": "Une édition de Guteneo par Victor Buck Services, filiale à 100 % du groupe POST Luxembourg.",
   "Document dispatch for businesses and individuals": "L’envoi de documents pour les entreprises et les particuliers",
-  "A 100% subsidiary of the POST Luxembourg group": "Filiale à 100 % du groupe POST Luxembourg",
-  "Credentials of Victor Buck Services": "Références de Victor Buck Services"
+  "A 100% subsidiary of the POST Luxembourg group": "Filiale à 100 % du groupe POST Luxembourg"
 }

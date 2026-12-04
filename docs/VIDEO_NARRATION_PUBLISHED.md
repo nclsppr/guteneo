@@ -43,6 +43,37 @@ supply exact catalog duration.
 | `/videos/guteneo-vertical-v8-lb.mp4`   | 67.4667 s | 14098855 | `35dea41eac0431a7102709299d3a3bc19b3fa78e6b161ceb1d136e03b213960c` |
 | `/videos/guteneo-roles-v4-lb.mp4`      | 50.4000 s | 2515634  | `4af8832d5a8aacd377044e91cce4af0f33c36fb8b3330546b9e75de27cce669c` |
 
+## VBS edition pictures — 3 December 2026
+
+The guteneo by victor buck services edition serves twelve further files from
+`apps/web/editions/vbs/public/videos/`. They add no narration: each copies the
+AAC soundtrack of the published film above for the same language and format
+packet for packet (equal ADTS SHA-256), keeps its captions, frame count and
+duration, and replaces only the pictures ([VBS edition](VBS_EDITION.md)).
+`npm --prefix videos/guteneo-film run render:vbs` reproduces them without a
+provider call; its proof stays under ignored `out/vbs/`. The canonical catalog,
+manifest and files above are unchanged.
+
+| Public file | Duration | Bytes | SHA-256 | Soundtrack copied from |
+| --- | --- | --- | --- | --- |
+| `/videos/guteneo-vbs-horizontal-v1-fr.mp4` | 66.5000 s | 5698266 | `85f4153464c54cb60a2c2c6ca8e2e2b71128b5aca85fe40409633b903d16e73f` | `/videos/guteneo-horizontal-v8-fr.mp4` |
+| `/videos/guteneo-vbs-vertical-v1-fr.mp4` | 66.5000 s | 7547411 | `ab55775328f89d78ba73ef7e9790572cb29f6085f07ce73ad5dc7f55915611a7` | `/videos/guteneo-vertical-v8-fr.mp4` |
+| `/videos/guteneo-vbs-roles-v1-fr.mp4` | 44.8667 s | 3264035 | `ea2dc486c8f697f1363d42427ed5b59fef9ebcdfe1d2564bc16c5ff7921b447e` | `/videos/guteneo-roles-v3-fr.mp4` |
+| `/videos/guteneo-vbs-horizontal-v1-en.mp4` | 65.8000 s | 5609701 | `50ba5de65e3e16645b220aec23c9be34070c68c8967609ecbc517757d1c8d3c5` | `/videos/guteneo-horizontal-v8-en.mp4` |
+| `/videos/guteneo-vbs-vertical-v1-en.mp4` | 65.8000 s | 7441969 | `f56e706a3243cea51aa0742fbf4823404eb27baf5013eea7560afac7af0816bd` | `/videos/guteneo-vertical-v8-en.mp4` |
+| `/videos/guteneo-vbs-roles-v1-en.mp4` | 47.3000 s | 3279241 | `c7f1db219d8ba20592aae6de94f9635e265b52344cbd7d70a883d073d86a4e4a` | `/videos/guteneo-roles-v4-en.mp4` |
+| `/videos/guteneo-vbs-horizontal-v1-de.mp4` | 64.8667 s | 5934214 | `81f49852690dd19659e6cb5af8ad6739b831580b4f86c7d0e24b696a1e2ad800` | `/videos/guteneo-horizontal-v8-de.mp4` |
+| `/videos/guteneo-vbs-vertical-v1-de.mp4` | 64.8667 s | 7740918 | `869616b7d3a536c655b9f37ff9278b3888e913e40d5a4352520646624040bfda` | `/videos/guteneo-vertical-v8-de.mp4` |
+| `/videos/guteneo-vbs-roles-v1-de.mp4` | 49.1333 s | 3486274 | `1cf1fe0e0e59b8fcafd008a556079fec357e8bb4bb124db06c388cabaeb1eb6e` | `/videos/guteneo-roles-v4-de.mp4` |
+| `/videos/guteneo-vbs-horizontal-v1-lb.mp4` | 67.4667 s | 5917897 | `cd3e76c7ec5b0ec370076dc3c98fe7b12c3b258ddca3a5b20e776571a31c381b` | `/videos/guteneo-horizontal-v8-lb.mp4` |
+| `/videos/guteneo-vbs-vertical-v1-lb.mp4` | 67.4667 s | 7835778 | `b8b617424563bb2e3e3ec545c7e693a142822eca4f2a94b48fb4b23b3552edd3` | `/videos/guteneo-vertical-v8-lb.mp4` |
+| `/videos/guteneo-vbs-roles-v1-lb.mp4` | 50.4000 s | 3485482 | `9d6e9b3ecf892e9802998a986d48fb79e652549b41686524ce9e441c984fef8d` | `/videos/guteneo-roles-v4-lb.mp4` |
+
+Together they weigh 64.1 MiB, against 104.7 MiB for the canonical films whose
+soundtracks they carry; each lies between 3.1 and 7.5 MiB. The soundtrack's
+existing listening and qualification limits apply unchanged; these pictures add no
+listening, physical-phone or hosted-delivery claim.
+
 ## Replay and proof
 
 `npm run videos:render` qualifies eight libraries, renders musical bases and remixes

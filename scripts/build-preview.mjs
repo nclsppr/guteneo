@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { build } from "vite";
@@ -7,6 +7,7 @@ import { buildPublicPages } from "./build-public-pages.mjs";
 import { buildIntegrationPackage } from "../integrations/build.mjs";
 import versionInfo from "../package.json" with { type: "json" };
 import site from "../packages/contracts/src/public-site.json" with { type: "json" };
+import vbsVideos from "../packages/contracts/src/public-videos-vbs.json" with { type: "json" };
 
 import {
   collectAssets,
@@ -19,6 +20,26 @@ import {
 const root = fileURLToPath(new URL("../", import.meta.url));
 const git = (...args) =>
   execFileSync("git", args, { cwd: root, encoding: "utf8" });
+
+async function keepEditionFilms(output, catalog) {
+  const assets = [
+    ...Object.values(catalog.introduction).flatMap((formats) =>
+      Object.values(formats),
+    ),
+    ...Object.values(catalog.roles),
+  ];
+  const kept = new Set(
+    assets.flatMap((asset) => [asset.movie, asset.poster, asset.captions]),
+  );
+  const directory = join(output, "videos");
+  for (const name of await readdir(directory))
+    if (!kept.has(`/videos/${name}`))
+      await rm(join(directory, name), { force: true });
+  for (const path of kept)
+    await readFile(join(output, path)).catch(() => {
+      throw new Error(`The VBS build is missing ${path}.`);
+    });
+}
 
 /** Builds static frontends. The local VBS fixture has no release profile. */
 export async function buildStaticSite(target) {
@@ -56,6 +77,9 @@ export async function buildStaticSite(target) {
   // Remove copied business assets before publishing their manifest hashes.
   for (const prefix of ["review", ...site.privatePrefixes])
     await rm(join(output, prefix), { recursive: true, force: true });
+  // The VBS edition plays its own films over the canonical narration: keep
+  // only the films, posters and captions its catalogue names.
+  if (profile.edition === "vbs") await keepEditionFilms(output, vbsVideos);
   if (sourceSnapshotSha256 !== (await sourceSnapshot(root, sourcePaths)))
     throw new Error(
       "Source changed during the preview build. Rebuild before deployment.",

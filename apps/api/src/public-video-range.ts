@@ -90,15 +90,19 @@ function sliceStream(source: ReadableStream<Uint8Array>, range: ByteRange) {
     : stream.pipeThrough(new FixedLengthStream(range.end - range.start + 1));
 }
 
-/** Byte ranges for exact catalogued public films only; never accesses private documents. */
+/**
+ * Byte ranges for exact catalogued public films only; never accesses private
+ * documents. A static edition may pass its own catalogue paths and manifest.
+ */
 export async function withPublicVideoRange(
   request: Request,
   response: Response,
   manifest: VideoManifest = videoManifest,
+  paths: ReadonlySet<string> = publicVideoPaths,
 ): Promise<Response> {
   const pathname = new URL(request.url).pathname;
   if (
-    !publicVideoPaths.has(pathname) ||
+    !paths.has(pathname) ||
     !["GET", "HEAD"].includes(request.method) ||
     response.status !== 200 ||
     response.headers.get("Content-Type")?.split(";", 1)[0] !== "video/mp4" ||

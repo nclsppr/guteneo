@@ -176,13 +176,49 @@ freezes a prepared library; it does not synthesize audio.
 sources only under ignored `out/`. These are controlled authoring steps, not
 shortcuts for replacing an approved snapshot or updating the catalog implicitly.
 
+## Render the VBS edition's pictures
+
+The guteneo by victor buck services edition plays its own twelve films. They
+are new pictures, not new speech: `src/vbs/` composes every scene in the
+edition's art direction on the same qualified timelines, under the `VBS-Edition`
+folder of Remotion Studio. The renderer copies the published canonical
+soundtrack packet for packet, so narration, music, captions and durations stay
+those of the canonical film in each language and format.
+
+```sh
+npm --prefix videos/guteneo-film run render:vbs
+npm --prefix videos/guteneo-film run render:vbs -- --locales de --kind roles
+```
+
+`scripts/render-vbs.mjs` refuses a canonical source whose bytes differ from
+`apps/api/src/public-video-manifest.json` and a composition whose frame count
+differs from that film. After encoding it checks H.264/AAC stereo, 30 fps,
+dimensions, duration, the 25 MiB limit and identical AAC packets, then writes
+`apps/web/editions/vbs/public/videos/`, `packages/contracts/src/public-videos-vbs.json`
+and `apps/preview/src/vbs-video-manifest.json`. The canonical catalogue and its
+server manifest are not changed. Only the VBS build ships these films; it keeps
+the canonical captions it reuses and removes the canonical films it never plays.
+
+The edition replaces the printed stamp with its own drawings, as the
+[brand identity](https://github.com/nclsppr/guteneo/blob/main/docs/BRAND_IDENTITY.md)
+records. Its films therefore end on the homepage's engraved stamp, cancelled by
+the footer's date postmark, then `guteneo.com` in ink black and the official
+Victor Buck Services logo. The card renders both drawings from
+`apps/web/src/vbs-philately.tsx`, so a change to the site's stamp reaches the
+films at their next `render:vbs`. The postmark leaves out its guteneo lettering
+there, because the card already signs with `guteneo.com`. The film package
+resolves that file's React import to its own copy (`film-react-alias.mjs` for
+Studio and rendering, `paths` in `tsconfig.json` for types). The canonical films
+keep the ending described next.
+
 ## Preserve the approved visual ending
 
 The visual base is the approved V5 composition even when natural narration
 extends the film. Landscape and iPhone scenes are individually recomposed, not
 cropped versions of each other. Preserve the simple unpostmarked opening mark and
 the large final **official V5 halftone stamp, postmark and `guteneo.com`**. Do not
-regenerate or redraw that ending to match a new illustration style.
+regenerate or redraw that ending to match a new illustration style; only the VBS
+edition's separate films use their own card.
 
 Use paper **`#f6f5ef`**, ink **`#181b22`**, cobalt **`#2450db`**, local EB Garamond
 and IBM Plex Sans/Mono. Keep `guteneo` lettering lowercase and ink black under the

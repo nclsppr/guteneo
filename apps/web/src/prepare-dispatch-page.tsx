@@ -892,16 +892,17 @@ export function PrepareDispatch({
           )}
           <details className="prepare-price-indication">
             <summary>
-              {msg("Indicative price")}
-              {": "}
-              {
-                customerPricing.rates.find((rate) => rate.id === channel)
-                  ?.prices[0]?.amount
-              }{" "}
-              {
-                customerPricing.rates.find((rate) => rate.id === channel)
-                  ?.prices[0]?.unit
-              }
+              {msg(
+                "Indicative price: {0}",
+                [
+                  customerPricing.rates.find((rate) => rate.id === channel)
+                    ?.prices[0]?.amount,
+                  customerPricing.rates.find((rate) => rate.id === channel)
+                    ?.prices[0]?.unit,
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+              )}
             </summary>
             {customerPricing.rates
               .filter((rate) => rate.id === channel)

@@ -104,4 +104,25 @@ describe("Dependency compatibility across automatic updates", () => {
       requireDependencyCompatibility(manifest, lockfile),
     ).not.toThrow();
   });
+
+  it("keeps Miniflare's exactly pinned ws under the patched ws override", async () => {
+    const { manifest, lockfile } = await actualDependencies();
+    lockfile.packages["node_modules/miniflare/node_modules/ws"] = {
+      version: "8.21.0",
+    };
+    expect(() => requireDependencyCompatibility(manifest, lockfile)).toThrow(
+      "qualified patched ws version",
+    );
+    lockfile.packages["node_modules/miniflare/node_modules/ws"].version =
+      "8.23.1";
+    expect(() =>
+      requireDependencyCompatibility(manifest, lockfile),
+    ).not.toThrow();
+
+    const { ws: _patched, ...withoutWs } = manifest.overrides.miniflare;
+    manifest.overrides.miniflare = withoutWs;
+    expect(() => requireDependencyCompatibility(manifest, lockfile)).toThrow(
+      "undici and ws security overrides",
+    );
+  });
 });
