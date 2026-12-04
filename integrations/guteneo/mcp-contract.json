@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "pluginVersion": "1.4.0",
+  "pluginVersion": "1.4.1",
   "mcpSourceSha256": "70183535a6613de30cc5bc0fa6b16c5d2902544b6d0e40f76885d37c314d62a9",
-  "packageSha256": "3140b8194a8de8ea0eb7ef06f760d9bd931f2f6a766c497c466e9930bb64428d",
+  "packageSha256": "267b18476887c02a1db206d0ae9730dd2314dafc44bde86926312b84c23b0cf0",
   "sources": {
     "apps/api/src/auth.ts": "b934440a11920402dee0c90a02698b621132337f9824812fe26fd789b5ecb21f",
     "apps/api/src/connection-observations.ts": "40278b9fab339e05949a04c2d2718348236e9362e944f95a4d2a3466c186fa24",

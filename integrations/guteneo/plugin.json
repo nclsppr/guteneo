@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "guteneo",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Prepare PDFs, dispatches and account-protected PDF distribution when enabled for your Guteneo account.",
   "author": {
     "name": "NICOLAS PATRICK HENRI FRANK PIEPER"
@@ -103,7 +103,7 @@
         }
       },
       "publication": {
-        "release_notes": "Guteneo 1.4.0 adds a web edition for businesses and individuals at vbs.guteneo.com. Customers sign in with their existing Guteneo account and return to the Victor Buck Services interface for Correspondence, Studio, My documents and Administration. Each operation uses the customer's existing account permissions and approval requirements.",
+        "release_notes": "Guteneo 1.4.1 redraws the pages and films of the Victor Buck Services edition at vbs.guteneo.com in its approved art direction and applies recently published dependency security fixes. Accounts, permissions, approval requirements and the connected assistant tools are unchanged.",
         "translations": {
           "fr-FR": {
             "subtitle": "PDF, devis et suivi des envois",
