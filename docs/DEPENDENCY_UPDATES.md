@@ -50,6 +50,18 @@ by this pipeline. Service releases, OAuth registration, provider configuration
 and marketplace publication keep their own gates. MCP dependency changes,
 including lockfile-only changes, require the [synchronized plugin and archive](LLM_SETUP.md#mandatory-mcp-plugin-and-archive-synchronization).
 
+## DOMPurify inside PDFme on 4 December 2026
+
+`GHSA-hrxw-jjj6-2g2j` (high) and `GHSA-qm7q-q8h9-jg8q` concern DOMPurify's
+`SAFE_FOR_TEMPLATES` option before 3.5.0. The root and engineering locks resolve
+DOMPurify 3.5.1, the copy that PDFme schemas and Mermaid import. PDFme UI 6.1.13
+also bundles DOMPurify 3.4.14 inside its own distribution, which `npm audit`
+cannot see. That copy's single call sanitizes SVG with the SVG profiles and an
+explicit tag list, without `SAFE_FOR_TEMPLATES`. No PDFme release bundles a
+patched copy yet: the latest, 6.2.8, dates from 21 October 2026. Recheck the
+bundled version at the next PDFme migration, and treat any DOMPurify advisory
+that affects SVG sanitization as a reason to start it.
+
 ## Dated credential and test evidence
 
 On 29 October 2026, the dedicated `guteneo-app-release-github` token was created
